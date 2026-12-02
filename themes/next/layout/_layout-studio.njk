@@ -55,7 +55,7 @@
   {% if page.content and 'mermaid' in page.content %}{%- include '_third-party/tags/mermaid-studio.njk' -%}{% endif %}
   {% if page.content and 'v-chart-viewport' in page.content %}<script defer src="/js/visual-diagrams.js"></script>{% endif %}
   <script defer src="{{ studio_asset('core') }}"></script>
-  {% if page.path === 'links/index.html' %}<script defer src="{{ studio_asset('orrery') }}"></script>{% endif %}
+  {% if page.path === 'about/index.html' %}<script defer src="{{ studio_asset('orrery') }}"></script>{% endif %}
   {% if page.layout === 'homepage' %}<link rel="preload" as="image" href="/images/home-portrait-1280.webp" imagesrcset="/images/home-portrait-640.webp 640w, /images/home-portrait-1280.webp 1280w, /images/home-portrait-1920.webp 1920w" media="not all and (max-width:700px) and (max-aspect-ratio:3/4)" imagesizes="(max-width:700px) and (orientation:portrait) max(100vw, 816px, 151svh), (max-width: 700px) calc(151svh - 193px), (max-width: 1000px) 50vw, 560px">{% endif %}
 {% if page.layout === 'homepage' %}<link rel="preload" as="image" href="/images/home-portrait-mobile-768.webp" imagesrcset="/images/home-portrait-mobile-480.webp 480w, /images/home-portrait-mobile-768.webp 768w, /images/home-portrait-mobile-1080.webp 1080w, /images/home-portrait-mobile-1440.webp 1440w" imagesizes="max(100vw, 460px, 85svh)" media="(max-width:700px) and (max-aspect-ratio:3/4)" fetchpriority="high">{% endif %}
 </head>
