@@ -4,7 +4,31 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <script>{{ studio_theme_bootstrap() | safe }}</script>
-  <script>(function(){var l;try{l=localStorage.getItem('leecdiang-language')}catch(e){}if(l!=='zh'&&l!=='en')l=/^zh\b/i.test(navigator.language||'zh')?'zh':'en';document.documentElement.dataset.language=l;document.documentElement.lang=l==='zh'?'zh-CN':'en';})();</script>
+  <script>
+  (() => {
+    const key = 'leecdiang-language';
+    function read() {
+      let value;
+      try {
+        value = localStorage.getItem(key);
+        const oldKey = 'leecdiang-photography-language';
+        const oldValue = localStorage.getItem(oldKey);
+        if (oldValue !== null) {
+          if (value !== 'en' && value !== 'zh' && (oldValue === 'en' || oldValue === 'zh')) {
+            value = oldValue;
+            localStorage.setItem(key, value);
+          }
+          localStorage.removeItem(oldKey);
+        }
+      } catch {}
+      return value === 'en' ? 'en' : 'zh';
+    }
+    window.StudioLanguagePreference = {key, read};
+    const language = read();
+    document.documentElement.dataset.language = language;
+    document.documentElement.lang = language === 'en' ? 'en' : 'zh-CN';
+  })();
+  </script>
   {%- if is_post() %}
   <script>try{if(localStorage.getItem('studio-reading-width')==='wide')document.documentElement.setAttribute('data-reading-wide','')}catch(e){}</script>
   {%- endif %}
@@ -15,6 +39,10 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="stylesheet" data-studio-style href="{{ studio_asset('style') }}">
+  {% if page.layout === 'photography' %}
+  <link rel="stylesheet" href="{{ studio_asset('photography') }}">
+  {% if page.works %}<script defer src="/js/photo-viewer.js"></script>{% endif %}
+  {% endif %}
   {% set rich_content = is_post() or page.mathjax or (page.content and ('<table' in page.content or '<pre' in page.content or 'class="tabs' in page.content)) %}
   {% if rich_content %}
   {{ next_data('main', next_config()) }}
@@ -31,18 +59,22 @@
   {% if page.layout === 'homepage' %}<link rel="preload" as="image" href="/images/home-portrait-1280.webp" imagesrcset="/images/home-portrait-640.webp 640w, /images/home-portrait-1280.webp 1280w, /images/home-portrait-1920.webp 1920w" media="not all and (max-width:700px) and (max-aspect-ratio:3/4)" imagesizes="(max-width:700px) and (orientation:portrait) max(100vw, 816px, 151svh), (max-width: 700px) calc(151svh - 193px), (max-width: 1000px) 50vw, 560px">{% endif %}
 {% if page.layout === 'homepage' %}<link rel="preload" as="image" href="/images/home-portrait-mobile-768.webp" imagesrcset="/images/home-portrait-mobile-480.webp 480w, /images/home-portrait-mobile-768.webp 768w, /images/home-portrait-mobile-1080.webp 1080w, /images/home-portrait-mobile-1440.webp 1440w" imagesizes="max(100vw, 460px, 85svh)" media="(max-width:700px) and (max-aspect-ratio:3/4)" fetchpriority="high">{% endif %}
 </head>
-<body class="studio-site studio-halo{% if page.path === 'about/index.html' %} studio-about{% endif %}{% if is_post() %} studio-reading{% endif %}{% if page.layout === 'homepage' %} studio-home{% endif %}">
+<body class="studio-site studio-halo{% if page.layout === 'photography' %} studio-photography{% endif %}{% if page.path === 'about/index.html' %} studio-about{% endif %}{% if is_post() %} studio-reading{% endif %}{% if page.layout === 'homepage' %} studio-home{% endif %}">
   <div class="ambient-halo" aria-hidden="true"><div class="ambient-art ambient-art--light is-ready"></div><div class="ambient-art ambient-art--dark is-ready"></div></div>
   <a class="skip-link" href="#main-content">跳到正文</a>
   <header class="studio-header">
     <a class="studio-brand" href="/" translate="no" aria-label="LEEcDiang 首页">LEEcDiang<span>.</span></a>
     {% if page.layout !== 'homepage' %}<nav aria-label="主导航">
-      <a href="/photography/"{% if page.layout === 'photography' %} aria-current="page"{% endif %}>摄影</a>
+      {% if page.layout === 'photography' %}
+      <a href="/">回到主页</a>
+      {% else %}
+      <a href="/photography/">摄影</a>
       <a href="/archives/"{% if is_archive() or is_post() or is_category() or is_tag() or page.path === 'categories/index.html' or page.path === 'tags/index.html' %} aria-current="page"{% endif %}>文章</a>
       <a href="/about/"{% if page.path === 'about/index.html' %} aria-current="page"{% endif %}>关于</a>
+      {% endif %}
     </nav>{% endif %}
     <div class="header-controls">
-      <button type="button" id="language-mode" class="language-toggle" aria-label="Switch to English" title="Switch to English">EN</button>
+      <button type="button" id="language-mode" class="language-toggle" lang="en" aria-label="Switch to English" title="Switch to English">EN</button>
       {%- if is_post() %}
       <button type="button" class="reading-width-toggle" aria-pressed="false" hidden>宽版阅读</button>
       {%- endif %}
@@ -52,7 +84,7 @@
       </button>
     </div>
   </header>
-  <main id="main-content" tabindex="-1" class="studio-main main-inner{% if page.layout !== 'homepage' and page.path !== 'about/index.html' %} studio-content-plane{% endif %} {% block class %}{% endblock %}">
+  <main id="main-content" tabindex="-1" class="studio-main main-inner{% if page.layout !== 'homepage' and page.layout !== 'photography' and page.path !== 'about/index.html' %} studio-content-plane{% endif %} {% block class %}{% endblock %}">
     {% block content %}{% endblock %}
     {%- include '_partials/comments.njk' -%}
   </main>

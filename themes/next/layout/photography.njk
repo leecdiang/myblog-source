@@ -1,12 +1,58 @@
 {% extends '_layout.njk' %}
-{% block title %}摄影 | LEEcDiang{% endblock %}
+{% block title %}{{ page.title }} | LEEcDiang{% endblock %}
 {% block class %}gallery-page{% endblock %}
 {% block content %}
-{% set stories = studio_photo_stories() %}
-<header class="section-heading gallery-heading"><h1>摄影</h1><p>{{ stories.length }} 组作品</p></header>
-<div class="photo-series">
-{% for story in stories %}
-<a class="photo-series-item" lang="{{ story.lang }}" href="{{ url_for(story.path) }}"><figure><img src="{{ story.cover }}" alt="{{ escape_html(story.title) }}" width="{{ story.width }}" height="{{ story.height }}" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async"></figure><div><h2>{{ story.title }}</h2><span>{{ date(story.date, 'YYYY') }} <span aria-hidden="true">↗</span></span></div><p>{{ story.description }}</p></a>
-{% endfor %}
+{% if page.works %}
+<header class="album-heading"><a href="/photography/">摄影主页</a><h1>{{ page.title }}</h1></header>
+<div class="photo-wall">
+  {% for work in page.works %}
+  <figure class="photo-work{% if work.height >= work.width %} photo-work--small{% endif %}">
+    <a class="photo-print" href="{{ url_for(work.src) }}" aria-haspopup="dialog" aria-describedby="caption-{{ loop.index }}">
+      <img src="{{ url_for(work.src) }}" alt="{{ work.alt }}" width="{{ work.width }}" height="{{ work.height }}" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+    </a>
+    <figcaption id="caption-{{ loop.index }}"><h2>{{ work.title }}</h2><p>{{ work.note }}</p><time datetime="{{ work.taken }}">{{ work.taken | replace('-', '.') }}</time></figcaption>
+  </figure>
+  {% endfor %}
 </div>
+{% if page.related_posts %}
+<nav class="album-reading" aria-labelledby="album-reading-title">
+  <h2 id="album-reading-title">相关文字</h2>
+  <ul>
+    {% for slug in page.related_posts %}
+    {% set post = site.posts.findOne({slug: slug}) %}
+    {% if post %}<li><a href="{{ url_for(post.path) }}" hreflang="{{ post.lang }}">{{ post.title }}</a></li>{% endif %}
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+<dialog class="photo-viewer" aria-label="查看大图">
+  <form method="dialog"><button class="viewer-close" autofocus>返回画廊</button></form>
+  <img alt="">
+  <p></p>
+</dialog>
+{% else %}
+<h1 class="photo-overture" lang="en" translate="no">that inward eye</h1>
+<section class="photographer" aria-labelledby="photographer-name">
+  <figure><img src="{{ url_for(page.portrait) }}" srcset="{{ url_for(page.portrait_small) }} 720w, {{ url_for(page.portrait) }} 1440w" sizes="(min-width: 46em) 17.5rem, min(66vw, 15rem)" width="1440" height="963" alt="暮色中，Chengzhan Li 把相机放在桌上，身后是城市和晚霞。" decoding="async"></figure>
+  <div class="photographer-copy">
+    <h2 id="photographer-name" translate="no"><span lang="zh-CN">李承展</span> <span aria-hidden="true">｜</span> <span lang="en">Chengzhan Li</span></h2>
+    <p>2005 年出生于广东汕头，现就读于电子科技大学，攻读微电子。在校期间担任尘摄影工作室负责人，策划多次摄影展，担任《摄影基础》助教，我致力于为工科院校带来更多美育及人文关怀，也正因此获得电子科技大学银杏勋章。</p>
+  </div>
+</section>
+<nav class="photo-collection album-index" aria-labelledby="photo-albums">
+  <h2 id="photo-albums">摄影画廊</h2>
+  <div class="album-list">
+    {% for album in site.pages.sort('date', -1).toArray() %}
+    {% if album.layout === 'photography' and album.works and album.works.length %}
+    {% set cover = (album.works | selectattr('cover') | first) or album.works[0] %}
+    <a class="album-cover" href="{{ url_for(album.path | replace('index.html', '')) }}">
+      <img src="{{ url_for(cover.src) }}" width="{{ cover.width }}" height="{{ cover.height }}" alt="{{ cover.alt }}" loading="lazy" decoding="async">
+      <span class="album-caption"><span>{{ album.title }}</span><time datetime="{{ cover.taken }}">{{ cover.taken | replace('-', '.') }}</time><span>{{ album.works.length }} 幅</span></span>
+    </a>
+    {% endif %}
+    {% endfor %}
+  </div>
+</nav>
+{% if page.exhibitions and page.exhibitions.length %}{% include '_partials/photography-exhibitions.njk' %}{% endif %}
+{% endif %}
 {% endblock %}

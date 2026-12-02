@@ -41,8 +41,8 @@ function iconCSS() {
 }
 
 hexo.extend.filter.register('before_generate', async () => {
-  manifest = {};
-  assets = [];
+  const nextManifest = {};
+  const nextAssets = [];
   const bootstrap = await minify(fs.readFileSync(path.join(root, 'source/js/studio-theme-state.js'), 'utf8'), {
     compress: {passes: 2}, mangle: true
   });
@@ -50,8 +50,8 @@ hexo.extend.filter.register('before_generate', async () => {
   function add(name, extension, content) {
     const hash = crypto.createHash('sha256').update(content).digest('hex').slice(0, 12);
     const route = `assets/studio/${name}.${hash}.${extension}`;
-    manifest[name] = '/' + route;
-    assets.push({path: route, data: content});
+    nextManifest[name] = '/' + route;
+    nextAssets.push({path: route, data: content});
   }
   // Keep the original artwork byte-for-byte: shrinking it erases its texture.
   // Embedding preserves first-paint availability without a late image request.
@@ -71,6 +71,7 @@ hexo.extend.filter.register('before_generate', async () => {
   );
   if (css.errors.length) throw new Error(css.errors.join('\n'));
   add('style', 'css', css.styles);
+  add('photography', 'css', fs.readFileSync(path.join(root, 'source/css/photography.css'), 'utf8'));
   const bundles = {
     core: ['source/js/site-language.js', 'source/js/studio-motion.js', 'source/js/studio-navigation.js', 'source/js/studio.js'],
     content: ['themes/next/source/js/config.js', 'themes/next/source/js/utils.js'],
@@ -82,14 +83,30 @@ hexo.extend.filter.register('before_generate', async () => {
     });
     add(name, 'js', result.code);
   }
+  manifest = nextManifest;
+  assets = nextAssets;
 });
+// A tab opened before a watch rebuild can still request the previous stylesheet.
+// Run after Hexo's route and static middleware so existing hashes keep their contents.
+hexo.extend.filter.register('server_middleware', app => {
+  if (hexo.env.args.static || hexo.env.args.s) return;
+  app.use((req, res, next) => {
+    const pathname = req.url.split('?')[0];
+    const match = /^\/assets\/studio\/(style|photography)\.[a-f0-9]{12}\.css$/.exec(pathname);
+    if (!['GET', 'HEAD'].includes(req.method) || !match) return next();
+    const current = manifest[match[1]];
+    if (!current || current === pathname) return next();
+    res.writeHead(302, {'Location': current, 'Cache-Control': 'no-store'});
+    res.end();
+  });
+}, 20);
 hexo.extend.generator.register('studio-assets', () => {
   const output = [...assets];
   // Cached HTML can outlive a deployment; keep previously shipped content hashes.
   const compatibility = path.join(root, 'theme-assets/studio-compat');
   if (fs.existsSync(compatibility)) {
     for (const name of fs.readdirSync(compatibility)) {
-      if (/^(?:style|core|content|math|orrery)\.[a-f0-9]{12}\.(?:css|js)$/.test(name) && !output.some(asset => asset.path === 'assets/studio/' + name)) {
+      if (/^(?:style|photography|core|content|math|orrery)\.[a-f0-9]{12}\.(?:css|js)$/.test(name) && !output.some(asset => asset.path === 'assets/studio/' + name)) {
         output.push({path: 'assets/studio/' + name, data: () => fs.createReadStream(path.join(compatibility, name))});
       }
     }
