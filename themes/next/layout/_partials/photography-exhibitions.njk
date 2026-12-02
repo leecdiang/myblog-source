@@ -1,0 +1,11 @@
+<section class="photo-collection" aria-labelledby="photo-exhibitions">
+  <h2 id="photo-exhibitions">展览现场</h2>
+  <div class="exhibition-list">
+    {% for exhibition in page.exhibitions %}
+    <figure>
+      <img src="{{ url_for(exhibition.image) }}" width="{{ exhibition.width }}" height="{{ exhibition.height }}" alt="{{ exhibition.alt }}" loading="lazy" decoding="async">
+      <figcaption>{{ exhibition.title }}</figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+</section>
