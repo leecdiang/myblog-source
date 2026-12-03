@@ -1,4 +1,20 @@
-{% macro paperStudy(key, name, image, width, height, alt, description, paperLabel, paperURL, extraLabel, extraURL) %}
+{% set info = site.data.editor_about %}
+{% macro wrappedCopy(description, wrapBefore) -%}
+  {%- set copy = description -%}
+  {%- for start in wrapBefore -%}
+    {%- if start -%}{%- set copy = copy.replace(start, '\n' + start) -%}{%- endif -%}
+  {%- endfor -%}
+  {%- for clause in copy.split(r/(?<=[，。！？；：])/) -%}
+    {%- if clause -%}
+      <span class="about-clause">
+        {%- for phrase in clause.split('\n') -%}
+          {%- if phrase -%}<span>{{ phrase | escape }}</span>{%- endif -%}
+        {%- endfor -%}
+      </span>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endmacro %}
+{% macro paperStudy(key, name, image, width, height, alt, description, paperLabel, paperURL, extraLabel, extraURL, wrapBefore) %}
   <figure class="paper-study paper-study--{{ key }}"{% if key == 'refbound' %} id="heterospec-title"{% endif %}>
     <a class="study-print" href="/images/about/{{ image }}#figure" target="_blank" rel="noopener" title="查看研究图大图">
       <img src="/images/about/{{ image }}" width="{{ width }}" height="{{ height }}" alt="{{ alt }}">
@@ -8,7 +24,7 @@
         <a class="study-pin" href="#{{ key }}-note" aria-labelledby="{{ key }}-note"></a>
         <h2 id="{{ key }}-note" tabindex="-1" lang="en" translate="no">{{ name }}</h2>
       </div>
-      <p>{{ description }}</p>
+      <p data-about-copy data-site-dynamic>{{ wrappedCopy(description, wrapBefore) }}</p>
       <div class="study-links">
         <a href="{{ paperURL }}" target="_blank" rel="noopener">{{ paperLabel }} <span aria-hidden="true">↗</span></a>
         <a href="{{ extraURL }}"{% if extraURL.startsWith('https://') %} target="_blank" rel="noopener"{% endif %}>{{ extraLabel }}{% if extraURL.startsWith('https://') %} <span aria-hidden="true">↗</span>{% endif %}</a>
@@ -16,15 +32,7 @@
     </figcaption>
   </figure>
 {% endmacro %}
-<header class="about-frontispiece about-reading-plane">
-  <div class="about-studies" id="research">
-    {{ paperStudy('refbound', 'RefBound', 'refbound-query-flow.svg', 394, 304,
-      'SIMPLE 拆成两次解码调用。LOCAL 保留一次四列投影，在注意力内部按 3+1 拆分查询。图中也展示了状态提交和后续调用。',
-      '在固定数值参考下，LOCAL 将查询按 3+1 拆分，保留四列并行投影。', 'arXiv', 'https://arxiv.org/abs/2610.03228v8', 'GitHub', 'https://github.com/leecdiang/RefBound') }}
-    {{ paperStudy('asv', 'Agent Step Value', 'asv-gain-pairs.svg', 235, 210,
-      'ASV 附录散点图：直接增益与生成视图增益',
-      '在 1,004 对增益中，有 507 对在两种评估通道下符号相反。', 'ACL', 'https://aclanthology.org/2026.realm-1.12/', '站内解读', '/2026/10/14/agent-step-value/') }}
-  </div>
+<header class="about-frontispiece">
   <div class="about-signature">
     <label class="portrait-motion">
       <input type="checkbox" aria-label="暂停头像动画">
@@ -32,48 +40,73 @@
          width="168" height="198" alt="LEEcDiang in profile, in colored terminal characters.">
       <span class="portrait-control" aria-hidden="true"></span>
     </label>
-    <div lang="en" translate="no">
-      <h1>LEEcDiang</h1>
-      <div class="about-contact"><a href="mailto:simonlee820@gmail.com">simonlee820@gmail.com</a><a href="https://github.com/leecdiang" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div>
+    <div class="about-byline" lang="en" translate="no">
+      <h1>{{ info.title | escape }}</h1>
+      <div class="about-contact"><a href="mailto:{{ info.email | escape }}">{{ info.email | escape }}</a><a href="{{ info.github | escape }}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div>
     </div>
+    <p class="about-interests" lang="en" translate="no">{{ info.interests | escape }}</p>
+  </div>
+  <div class="about-studies" id="research">
+    {% for p in info.studies %}{{ paperStudy(p.key | escape, p.name | escape, p.image | escape, p.width | escape, p.height | escape, p.alt | escape, p.description, p.paperLabel | escape, p.paperURL | escape, p.extraLabel | escape, p.extraURL | escape, p.wrapBefore or []) }}{% endfor %}
   </div>
 </header>
-<div class="about-layout about-editorial">
-  <aside class="about-contents">
-    <nav class="about-section-nav" aria-label="关于页目录"><a href="#education">教育</a><a href="#experience">经历</a><a href="#projects">项目</a><a href="#beyond-the-clock">关于网站</a></nav>
-  </aside>
-  <div class="about-details about-reading-plane">
-    <section id="education" class="about-section">
-      <h2>教育</h2>
-      <div class="about-education" translate="no" lang="en"><div class="organization-heading"><span class="organization-mark"><img class="organization-logo organization-logo--vector" src="/images/organizations/uestc.svg?v=20261106-white" alt="电子科技大学校徽" width="36" height="36"></span><h3 translate="no" lang="en">University of Electronic Science and Technology of China</h3></div><div class="organization-description"><div class="organization-facts"><span>B.Eng. in Microelectronics Science and Engineering</span></div><p>My interests include digital IC front-end design, CPU / GPU architecture, and systems connecting chips with software tools.</p></div></div>
-    </section>
-    <section id="experience" class="about-section">
-      <h2>经历</h2>
-      <article class="about-experience" translate="no" lang="en"><div class="organization-heading"><span class="organization-mark"><img class="organization-logo organization-logo--vector" src="/images/organizations/mucse-mark.svg?v=20261106-clean" alt="沐创 MUCSE 标志" width="36" height="36"></span><h3 translate="no" lang="en">Wuxi Micro Innovation Integrated Circuit Design Co., Ltd.</h3></div><div class="organization-description"><div class="organization-facts"><span>IC Hardware Intern</span><time>Jun 2026 – Present</time></div><p>Contributing to RTL development, datapath debugging and board-level validation for a 400G RDMA NIC.</p></div></article>
-      <article class="about-experience" translate="no" lang="en"><div class="organization-heading"><span class="organization-mark"><img class="organization-logo organization-logo--vector" src="/images/organizations/fury-mark.svg" alt="Fury Racing" width="36" height="36"></span><h3 translate="no" lang="en">UESTC Fury Formula Student Electric Team</h3></div><div class="organization-description"><div class="organization-facts"><span>Mechanical / suspension development and electrical integration</span><time>2024–2025</time></div><p>Worked on suspension design, kinematic simulation, fabrication, vehicle testing and PCB / STM32 integration.</p></div></article>
-      <article class="about-experience" translate="no" lang="en"><div class="organization-heading"><span class="organization-mark"><span class="organization-logo organization-logo--vector organization-logo--ash" role="img" aria-label="尘摄影工作室 · Ash Studio"></span></span><h3 translate="no" lang="en">Ash Studio</h3></div><div class="organization-description"><div class="organization-facts"><span>President</span><time>2023–2025</time></div><p>Led the photography team and campus media projects, coordinating shoots and team activities.</p></div></article>
-    </section>
-    <section id="projects" class="about-section">
-      <h2>项目</h2>
-      <article class="about-entry"><h3>Silemetry</h3><p class="about-meta">SwiftUI / Rust / C / Metal</p><p>面向 Apple Silicon 的 macOS 遥测与持续负载测试工具，记录温度、功耗、频率与 CPU / GPU 负载变化。</p><div class="about-entry-links"><a href="/2026/08/03/silemetry-from-zero-to-one/">开发记录</a><a href="https://github.com/leecdiang/Silemetry-mac" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div></article>
-      <article class="about-entry"><h3>EdgeControl</h3><p class="about-meta">macOS / Swift / 触控板手势</p><p>用触控板边缘手势调节音量与亮度，结合触觉反馈，并通过手势状态机减少误触。</p><div class="about-entry-links"><a href="/2026/08/30/edgecontrol-trackpad-edge-gestures/">开发记录</a><a href="https://github.com/leecdiang/EdgeControl" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div></article>
-      <article class="about-entry"><h3 translate="no">Apple Health Pro</h3><p class="about-meta">Python / macOS · Windows · Linux</p><p>Apple Health 导出数据转换工具，将 ZIP / XML 转为分类 CSV，支持来源与日期筛选、设备名隐藏及大文件分卷。</p><div class="about-entry-links"><a href="/2026/04/05/Apple-Health-Pro/">开发记录</a><a href="https://github.com/leecdiang/Apple-Health-Pro" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div></article>
-      <article class="about-entry" id="orrery">
-        <h3>实时天象仪</h3>
-        <p>太阳系 3D、二十八宿、七政与黄道相位。</p>
-        <div class="about-entry-links">
-          <button type="button" data-orrery-open aria-haspopup="dialog" aria-describedby="studio-orrery-status" hidden>打开天象仪</button>
-          <span id="studio-orrery-status" role="status" data-site-dynamic></span>
-          <noscript>天象仪需要启用 JavaScript。</noscript>
-        </div>
-      </article>
-    </section>
-  </div>
+
+{% macro projectRow(name, description, articleURL, repoURL, action, wrapBefore) %}
+  <li class="about-row">
+    <div class="project-heading">
+      <a class="project-name" href="{{ articleURL }}" {% if articleURL.startsWith('https://') %}target="_blank" rel="noopener"{% else %}title="开发记录"{% endif %}><span translate="no">{{ name }}</span></a>
+      <a class="project-action" href="{{ repoURL }}" target="_blank" rel="noopener"><span class="sr-only" translate="no">{{ name }} · </span>{{ action }} <span aria-hidden="true">↗</span></a>
+    </div>
+    <span class="record-description" data-about-copy data-site-dynamic>{{ wrappedCopy(description, wrapBefore) }}</span>
+  </li>
+{% endmacro %}
+<div class="about-register">
+  <section class="about-chapter" id="experience" aria-labelledby="experience-title">
+    <h2 id="experience-title">教育与经历</h2>
+    <ul class="about-rows" lang="en" translate="no">
+      <li class="about-row" id="education">
+        <span class="record-name"><img src="/images/organizations/uestc.svg?v=20261106-white" alt="" width="22" height="22"><abbr title="University of Electronic Science and Technology of China">UESTC</abbr></span>
+        <span class="record-description">{{ info.experience.degree | escape }} · <abbr title="Microelectronics Science and Engineering">{{ info.experience.major | escape }}</abbr></span>
+        <span class="record-period">{{ info.experience.educationPeriod | escape }}</span>
+      </li>
+      <li>
+        <details class="record-detail">
+          <summary class="about-row">
+            <span class="record-name"><img src="/images/organizations/mucse-mark.svg?v=20261106-clean" alt="" width="22" height="22"><abbr title="Wuxi Micro Innovation Integrated Circuit Design Co., Ltd.">MUCSE</abbr></span>
+            <span class="record-description">{{ info.experience.role | escape }}<span class="record-context"> · {{ info.experience.context | escape }}</span></span>
+            <span class="record-period">{{ info.experience.period | escape }}</span>
+            <span class="record-toggle" aria-hidden="true"></span>
+          </summary>
+          <p>{{ info.experience.detail | escape }}</p>
+        </details>
+      </li>
+      <li class="about-row">
+        <span class="record-name"><img src="/images/organizations/fury-mark.svg" alt="" width="22" height="22"><abbr title="UESTC Fury Formula Student Electric Team">Fury Racing</abbr></span>
+        <span class="record-description">{{ info.experience.racing | escape }}</span>
+        <span class="record-period">{{ info.experience.racingPeriod | escape }}</span>
+      </li>
+      <li class="about-row">
+        <span class="record-name"><span class="record-ash-mark" aria-hidden="true"></span>Ash Studio</span>
+        <span class="record-description">{{ info.experience.studio | escape }}</span>
+        <span class="record-period">{{ info.experience.studioPeriod | escape }}</span>
+      </li>
+    </ul>
+  </section>
+  <section class="about-chapter" id="projects" aria-labelledby="projects-title">
+    <h2 id="projects-title">项目</h2>
+    <ul class="about-rows project-rows">
+      {% for p in info.projects %}{{ projectRow(p.name | escape, p.description, p.article | escape, p.repo | escape, (p.action or 'GitHub') | escape, p.wrapBefore or []) }}{% endfor %}
+    </ul>
+  </section>
+  <section id="beyond-the-clock" class="about-chapter about-site" aria-labelledby="about-site-title">
+    <h2 id="about-site-title" lang="en" translate="no">Beyond the Clock</h2>
+    <div>
+      <p>{{ info.site | escape }}</p>
+      <div class="about-site-links">
+        <a href="/archives/">文章列表</a>
+        <a href="/photography/">摄影画廊</a>
+        <a class="about-friends" href="/links/">友链 <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
 </div>
-<section id="beyond-the-clock" class="about-site" aria-labelledby="about-site-title">
-  <h2 id="about-site-title" lang="en" translate="no">Beyond the Clock</h2>
-  <div>
-    <p>在数字系统里，时钟定义节奏、顺序与同步。这个网站记录时钟两侧的事：电路与计算、日常工具，以及摄影和旅行。</p>
-    <div class="about-entry-links"><a href="/archives/">文章列表</a><a href="/photography/">摄影画廊</a></div>
-  </div>
-</section>

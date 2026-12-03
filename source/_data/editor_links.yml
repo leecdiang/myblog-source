@@ -1,0 +1,58 @@
+title: Water Lilies
+artist: Claude Monet, 1906
+email: simonlee820@gmail.com
+stops:
+  - name: 唐浩天的博客
+    note: 启发我搭建个人博客的人。
+    url: https://mavericreate.top
+    x: 10
+    'y': 13
+    side: left
+    row: 17
+    rail: top
+    column: 16
+  - name: 慕尼黑方脸的博客
+    note: 全欧洲最能串的人。
+    url: https://andyzpb.github.io/blog
+    x: 9
+    'y': 71
+    side: left
+    row: 53
+    rail: bottom
+    column: 16
+  - name: Br7uce Club
+    note: 用数据看市场，也记录研究过程。
+    url: https://www.br7uce.com
+    x: 41
+    'y': 79
+    side: left
+    row: 86
+    rail: bottom
+    column: 51
+  - name: IUCN Red List
+    note: 物种保护状况与评估资料
+    url: https://www.iucnredlist.org/
+    x: 69
+    'y': 25
+    side: right
+    row: 17
+    rail: top
+    column: 51
+  - name: MirrorFrog
+    note: AI 加速器规格对照
+    url: https://mirrorfrog.com/en/
+    x: 83
+    'y': 39
+    side: right
+    row: 53
+    rail: top
+    column: 85
+  - name: JordanQD
+    note: 老喬的 GitHub 主頁
+    url: https://github.com/JordanQD
+    x: 75
+    'y': 77
+    side: right
+    row: 86
+    rail: bottom
+    column: 85
