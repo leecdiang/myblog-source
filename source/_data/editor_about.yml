@@ -47,25 +47,25 @@ experience:
   studioPeriod: 2023–25
 studies:
   - key: refbound
-    wrapBefore: [评估解码方式, 这种并行化的加速效果]
     name: RefBound
     image: refbound-query-flow.svg
     width: 394
     height: 304
     alt: SIMPLE 拆成两次解码调用。LOCAL 保留一次四列投影，在注意力内部按 3+1 拆分查询。图中也展示了状态提交和后续调用。
-    description: 用同一个基准评估解码方式：LOCAL 先把四列一起投影，算注意力时才按 3+1 分开。最终量化了这种并行化的加速效果。
+    description: 解码器能否改变执行方式，同时保持数值结果？论文分别检验了状态是否一致，以及并行执行能省下多少时间。
+    descriptionEn: Can a decoder run differently and arrive at the same numerical result? The paper separately tests state agreement and time saved by parallel execution.
     paperLabel: arXiv
     paperURL: https://arxiv.org/abs/2610.03228v8
     extraLabel: GitHub
     extraURL: https://github.com/leecdiang/RefBound
   - key: asv
-    wrapBefore: [和附上模型写的解读再评, 在一种评法下涨分, 评估了这种趋势的原因]
     name: Agent Step Value
     image: asv-gain-pairs.svg
     width: 235
     height: 210
     alt: ASV 附录散点图：直接增益与生成视图增益
-    description: 对 Agent 的同一步骤，直接打分和附上模型写的解读再评。1,004 个步骤里，有 507 个在一种评法下涨分，在另一种评法下掉分。我们设计消融实验评估了这种趋势的原因。
+    description: 两轮重评共有 975 个完整步骤。跨通道评分的增益异号率为 48.3%，同通道重评为 0.3%。
+    descriptionEn: Across 975 steps complete in both replay waves, gain signs disagreed 48.3% of the time across channels and 0.3% within a channel.
     paperLabel: ACL
     paperURL: https://aclanthology.org/2026.realm-1.12/
     extraLabel: 站内解读

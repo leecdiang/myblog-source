@@ -1,0 +1,57 @@
+{% macro bilingual(zh, en) -%}
+  <span data-art-locale="zh" lang="zh-CN" translate="no">{{ zh }}</span><span data-art-locale="en" lang="en" translate="no">{{ en }}</span>
+{%- endmacro %}
+
+{% macro plate(key, name, image, width, height, alt) %}
+  <div class="research-art" data-research-art="{{ key }}">
+    <div class="research-window">
+      <a class="study-print research-fallback" href="/images/about/{{ image }}#figure" target="_blank" rel="noopener">
+        <img src="/images/about/{{ image }}" width="{{ width }}" height="{{ height }}" alt="{{ alt }}" loading="lazy" decoding="async">
+      </a>
+      <button class="research-playback" type="button" hidden aria-label="{{ name }}" aria-describedby="{{ key }}-art-evidence"
+        data-study-name="{{ name }}">
+        <canvas aria-hidden="true"></canvas>
+        {% if key == 'asv' %}
+          <span class="research-axis research-axis--zero" aria-hidden="true">0</span>
+          <span class="research-axis research-axis--left" aria-hidden="true">{{ bilingual('直接评分', 'Direct') }}</span>
+          <span class="research-axis research-axis--right" aria-hidden="true">
+            <span data-art-channel="repeat">{{ bilingual('同通道重评', 'Retry') }}</span>
+            <span data-art-channel="transition">{{ bilingual('切换评分通道', 'Changing channel') }}</span>
+            <span data-art-channel="cross">{{ bilingual('生成视图', 'Generated view') }}</span>
+          </span>
+        {% else %}
+          <span class="research-signal-key" aria-hidden="true">
+            <span data-art-key="divergence"><i class="research-dash"></i>{{ bilingual('原生宽批', 'Native wide') }}</span>
+            <span data-art-key="recovery"><span><i class="research-solid"></i>SIMPLE</span><span><i class="research-ring"></i>LOCAL</span></span>
+          </span>
+        {% endif %}
+        <span class="research-control" aria-hidden="true">
+          <span class="research-control-symbol"></span>
+          <span data-art-play="pause">{{ bilingual('暂停', 'Pause') }}</span>
+          <span data-art-play="resume">{{ bilingual('播放', 'Play') }}</span>
+        </span>
+      </button>
+    </div>
+    <div class="research-captions">
+      <div class="research-phases">
+        <span class="research-title-still">{% if key == 'refbound' %}{{ bilingual('同一轨迹，不同用时。', 'Same trajectory, different time.') }}{% else %}{{ bilingual('同一步骤，不同判断。', 'Same action, different judgment.') }}{% endif %}</span>
+        {% if key == 'refbound' %}
+          <span aria-hidden="true" data-art-phase="reference">{{ bilingual('建立固定数值参考。', 'Establishing a fixed reference.') }}</span>
+          <span aria-hidden="true" data-art-phase="divergence">{{ bilingual('改变执行方式，可能改变数值结果。', 'A different execution can change the numerical result.') }}</span>
+          <span aria-hidden="true" data-art-phase="recovery">{{ bilingual('保持数值参考，恢复并行性。', 'Preserve the reference. Recover parallelism.') }}</span>
+        {% else %}
+          <span aria-hidden="true" data-art-phase="stability">{{ bilingual('同一评价方式下，判断大体稳定。', 'The same lens, largely stable judgments.') }}</span>
+          <span aria-hidden="true" data-art-phase="transition">{{ bilingual('同一步骤，换一种评分方式。', 'The same step under a different lens.') }}</span>
+          <span aria-hidden="true" data-art-phase="instability">{{ bilingual('同一步骤，不同判断。', 'Same action. Different judgment.') }}</span>
+        {% endif %}
+      </div>
+      <p class="research-evidence" id="{{ key }}-art-evidence">
+        {% if key == 'refbound' %}
+          {{ bilingual('轨迹为独立运行的示意。完成时刻按公开计时归一化。在 A5000 的固定 32B 跨界场景中，LOCAL 比 SIMPLE 的验证至提交耗时低 21.56%。', 'Conceptual paths depict separate runs. Completion times use the normalized A5000 32B crossing result. LOCAL took 21.56% less time than SIMPLE from verification through commit.') }}
+        {% else %}
+          {{ bilingual('同通道示意将直接评分复用为右端。跨通道线束采样自图 5 的首轮配对（全体有 507/1,004 异号）。曲线只连接端点。', 'The retry illustration mirrors the direct scores. Cross-channel strands sample the first-acquisition pairs in Fig. 5 (507/1,004 opposite signs overall). Curves join endpoints.') }}
+        {% endif %}
+      </p>
+    </div>
+  </div>
+{% endmacro %}

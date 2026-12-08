@@ -71,11 +71,13 @@ hexo.extend.filter.register('before_generate', async () => {
   );
   if (css.errors.length) throw new Error(css.errors.join('\n'));
   add('style', 'css', css.styles);
+  add('research-data', 'json', fs.readFileSync(path.join(root, 'theme-assets/research/observations.json'), 'utf8'));
   add('photography', 'css', fs.readFileSync(path.join(root, 'source/css/photography.css'), 'utf8'));
   const bundles = {
     core: ['source/js/site-language.js', 'source/js/studio-motion.js', 'source/js/studio-navigation.js', 'source/js/studio.js'],
     content: ['themes/next/source/js/config.js', 'themes/next/source/js/utils.js'],
-    orrery: ['source/js/studio-orrery-loader.js']
+    orrery: ['source/js/studio-orrery-loader.js'],
+    'research-art': ['source/js/studio-research-art.js']
   };
   for (const [name, files] of Object.entries(bundles)) {
     const result = await minify(files.map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n;\n'), {

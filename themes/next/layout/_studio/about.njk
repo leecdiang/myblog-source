@@ -1,3 +1,4 @@
+{% import "_studio/research-art.njk" as researchArt %}
 {% set info = site.data.editor_about %}
 {% macro wrappedCopy(description, wrapBefore) -%}
   {%- set copy = description -%}
@@ -14,20 +15,29 @@
     {%- endif -%}
   {%- endfor -%}
 {%- endmacro %}
-{% macro paperStudy(key, name, image, width, height, alt, description, paperLabel, paperURL, extraLabel, extraURL, wrapBefore) %}
+{% macro paperStudy(key, name, image, width, height, alt, description, paperLabel, paperURL, extraLabel, extraURL, wrapBefore, descriptionEn) %}
   <figure class="paper-study paper-study--{{ key }}"{% if key == 'refbound' %} id="heterospec-title"{% endif %}>
+    {% if key == 'refbound' or key == 'asv' %}
+      {{ researchArt.plate(key, name, image, width, height, alt) }}
+    {% else %}
     <a class="study-print" href="/images/about/{{ image }}#figure" target="_blank" rel="noopener" title="查看研究图大图">
       <img src="/images/about/{{ image }}" width="{{ width }}" height="{{ height }}" alt="{{ alt }}">
     </a>
+    {% endif %}
     <figcaption class="study-note">
       <div class="study-heading">
         <a class="study-pin" href="#{{ key }}-note" aria-labelledby="{{ key }}-note"></a>
         <h2 id="{{ key }}-note" tabindex="-1" lang="en" translate="no">{{ name }}</h2>
       </div>
-      <p data-about-copy data-site-dynamic>{{ wrappedCopy(description, wrapBefore) }}</p>
+      <p data-about-copy data-site-dynamic>{% if descriptionEn %}<span data-art-locale="zh" lang="zh-CN" translate="no">{{ wrappedCopy(description, wrapBefore) }}</span><span data-art-locale="en" lang="en" translate="no">{{ descriptionEn | escape }}</span>{% else %}{{ wrappedCopy(description, wrapBefore) }}{% endif %}</p>
       <div class="study-links">
         <a href="{{ paperURL }}" target="_blank" rel="noopener">{{ paperLabel }} <span aria-hidden="true">↗</span></a>
         <a href="{{ extraURL }}"{% if extraURL.startsWith('https://') %} target="_blank" rel="noopener"{% endif %}>{{ extraLabel }}{% if extraURL.startsWith('https://') %} <span aria-hidden="true">↗</span>{% endif %}</a>
+        {% if key == 'refbound' or key == 'asv' %}
+          <a href="/images/about/{{ image }}#figure" target="_blank" rel="noopener" data-research-figure>
+            {{ researchArt.bilingual('原图', 'Paper figure') }} <span aria-hidden="true">↗</span>
+          </a>
+        {% endif %}
       </div>
     </figcaption>
   </figure>
@@ -47,7 +57,7 @@
     <p class="about-interests" lang="en" translate="no">{{ info.interests | escape }}</p>
   </div>
   <div class="about-studies" id="research">
-    {% for p in info.studies %}{{ paperStudy(p.key | escape, p.name | escape, p.image | escape, p.width | escape, p.height | escape, p.alt | escape, p.description, p.paperLabel | escape, p.paperURL | escape, p.extraLabel | escape, p.extraURL | escape, p.wrapBefore or []) }}{% endfor %}
+    {% for p in info.studies %}{{ paperStudy(p.key | escape, p.name | escape, p.image | escape, p.width | escape, p.height | escape, p.alt | escape, p.description, p.paperLabel | escape, p.paperURL | escape, p.extraLabel | escape, p.extraURL | escape, p.wrapBefore or [], p.descriptionEn) }}{% endfor %}
   </div>
 </header>
 
