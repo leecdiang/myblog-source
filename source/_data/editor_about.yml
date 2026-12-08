@@ -48,25 +48,32 @@ experience:
 studies:
   - key: refbound
     name: RefBound
+    title: Recovering Parallelism under Fixed Numerical References in Quantized LLM Decoders
+    authors: [Chengzhan Li]
+    publication: arXiv preprint · 2026
     image: refbound-query-flow.svg
     width: 394
     height: 304
     alt: SIMPLE 拆成两次解码调用。LOCAL 保留一次四列投影，在注意力内部按 3+1 拆分查询。图中也展示了状态提交和后续调用。
-    description: 解码器能否改变执行方式，同时保持数值结果？论文分别检验了状态是否一致，以及并行执行能省下多少时间。
-    descriptionEn: Can a decoder run differently and arrive at the same numerical result? The paper separately tests state agreement and time saved by parallel execution.
+    description: 在固定数值参考下，找回解码器可以保留的并行性。
+    descriptionEn: Changing how a decoder runs can change its numerical output. RefBound identifies where parallel execution can preserve a fixed numerical reference.
     paperLabel: arXiv
     paperURL: https://arxiv.org/abs/2610.03228v8
-    extraLabel: GitHub
+    extraLabel: Artifacts
     extraURL: https://github.com/leecdiang/RefBound
   - key: asv
     name: Agent Step Value
+    title: 'Agent Step Value: Auditing Evaluation-Channel Sensitivity in Black-Box Agent Traces'
+    authors: [Andrew Zhang, Chengzhan Li]
+    publication: REALM 2026 · EMNLP workshop poster
+    equalContribution: true
     image: asv-gain-pairs.svg
     width: 235
     height: 210
     alt: ASV 附录散点图：直接增益与生成视图增益
-    description: 步骤本身保持不变，切换评价通道就能改变同一步骤的增益方向。
-    descriptionEn: Switching evaluation channels can reverse the gain assigned to the same step.
-    paperLabel: ACL
+    description: 同一个动作，换一种评分方式，测得的增益方向可能反转。
+    descriptionEn: We score the same agent step through different evaluation channels to test whether the direction of its measured gain stays stable.
+    paperLabel: ACL paper
     paperURL: https://aclanthology.org/2026.realm-1.12/
-    extraLabel: 站内解读
+    extraLabel: Research notes & talk
     extraURL: /2026/10/14/agent-step-value/

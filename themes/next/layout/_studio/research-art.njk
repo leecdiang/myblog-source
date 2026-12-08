@@ -2,6 +2,36 @@
   <span data-art-locale="zh" lang="zh-CN" translate="no">{{ zh }}</span><span data-art-locale="en" lang="en" translate="no">{{ en }}</span>
 {%- endmacro %}
 
+{% macro caption(english, chinese) -%}
+  <span lang="en">{{ english }}</span>
+  <span class="research-assist" lang="zh-CN">{{ chinese }}</span>
+{%- endmacro %}
+
+{% macro study(p) %}
+  <figure class="paper-study research-study"{% if p.key == 'refbound' %} id="heterospec-title"{% endif %}>
+    <figcaption class="study-note" lang="en" translate="no">
+      <p class="research-publication">{{ p.publication | escape }}</p>
+      <div class="study-heading">
+        <h2 id="{{ p.key | escape }}-note" tabindex="-1">{{ (p.title or p.name) | escape }}</h2>
+      </div>
+      <p class="research-authors">
+        {%- for author in p.authors -%}
+          {% if not loop.first %}, {% endif %}{% if author == 'Chengzhan Li' %}<strong>{{ author | escape }}</strong>{% else %}{{ author | escape }}{% endif %}
+        {%- endfor -%}
+        {%- if p.equalContribution %}<span class="research-contribution"> · Equal contribution</span>{% endif %}
+      </p>
+      <p class="research-abstract">{{ p.descriptionEn | escape }}</p>
+      <p class="research-assist" lang="zh-CN">{{ p.description | escape }}</p>
+      <div class="study-links">
+        <a href="{{ p.paperURL | escape }}" target="_blank" rel="noopener">{{ p.paperLabel | escape }} <span aria-hidden="true">↗</span></a>
+        <a href="{{ p.extraURL | escape }}"{% if p.extraURL.startsWith('https://') %} target="_blank" rel="noopener"{% endif %}>{{ p.extraLabel | escape }}{% if p.extraURL.startsWith('https://') %} <span aria-hidden="true">↗</span>{% endif %}</a>
+        <a href="/images/about/{{ p.image | escape }}#figure" target="_blank" rel="noopener" data-research-figure>Paper figure <span aria-hidden="true">↗</span></a>
+      </div>
+    </figcaption>
+    {{ plate(p.key | escape, p.name | escape, p.image | escape, p.width | escape, p.height | escape, p.alt | escape) }}
+  </figure>
+{% endmacro %}
+
 {% macro plate(key, name, image, width, height, alt) %}
   <div class="research-art" data-research-art="{{ key }}">
     <div class="research-window">
@@ -13,26 +43,25 @@
         <canvas aria-hidden="true"></canvas>
         {% if key == 'asv' %}
           <span class="research-axis research-axis--zero" aria-hidden="true">0</span>
-          <span class="research-axis research-axis--left" aria-hidden="true">{{ bilingual('直接评分', 'Direct') }}</span>
-          <span class="research-axis research-axis--right" aria-hidden="true">
-            <span data-art-channel="repeat">{{ bilingual('同通道重评示意', 'Retry sketch') }}</span>
-            <span data-art-channel="transition">{{ bilingual('切换评分通道', 'Changing channel') }}</span>
-            <span data-art-channel="cross">{{ bilingual('生成视图', 'Generated view') }}</span>
+          <span class="research-axis research-axis--left" lang="en" translate="no" aria-hidden="true">Direct</span>
+          <span class="research-axis research-axis--right" lang="en" translate="no" aria-hidden="true">
+            <span data-art-channel="repeat">Retry sketch</span>
+            <span data-art-channel="transition">Changing channel</span>
+            <span data-art-channel="cross">Generated view</span>
           </span>
         {% else %}
-          <span class="research-loom" aria-hidden="true">
-            <span class="research-loom-order">{{ bilingual('算子顺序', 'Operators') }}</span>
-            <span class="research-loom-stage research-loom-stage--projection">{{ bilingual('投影', 'Projection') }}</span>
-            <span class="research-loom-stage research-loom-stage--attention">{{ bilingual('注意力', 'Attention') }}</span>
-            <span class="research-loom-stage research-loom-stage--output">{{ bilingual('输出 / FFN', 'Output / FFN') }}</span>
-            <span class="research-loom-row research-loom-row--simple"><strong>SIMPLE</strong>{{ bilingual('2 次调用', '2 calls') }}</span>
-            <span class="research-loom-row research-loom-row--local"><strong>LOCAL</strong>{{ bilingual('1 次调用', '1 call') }}</span>
+          <span class="research-loom" lang="en" translate="no" aria-hidden="true">
+            <span class="research-loom-stage research-loom-stage--projection">Projection</span>
+            <span class="research-loom-stage research-loom-stage--attention">Attention</span>
+            <span class="research-loom-stage research-loom-stage--output">Output/FFN</span>
+            <span class="research-loom-row research-loom-row--simple"><strong>SIMPLE</strong>2 calls</span>
+            <span class="research-loom-row research-loom-row--local"><strong>LOCAL</strong>1 call</span>
             <span class="research-loom-count research-loom-count--split">3+1</span>
             <span class="research-loom-count research-loom-count--four">4</span>
             <span class="research-loom-count research-loom-count--rejoin">4</span>
           </span>
-          <span class="research-clock" aria-hidden="true">
-            <span class="research-clock-heading">{{ bilingual('归一化完成时间', 'Normalized completion') }}</span>
+          <span class="research-clock" lang="en" translate="no" aria-hidden="true">
+            <span class="research-clock-heading">Normalized time</span>
             <span class="research-clock-label research-clock-label--simple">SIMPLE</span>
             <span class="research-clock-label research-clock-label--local">LOCAL</span>
             <span class="research-clock-value research-clock-value--simple">100</span>
@@ -46,32 +75,33 @@
         </span>
       </button>
     </div>
-    <div class="research-captions">
+    <div class="research-captions" lang="en" translate="no">
       <div class="research-phases">
-        <span class="research-title-still">{% if key == 'refbound' %}{{ bilingual('保留四列投影，只在注意力内分组。', 'Keep four projection columns. Split within attention.') }}{% else %}{{ bilingual('同一步骤，不同判断。', 'Same action, different judgment.') }}{% endif %}</span>
         {% if key == 'refbound' %}
-          <span aria-hidden="true" data-art-phase="constraint">{{ bilingual('SIMPLE 拆整次调用，LOCAL 只拆注意力。', 'SIMPLE splits the whole call. LOCAL splits only attention.') }}</span>
-          <span aria-hidden="true" data-art-phase="regroup">{{ bilingual('LOCAL 保留四列投影，注意力后按原序合回。', 'Four queries rejoin in order after attention.') }}</span>
-          <span aria-hidden="true" data-art-phase="finish">{{ bilingual('同一数值参考，LOCAL 更早完成。', 'Same numerical reference. LOCAL finishes earlier.') }}</span>
+          <span class="research-title-still">{{ caption('LOCAL preserves four projection columns.', '保留四列投影。') }}</span>
+          <span aria-hidden="true" data-art-phase="constraint">{{ caption('LOCAL splits only within attention.', '只在注意力内分组。') }}</span>
+          <span aria-hidden="true" data-art-phase="regroup">{{ caption('Queries rejoin in their original order.', '按原查询顺序合回。') }}</span>
+          <span aria-hidden="true" data-art-phase="finish">{{ caption('LOCAL finishes sooner under the same reference.', '同一参考下，LOCAL 更早完成。') }}</span>
         {% else %}
-          <span aria-hidden="true" data-art-phase="stability">{{ bilingual('同通道重评示意，增益方向大多稳定。', 'Within one channel, the gain sign is usually stable.') }}</span>
-          <span aria-hidden="true" data-art-phase="transition">{{ bilingual('步骤相同，右侧切换评分通道。', 'Same steps. A different channel on the right.') }}</span>
-          <span aria-hidden="true" data-art-phase="instability">{{ bilingual('线束穿过零线，增益方向反转。', 'A strand across zero changes gain sign.') }}</span>
+          <span class="research-title-still">{{ caption('Same action, different judgment.', '同一步骤，不同判断。') }}</span>
+          <span aria-hidden="true" data-art-phase="stability">{{ caption('Same-channel retries rarely reverse the gain sign.', '同通道重评大体保留增益方向。') }}</span>
+          <span aria-hidden="true" data-art-phase="transition">{{ caption('The step stays fixed as the channel changes.', '固定步骤，切换评分通道。') }}</span>
+          <span aria-hidden="true" data-art-phase="instability">{{ caption('Crossing zero marks a reversal in gain sign.', '穿过零线，增益方向反转。') }}</span>
         {% endif %}
       </div>
       {% if key == 'asv' %}
         <div class="research-replay" id="asv-art-replay">
-          {{ bilingual('975 步重评 · 增益异号率', '975 replayed steps · gain sign disagreement') }}
-          <span><strong>0.3%</strong> {{ bilingual('同通道', 'within channel') }}</span>
-          <span><strong>48.3%</strong> {{ bilingual('跨通道', 'across channels') }}</span>
+          <span>Sign disagreement · 975 replayed steps<span class="sr-only"> complete in both waves</span></span>
+          <span><strong>0.3%</strong> within channel</span>
+          <span><strong>48.3%</strong> across channels</span>
         </div>
       {% endif %}
       <p class="research-evidence" id="{{ key }}-art-evidence">
         {% if key == 'refbound' %}
-          <span class="sr-only">{{ bilingual('SIMPLE 按 3+1 拆成两次完整调用。LOCAL 保留四列投影，仅在注意力内按 3+1 分组，之后按查询顺序合回。', 'SIMPLE makes two whole decoder calls, grouped 3+1. LOCAL keeps all four projection columns, groups 3+1 inside attention, then rejoins in query order.') }}</span>
-          {{ bilingual('横向是算子顺序。第 4 条查询进入另一注意力视图，输出与状态经独立参考核验。A5000 32B 固定跨界案例中，LOCAL 的验证至提交耗时比 SIMPLE 少 21.56%。', 'Horizontal position shows operator order. Query 4 enters a new attention view. Outputs and state match the independent reference. In this fixed 32B A5000 crossing, LOCAL takes 21.56% less verification-to-commit time than SIMPLE.') }}
+          <span class="sr-only">SIMPLE makes two whole decoder calls, grouped 3+1. LOCAL keeps all four projection columns, groups 3+1 inside attention, then rejoins in query order.</span>
+          The lanes show operator order. Query 4 enters a different attention view. At the fixed 32B crossing on A5000, LOCAL matched the independent reference for outputs and state. Verification-to-commit time was 21.56% shorter than with SIMPLE.
         {% else %}
-          {{ bilingual('增益是步骤前后目标分差的变化。重评示意复用左端增益。图 5 首轮配对抽取 104 对，其中 52 对跨零。', 'Gain is the change in target margin from before to after the step. The retry sketch mirrors direct gains. Of the 104 first-acquisition pairs sampled from Fig. 5, 52 have opposite signs.') }}
+          Gain is the change in target margin across a step. The retry sketch mirrors direct gains. This panel shows 104 of the 1,004 first-acquisition pairs in Fig. 5. Of the plotted pairs, 52 cross zero.
         {% endif %}
       </p>
     </div>
