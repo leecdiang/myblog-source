@@ -15,8 +15,8 @@
     const t = clamp((time - a) / (b - a));
     return t * t * (3 - 2 * t);
   };
-  const duration = {refbound: 20.4, asv: 16.8};
-  const stillTime = {refbound: 15.9, asv: 12.5};
+  const duration = {refbound: 9, asv: 8};
+  const stillTime = {refbound: 7.5, asv: 4.9};
   const pointMix = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
 
   function prefix(curve, t) {
@@ -53,105 +53,105 @@
     }
   }
 
-  // An original abstract curve. Arc-length resampling controls the apparent velocity.
-  const controls = [
-    [[39,193],[143,239],[255,232],[333,178]],
-    [[333,178],[449,98],[359,27],[232,47]],
-    [[232,47],[108,67],[121,166],[258,176]],
-    [[258,176],[349,188],[455,136],[520,76]]
-  ];
-  const raw = controls.flatMap((curve, i) => Array.from({length: 49}, (_, j) => prefix(curve, j / 48)[3]).slice(i ? 1 : 0));
-  const distance = [0];
-  for (let i = 1; i < raw.length; i++) {
-    distance.push(distance[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
-  }
-  const trace = Array.from({length: 161}, (_, i) => {
-    if (!i) return raw[0];
-    const target = distance.at(-1) * i / 160;
-    const j = distance.findIndex(value => value >= target);
-    return pointMix(raw[j - 1], raw[j], (target - distance[j - 1]) / (distance[j] - distance[j - 1]));
-  });
-  const fork = 0.56;
-  const branch = trace.map(([x, y], i) => {
-    const previous = trace[Math.max(0, i - 1)];
-    const next = trace[Math.min(trace.length - 1, i + 1)];
-    const dx = next[0] - previous[0], dy = next[1] - previous[1];
-    const displacement = 29 * ramp(fork, .84, i / 160) / Math.hypot(dx, dy);
-    return [x + dy * displacement, y - dx * displacement];
-  });
+  // The horizontal coordinate is logical operator order in both rows.
+  const stations = [113, 154, 225, 272, 318, 376, 420, 535];
+  const queryOffsets = [-14, -5, 4, 13];
+  const groupedOffsets = [-9, -3, 3, 9];
+  const splitOffsets = [-14, -5, 4, 25];
 
-  function pathPoint(path, progress) {
-    const i = clamp(progress) * (path.length - 1);
-    const from = Math.floor(i);
-    return pointMix(path[from], path[Math.min(from + 1, path.length - 1)], i - from);
+  function loomLanes(local) {
+    const centers = local ? [139,137,142,138,138,138,140,138] : [69,69,73,70,70,70,72,70];
+    const groups = local
+      ? [queryOffsets, groupedOffsets, groupedOffsets, groupedOffsets, splitOffsets, splitOffsets, groupedOffsets, groupedOffsets]
+      : [splitOffsets, splitOffsets, splitOffsets, splitOffsets, splitOffsets, splitOffsets, splitOffsets, splitOffsets];
+    return queryOffsets.map((_, lane) => centers.map((y, stage) => y + groups[stage][lane]));
   }
 
-  function pathSection(ctx, path, start, end, color, alpha, width, dash = []) {
-    if (end <= start || alpha < .008) return;
+  const simpleLanes = loomLanes(false);
+  const localLanes = loomLanes(true);
+
+  function fiberHeight(lane, x) {
+    const end = stations.findIndex(value => value > x);
+    if (end <= 0) return lane[end === 0 ? 0 : lane.length - 1];
+    const start = end - 1;
+    return mix(lane[start], lane[end], ramp(stations[start], stations[end], x));
+  }
+
+  function fiber(ctx, lane, start, end, color, alpha, width) {
+    if (end <= start || alpha < .01) return;
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
-    ctx.setLineDash(dash);
-    ctx.lineDashOffset = -start * distance.at(-1);
     ctx.beginPath();
-    ctx.moveTo(...pathPoint(path, start));
-    for (let i = Math.floor(start * 160) + 1; i < end * 160; i++) ctx.lineTo(...path[i]);
-    ctx.lineTo(...pathPoint(path, end));
+    ctx.moveTo(start, fiberHeight(lane, start));
+    for (let x = start + 4; x < end; x += 4) ctx.lineTo(x, fiberHeight(lane, x));
+    ctx.lineTo(end, fiberHeight(lane, end));
     ctx.stroke();
-    ctx.setLineDash([]);
   }
 
-  function signalTrace(ctx, palette, elapsed, span, opacity, kind) {
-    if (opacity < .01 || elapsed < 0) return;
-    const progress = clamp(elapsed / span);
-    const divergence = kind === 'fork';
-    const hollow = kind !== 'reference';
-    const path = divergence ? branch : trace;
-    const color = divergence ? palette.event : palette.ink;
-    const dash = divergence ? [3.1, 4.1] : [];
-    for (let bin = 8; bin >= 0; bin--) {
-      const end = clamp((elapsed - bin * .21) / span);
-      const start = clamp((elapsed - (bin + 1) * .21) / span);
-      const age = Math.exp(-bin * (palette.dark ? .22 : .18));
-      if (!palette.dark && !divergence) pathSection(ctx, path, start, end, palette.trace, age * opacity * .20, 2.15);
-      pathSection(ctx, path, start, end, color, age * opacity * (palette.dark ? .83 : .77), divergence ? 1.0 : 1.25, dash);
-    }
-    const head = pathPoint(path, progress);
-    if (palette.dark) mark(ctx, head, hollow ? 7.3 : 6.1, color, opacity * .10);
-    mark(ctx, head, hollow ? 4.3 : 2.55, color, opacity, hollow);
+  function rule(ctx, start, end, y, color, opacity, weight = 1) {
+    ctx.globalAlpha = opacity;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = weight;
+    ctx.beginPath();
+    ctx.moveTo(start, y);
+    ctx.lineTo(end, y);
+    ctx.stroke();
   }
 
-  function refbound(ctx, palette, time, result, still) {
-    const {ink, trace: ghost, event} = palette;
-    const build = still ? 1 : ramp(0, 4.6, time);
-    const retire = still ? 0 : ramp(18.8, 20.4, time);
-    // The faint reference persists while distinct experimental conditions enter and leave.
-    pathSection(ctx, trace, 0, 1, ghost, palette.dark ? .20 : .24, .9);
-    pathSection(ctx, trace, 0, build, ink, (palette.dark ? .35 : .37) * (1 - retire), 1);
-    const finish = pathPoint(trace, 1);
-    mark(ctx, pathPoint(trace, 0), 1.65, ghost, .7);
-    mark(ctx, finish, 4.1, ghost, .62, true);
+  function drawLoom(ctx, palette, time, still) {
+    const {ink, event, trace, dark} = palette;
+    const annotation = still ? 1 : ramp(.65, 2.65, time) * (1 - ramp(7.7, 9, time));
+    const moving = !still && time < finishStart;
+    const sweep = mix(stations[0], stations.at(-1), clamp((time + .36) / finishStart));
+    const edge = moving ? ramp(0, .12, time) * (1 - ramp(4.05, finishStart, time)) : 0;
+    for (const lanes of [simpleLanes, localLanes]) {
+      lanes.forEach((lane, index) => {
+        const fourth = index === 3;
+        const staysSplit = lanes === simpleLanes;
+        const color = fourth ? event : ink;
+        const density = fourth && !staysSplit ? .56 : dark ? .68 : .62;
+        fiber(ctx, lane, stations[0], stations.at(-1), color, density, fourth ? 1.22 : 1.12);
+        mark(ctx, [stations[0], lane[0]], fourth ? 2.4 : 1.55, color, .81, fourth);
+        mark(ctx, [stations.at(-1), lane.at(-1)], fourth ? 2.4 : 1.55, color, .81, fourth);
+        if (!staysSplit && fourth) fiber(ctx, lane, 301, 390, event, .90, 1.35);
+        if (!staysSplit) {
+          fiber(ctx, lane, 157, 265, trace, annotation * .44, dark ? 2.7 : 2.35);
+          fiber(ctx, lane, 421, 530, trace, annotation * .44, dark ? 2.7 : 2.35);
+        }
+        if (edge > .01) {
+          fiber(ctx, lane, Math.max(stations[0], sweep - 45), sweep, color, edge * .78, 1.7);
+          const head = [sweep, fiberHeight(lane, sweep)];
+          if (dark) mark(ctx, head, 3.8, color, edge * .13);
+          mark(ctx, head, 1.75, color, edge);
+        }
+      });
+    }
+  }
 
-    const first = ramp(0, .40, time) * (1 - ramp(4.5, 5.45, time));
-    const diverge = ramp(4.8, 5.35, time) * (1 - ramp(9.75, 11.25, time));
-    const recover = ramp(11.15, 11.78, time) * (1 - retire);
-    if (!still) {
-      signalTrace(ctx, palette, time, 4.65, first, 'reference');
-      signalTrace(ctx, palette, time - 4.85, 4.6, diverge, 'reference');
-      signalTrace(ctx, palette, time - 4.85, 4.6, diverge, 'fork');
+  const finishStart = 4.30;
+  const simpleClock = 2.78;
+
+  function drawFinish(ctx, palette, time, result, still) {
+    const alpha = still ? 1 : ramp(finishStart - .20, finishStart + .14, time)
+      * (1 - ramp(8.02, 9, time));
+    const start = 151;
+    const span = 343;
+    const localRatio = result.candidateTimeRatio;
+    const elapsed = still ? simpleClock : Math.max(0, time - finishStart);
+    rule(ctx, 22, 535, 194, palette.rule, .66);
+    for (const track of [{y:239, finish:1}, {y:263, finish:localRatio}]) {
+      const local = track.finish < 1;
+      const progress = Math.min(elapsed / simpleClock, track.finish);
+      const stop = start + span * track.finish;
+      const head = start + span * progress;
+      rule(ctx, start, stop, track.y, palette.trace, .26 + alpha * .22);
+      if (alpha < .01) continue;
+      rule(ctx, start, head, track.y, palette.ink, alpha * .7, 1.25);
+      mark(ctx, [stop, track.y], 2.2, palette.trace, alpha * .54, local);
+      if (palette.dark) mark(ctx, [head, track.y], 6.5, palette.ink, alpha * .10);
+      mark(ctx, [head, track.y], local ? 3.25 : 2.65, palette.ink, alpha, local);
     }
-    const reveal = still ? .82 : ramp(7.3, 8.0, time) * diverge;
-    pathSection(ctx, branch, fork, still ? 1 : clamp((time - 4.85) / 4.6), event, reveal * .60, 1, [3.1, 4.1]);
-    if (reveal > .01) {
-      const [x, y] = pathPoint(trace, fork);
-      ctx.globalAlpha = reveal;
-      ctx.strokeStyle = event;
-      ctx.lineWidth = 1.15;
-      ctx.strokeRect(x - 3, y - 3, 6, 6);
-    }
-    const local = 5.75 * result.candidateTimeRatio;
-    signalTrace(ctx, palette, time - 11.15, 5.75, still ? 1 : recover, 'reference');
-    signalTrace(ctx, palette, time - 11.15, local, still ? 1 : recover, 'qualified');
   }
 
   // Shuffle the entire published figure in a reproducible, sign-blind order.
@@ -168,7 +168,7 @@
       right: right / observations.coordinateScale,
       sign, order: i / 103,
       highlight: sign !== 0 && i % 9 === 0
-    }));
+    })).map(pair => ({...pair, retryCurve: strand(pair, true), crossCurve: strand(pair, false)}));
   }
 
   const ZERO = 132;
@@ -186,25 +186,33 @@
   }
 
   function threads(ctx, palette, pairs, time, retry, staticFrame) {
-    const enter = retry ? -.25 : 6.2;
-    const fade = retry ? ramp(5.5, 8.65, time) : ramp(14.0, 16.78, time);
+    const enter = retry ? -.64 : 2.04;
+    const fade = retry ? ramp(1.98, 2.77, time) : ramp(6.54, 7.97, time);
+    const entryFade = retry ? ramp(0, .28, time) : 1;
     for (const pair of pairs) {
-      const start = enter + pair.order * (retry ? 2.10 : 2.55);
+      const start = enter + pair.order * (retry ? .49 : .58);
       const age = time - start;
-      const progress = staticFrame ? 1 : clamp(age / 3.8);
-      const alpha = staticFrame ? 1 : ramp(0, .85, age) * (1 - fade);
+      const progress = staticFrame ? 1 : clamp(age / 1.11);
+      const alpha = staticFrame ? 1 : entryFade * ramp(0, .25, age) * (1 - fade);
       if (alpha < .025) continue;
       const emphasis = !retry && pair.highlight;
       const ink = emphasis ? palette.event : palette.ink;
-      const shape = strand(pair, retry);
+      const shape = retry ? pair.retryCurve : pair.crossCurve;
       const visible = progress === 1 ? shape : prefix(shape, progress);
       const weight = emphasis ? 1.05 : .72;
-      const density = emphasis ? .72 : (palette.dark ? .19 : .22);
+      const density = emphasis ? .76 : (palette.dark ? .25 : .27);
       strokeCurve(ctx, visible, ink, alpha * density, weight);
-      if (emphasis || (!staticFrame && progress < 1 && Math.round(pair.order * 103) % 13 === 0)) {
+      const movingKnot = !staticFrame && Math.round(pair.order * 103) % 13 === 0;
+      if (emphasis || (movingKnot && progress < 1)) {
         const head = visible[3];
         const finishing = progress === 1;
-        mark(ctx, head, finishing ? 2.55 : 1.85, ink, alpha * (emphasis ? .92 : .36), finishing);
+        mark(ctx, head, finishing ? 2.55 : 1.85, ink, alpha * (emphasis ? .92 : .41), finishing);
+      }
+      if (movingKnot && progress === 1) {
+        const flow = ((age - 1.11) / 1.8 + pair.order) % 1;
+        const visibility = Math.sin(Math.PI * flow) ** 2;
+        const at = prefix(shape, flow)[3];
+        mark(ctx, at, 1.42, ink, alpha * visibility * .62);
       }
     }
   }
@@ -224,8 +232,8 @@
   }
 
   function currentPhase(key, time, still) {
-    if (key === 'refbound') return still || time >= 11.02 ? 'recovery' : time >= 4.95 ? 'divergence' : 'reference';
-    return still || time >= 8.85 ? 'instability' : time >= 5.85 ? 'transition' : 'stability';
+    if (key === 'refbound') return still || time >= finishStart ? 'finish' : time >= 1.88 ? 'regroup' : 'constraint';
+    return still || time >= 2.77 ? 'instability' : time >= 1.98 ? 'transition' : 'stability';
   }
 
   function getPalette(element) {
@@ -243,7 +251,10 @@
       this.ctx = this.canvas.getContext('2d', {alpha: false});
       this.captions = [...element.querySelectorAll('[data-art-phase]')];
       this.data = this.key === 'asv' ? sampledPairs(data.asv) : data.refbound;
-      this.time = this.key === 'asv' ? 1.45 : .18;
+      this.time = this.key === 'asv' ? .38 : .12;
+      if (this.key === 'refbound') {
+        this.button.querySelector('[data-art-ratio]').textContent = (100 * this.data.candidateTimeRatio).toFixed(2);
+      }
       this.paused = false;
       this.visible = false;
       this.phase = '';
@@ -309,8 +320,18 @@
       ctx.fillStyle = palette.paper;
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
       ctx.lineCap = 'round';
-      if (this.key === 'refbound') refbound(ctx, palette, time, this.data, still);
-      else asv(ctx, palette, time, this.data, still);
+      if (this.key === 'refbound') {
+        drawLoom(ctx, palette, time, still);
+        drawFinish(ctx, palette, time, this.data, still);
+        const elapsed = time - finishStart;
+        const clock = elapsed >= 8.02 - finishStart && !still ? 'reset'
+          : still || elapsed >= simpleClock ? 'done'
+          : elapsed >= simpleClock * this.data.candidateTimeRatio ? 'local'
+          : elapsed >= -.06 ? 'running' : 'waiting';
+        if (this.button.dataset.clock !== clock) this.button.dataset.clock = clock;
+      } else {
+        asv(ctx, palette, time, this.data, still);
+      }
       const phase = currentPhase(this.key, time, still);
       if (phase !== this.phase) {
         this.phase = phase;
@@ -318,7 +339,7 @@
         for (const caption of this.captions) caption.setAttribute('aria-hidden', String(caption.dataset.artPhase !== phase));
       }
       if (this.key === 'asv') {
-        const channel = still || time >= 8.85 ? 'cross' : time >= 5.85 ? 'transition' : 'repeat';
+        const channel = still || time >= 2.77 ? 'cross' : time >= 1.98 ? 'transition' : 'repeat';
         if (this.button.dataset.channel !== channel) this.button.dataset.channel = channel;
       }
     }
@@ -380,7 +401,7 @@
       if (!response.ok) return;
       const data = await response.json();
       if (signal.aborted || data.version !== 1 ||
-          !(data.refbound.candidateTimeRatio > 0) || data.asv.pairs.length !== data.asv.firstAcquisition.steps) return;
+          !(data.refbound.candidateTimeRatio > 0 && data.refbound.candidateTimeRatio <= 1) || data.asv.pairs.length !== data.asv.firstAcquisition.steps) return;
       for (const element of document.querySelectorAll('[data-research-art]')) {
         const plate = new Plate(element, data);
         if (!plate.ctx) continue;

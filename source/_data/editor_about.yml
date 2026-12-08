@@ -64,8 +64,8 @@ studies:
     width: 235
     height: 210
     alt: ASV 附录散点图：直接增益与生成视图增益
-    description: 两轮重评共有 975 个完整步骤。跨通道评分的增益异号率为 48.3%，同通道重评为 0.3%。
-    descriptionEn: Across 975 steps complete in both replay waves, gain signs disagreed 48.3% of the time across channels and 0.3% within a channel.
+    description: 步骤本身保持不变，切换评价通道就能改变同一步骤的增益方向。
+    descriptionEn: Switching evaluation channels can reverse the gain assigned to the same step.
     paperLabel: ACL
     paperURL: https://aclanthology.org/2026.realm-1.12/
     extraLabel: 站内解读

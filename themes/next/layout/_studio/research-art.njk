@@ -8,21 +8,35 @@
       <a class="study-print research-fallback" href="/images/about/{{ image }}#figure" target="_blank" rel="noopener">
         <img src="/images/about/{{ image }}" width="{{ width }}" height="{{ height }}" alt="{{ alt }}" loading="lazy" decoding="async">
       </a>
-      <button class="research-playback" type="button" hidden aria-label="{{ name }}" aria-describedby="{{ key }}-art-evidence"
+      <button class="research-playback" type="button" hidden aria-label="{{ name }}" aria-describedby="{{ key }}-art-evidence{% if key == 'asv' %} asv-art-replay{% endif %}"
         data-study-name="{{ name }}">
         <canvas aria-hidden="true"></canvas>
         {% if key == 'asv' %}
           <span class="research-axis research-axis--zero" aria-hidden="true">0</span>
           <span class="research-axis research-axis--left" aria-hidden="true">{{ bilingual('直接评分', 'Direct') }}</span>
           <span class="research-axis research-axis--right" aria-hidden="true">
-            <span data-art-channel="repeat">{{ bilingual('同通道重评', 'Retry') }}</span>
+            <span data-art-channel="repeat">{{ bilingual('同通道重评示意', 'Retry sketch') }}</span>
             <span data-art-channel="transition">{{ bilingual('切换评分通道', 'Changing channel') }}</span>
             <span data-art-channel="cross">{{ bilingual('生成视图', 'Generated view') }}</span>
           </span>
         {% else %}
-          <span class="research-signal-key" aria-hidden="true">
-            <span data-art-key="divergence"><i class="research-dash"></i>{{ bilingual('原生宽批', 'Native wide') }}</span>
-            <span data-art-key="recovery"><span><i class="research-solid"></i>SIMPLE</span><span><i class="research-ring"></i>LOCAL</span></span>
+          <span class="research-loom" aria-hidden="true">
+            <span class="research-loom-order">{{ bilingual('算子顺序', 'Operators') }}</span>
+            <span class="research-loom-stage research-loom-stage--projection">{{ bilingual('投影', 'Projection') }}</span>
+            <span class="research-loom-stage research-loom-stage--attention">{{ bilingual('注意力', 'Attention') }}</span>
+            <span class="research-loom-stage research-loom-stage--output">{{ bilingual('输出 / FFN', 'Output / FFN') }}</span>
+            <span class="research-loom-row research-loom-row--simple"><strong>SIMPLE</strong>{{ bilingual('2 次调用', '2 calls') }}</span>
+            <span class="research-loom-row research-loom-row--local"><strong>LOCAL</strong>{{ bilingual('1 次调用', '1 call') }}</span>
+            <span class="research-loom-count research-loom-count--split">3+1</span>
+            <span class="research-loom-count research-loom-count--four">4</span>
+            <span class="research-loom-count research-loom-count--rejoin">4</span>
+          </span>
+          <span class="research-clock" aria-hidden="true">
+            <span class="research-clock-heading">{{ bilingual('归一化完成时间', 'Normalized completion') }}</span>
+            <span class="research-clock-label research-clock-label--simple">SIMPLE</span>
+            <span class="research-clock-label research-clock-label--local">LOCAL</span>
+            <span class="research-clock-value research-clock-value--simple">100</span>
+            <span class="research-clock-value research-clock-value--local" data-art-ratio></span>
           </span>
         {% endif %}
         <span class="research-control" aria-hidden="true">
@@ -34,22 +48,30 @@
     </div>
     <div class="research-captions">
       <div class="research-phases">
-        <span class="research-title-still">{% if key == 'refbound' %}{{ bilingual('同一轨迹，不同用时。', 'Same trajectory, different time.') }}{% else %}{{ bilingual('同一步骤，不同判断。', 'Same action, different judgment.') }}{% endif %}</span>
+        <span class="research-title-still">{% if key == 'refbound' %}{{ bilingual('保留四列投影，只在注意力内分组。', 'Keep four projection columns. Split within attention.') }}{% else %}{{ bilingual('同一步骤，不同判断。', 'Same action, different judgment.') }}{% endif %}</span>
         {% if key == 'refbound' %}
-          <span aria-hidden="true" data-art-phase="reference">{{ bilingual('建立固定数值参考。', 'Establishing a fixed reference.') }}</span>
-          <span aria-hidden="true" data-art-phase="divergence">{{ bilingual('改变执行方式，可能改变数值结果。', 'A different execution can change the numerical result.') }}</span>
-          <span aria-hidden="true" data-art-phase="recovery">{{ bilingual('保持数值参考，恢复并行性。', 'Preserve the reference. Recover parallelism.') }}</span>
+          <span aria-hidden="true" data-art-phase="constraint">{{ bilingual('SIMPLE 拆整次调用，LOCAL 只拆注意力。', 'SIMPLE splits the whole call. LOCAL splits only attention.') }}</span>
+          <span aria-hidden="true" data-art-phase="regroup">{{ bilingual('LOCAL 保留四列投影，注意力后按原序合回。', 'Four queries rejoin in order after attention.') }}</span>
+          <span aria-hidden="true" data-art-phase="finish">{{ bilingual('同一数值参考，LOCAL 更早完成。', 'Same numerical reference. LOCAL finishes earlier.') }}</span>
         {% else %}
-          <span aria-hidden="true" data-art-phase="stability">{{ bilingual('同一评价方式下，判断大体稳定。', 'The same lens, largely stable judgments.') }}</span>
-          <span aria-hidden="true" data-art-phase="transition">{{ bilingual('同一步骤，换一种评分方式。', 'The same step under a different lens.') }}</span>
-          <span aria-hidden="true" data-art-phase="instability">{{ bilingual('同一步骤，不同判断。', 'Same action. Different judgment.') }}</span>
+          <span aria-hidden="true" data-art-phase="stability">{{ bilingual('同通道重评示意，增益方向大多稳定。', 'Within one channel, the gain sign is usually stable.') }}</span>
+          <span aria-hidden="true" data-art-phase="transition">{{ bilingual('步骤相同，右侧切换评分通道。', 'Same steps. A different channel on the right.') }}</span>
+          <span aria-hidden="true" data-art-phase="instability">{{ bilingual('线束穿过零线，增益方向反转。', 'A strand across zero changes gain sign.') }}</span>
         {% endif %}
       </div>
+      {% if key == 'asv' %}
+        <div class="research-replay" id="asv-art-replay">
+          {{ bilingual('975 步重评 · 增益异号率', '975 replayed steps · gain sign disagreement') }}
+          <span><strong>0.3%</strong> {{ bilingual('同通道', 'within channel') }}</span>
+          <span><strong>48.3%</strong> {{ bilingual('跨通道', 'across channels') }}</span>
+        </div>
+      {% endif %}
       <p class="research-evidence" id="{{ key }}-art-evidence">
         {% if key == 'refbound' %}
-          {{ bilingual('轨迹为独立运行的示意。完成时刻按公开计时归一化。在 A5000 的固定 32B 跨界场景中，LOCAL 比 SIMPLE 的验证至提交耗时低 21.56%。', 'Conceptual paths depict separate runs. Completion times use the normalized A5000 32B crossing result. LOCAL took 21.56% less time than SIMPLE from verification through commit.') }}
+          <span class="sr-only">{{ bilingual('SIMPLE 按 3+1 拆成两次完整调用。LOCAL 保留四列投影，仅在注意力内按 3+1 分组，之后按查询顺序合回。', 'SIMPLE makes two whole decoder calls, grouped 3+1. LOCAL keeps all four projection columns, groups 3+1 inside attention, then rejoins in query order.') }}</span>
+          {{ bilingual('横向是算子顺序。第 4 条查询进入另一注意力视图，输出与状态经独立参考核验。A5000 32B 固定跨界案例中，LOCAL 的验证至提交耗时比 SIMPLE 少 21.56%。', 'Horizontal position shows operator order. Query 4 enters a new attention view. Outputs and state match the independent reference. In this fixed 32B A5000 crossing, LOCAL takes 21.56% less verification-to-commit time than SIMPLE.') }}
         {% else %}
-          {{ bilingual('同通道示意将直接评分复用为右端。跨通道线束采样自图 5 的首轮配对（全体有 507/1,004 异号）。曲线只连接端点。', 'The retry illustration mirrors the direct scores. Cross-channel strands sample the first-acquisition pairs in Fig. 5 (507/1,004 opposite signs overall). Curves join endpoints.') }}
+          {{ bilingual('增益是步骤前后目标分差的变化。重评示意复用左端增益。图 5 首轮配对抽取 104 对，其中 52 对跨零。', 'Gain is the change in target margin from before to after the step. The retry sketch mirrors direct gains. Of the 104 first-acquisition pairs sampled from Fig. 5, 52 have opposite signs.') }}
         {% endif %}
       </p>
     </div>
