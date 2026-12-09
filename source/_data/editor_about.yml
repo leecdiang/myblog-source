@@ -75,5 +75,5 @@ studies:
     descriptionEn: Does an agent step have a stable measured value? We compare direct evaluation with evaluation through a model-generated view to test how the choice of channel can reverse the measured gain.
     paperLabel: ACL paper
     paperURL: https://aclanthology.org/2026.realm-1.12/
-    extraLabel: Research notes & talk
+    extraLabel: Notes & talk
     extraURL: /2026/10/14/agent-step-value/

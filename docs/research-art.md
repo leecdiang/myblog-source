@@ -36,10 +36,14 @@ The technical text uses the operating system’s monospace stack. Titles, prose,
 
 V3 retains V2’s animation program and observation payload byte for byte. The published timing, curve endpoints, sampled signs and separate replay denominators retain the mappings above.
 
-## V4 · Ambient Science (implementation candidate)
+## V4 · Ambient Science
 
 V4 restores the site’s editorial rhythm: a Research chapter in the existing serif-and-rule language; RefBound with text left and art right, ASV with art left and text right. Narrow containers use text-first reading order. Formal English titles, author order and status remain from V3; short Chinese assistance is language-dependent. A fixed finding and scoped numerical result are visible throughout each cycle, with brief phase captions below. The ASV first-acquisition sample and separate 975-step replay statistic remain explicitly distinguished.
 
 C+ uses an alpha-enabled Canvas 2D cleared each frame and a CSS-only, edge-fading translucent veil underneath, with no permanent rectangular frame, border, shadow, additional animation or backdrop filter. Main signal and label colors inherit the site’s heading and muted variables; terracotta remains the scientific event accent. Forced colors keeps a stable opaque surface. The V2 geometric paths, timing, sampling, public observation JSON, pause semantics and view/language lifecycle are unchanged. Removing the old 1px border also removes the hard-coded two-pixel initial size subtraction. No private research data is used.
 
-This commit is a source implementation for browser tuning. Browser rendering, build, contrast throughout the moving halo, cross-platform accessibility, and production deployment have not been independently run at this handoff. Compare both themes and narrow/desktop layouts, including the completely transparent C baseline (disable the veil temporarily), before release.
+### Browser refinement and publication
+
+C and C+ were compared over the same ambient halo positions in Chromium. The normal rendering retained a lighter C+ film for the subtle smoothing behind the dark ASV strands and the continuity of the two themes. The final core/middle/edge opacities are .30/.16/.04 for the light field and .25/.12/.03 for the dark field. The numerical readouts and the RefBound scope line use the page heading color for legibility over the warm halo. Forced colors has an opaque, coherent fallback. The Canvas geometry, timing and sample data are unchanged from the V4 implementation.
+
+Studio compatibility retains the previous public style and core hashes and can also carry published research script and data hashes. The release site is based on the previous deployed tree and receives the generated About page and its referenced assets. This preserves already published photography and historical media that are outside the tracked source for this update.

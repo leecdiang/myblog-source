@@ -82,9 +82,8 @@
         <p class="research-scope">A5000 · 32B · Fixed crossing · LOCAL vs. SIMPLE</p>
       {% else %}
         <div class="research-replay" id="asv-art-replay">
-          <span>Gain sign disagreement · 975 complete replayed steps<span class="sr-only"> complete in both waves</span></span>
+          <span>Gain sign disagreement · 975 replayed steps<span class="sr-only"> complete in both waves</span></span>
           <span><strong>0.3%</strong> within channel</span>
-          <span aria-hidden="true">→</span>
           <span><strong>48.3%</strong> across channels</span>
         </div>
       {% endif %}
@@ -95,16 +94,16 @@
           <span aria-hidden="true" data-art-phase="regroup">{{ caption('Rejoin in query order.', '按原查询顺序合回。') }}</span>
           <span aria-hidden="true" data-art-phase="finish">{{ caption('Compare completion under the same reference.', '比较同一数值参考下的完成时间。') }}</span>
         {% else %}
-          <span class="research-title-still">{{ caption('Each strand joins two measured gains.', '每条线连接两次测得的增益。') }}</span>
+          <span class="research-title-still">{{ caption('Direct and generated-view gain pairs.', '直接评分与生成视图的增益配对。') }}</span>
           <span aria-hidden="true" data-art-phase="stability">{{ caption('Same-channel retry · schematic.', '同通道重评示意。') }}</span>
           <span aria-hidden="true" data-art-phase="transition">{{ caption('Switch the evaluation channel.', '固定步骤，切换评分通道。') }}</span>
-          <span aria-hidden="true" data-art-phase="instability">{{ caption('Crossing zero reverses the gain sign.', '穿过零线，增益方向反转。') }}</span>
+          <span aria-hidden="true" data-art-phase="instability">{{ caption('Crossing zero marks a change in gain sign.', '跨过零线表示增益方向反转。') }}</span>
         {% endif %}
       </div>
       <p class="research-evidence" id="{{ key }}-art-evidence">
         {% if key == 'refbound' %}
           <span class="sr-only">SIMPLE makes two whole decoder calls, grouped 3+1. LOCAL keeps all four projection columns, groups 3+1 inside attention, then rejoins in query order.</span>
-          Lanes show operator order, not elapsed time. Query 4 enters a different attention view. In this fixed crossing, LOCAL matched the independent reference for outputs and state; the time ratio is normalized from published paired measurements.
+          Lanes show operator order. Query 4 enters a different attention view. In this fixed crossing, LOCAL matched the independent reference for outputs and state; the time ratio is normalized from published paired measurements.
         {% else %}
           Gain is the change in target margin across a step. The retry sketch mirrors direct gains. Fig. 5 supplies 104 sampled first-acquisition pairs (52 cross zero) from 1,004; the 975-step replay statistic is separate. Curves connect paired endpoints.
         {% endif %}

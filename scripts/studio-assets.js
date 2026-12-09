@@ -108,7 +108,7 @@ hexo.extend.generator.register('studio-assets', () => {
   const compatibility = path.join(root, 'theme-assets/studio-compat');
   if (fs.existsSync(compatibility)) {
     for (const name of fs.readdirSync(compatibility)) {
-      if (/^(?:style|photography|core|content|math|orrery)\.[a-f0-9]{12}\.(?:css|js)$/.test(name) && !output.some(asset => asset.path === 'assets/studio/' + name)) {
+      if (/^(?:(?:style|photography|core|content|math|orrery|research-art)\.[a-f0-9]{12}\.(?:css|js)|research-data\.[a-f0-9]{12}\.json)$/.test(name) && !output.some(asset => asset.path === 'assets/studio/' + name)) {
         output.push({path: 'assets/studio/' + name, data: () => fs.createReadStream(path.join(compatibility, name))});
       }
     }
