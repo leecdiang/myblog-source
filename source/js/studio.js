@@ -1,7 +1,7 @@
 (() => {
   const picker = document.getElementById('color-mode');
   const portrait = document.querySelector('.about-terminal');
-  const paperFigures = document.querySelectorAll('.paper-study .study-print');
+  const paperFigures = document.querySelectorAll('.paper-study .study-print, .paper-study [data-research-figure]');
   const mq = matchMedia('(prefers-color-scheme: dark)');
   const themeState = window.StudioThemeState;
 
@@ -33,7 +33,7 @@
       figure.hash = 'figure-' + mode;
       const thumbnail = figure.querySelector('img');
       const source = figure.pathname + '#thumb-' + mode;
-      if (thumbnail.getAttribute('src') !== source) thumbnail.src = source;
+      if (thumbnail && thumbnail.getAttribute('src') !== source) thumbnail.src = source;
     }
     document.documentElement.dataset.themePreference=preference;
     const label=window.StudioLanguage.t(mode==='dark'?'切换到浅色主题':'切换到深色主题');
