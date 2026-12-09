@@ -1,6 +1,14 @@
 /* UI translations only. Article content, titles, excerpts and TOC headings are excluded. */
 (() => {
   const pairs = [
+    ['技术','Technology'],['实践','Practice'],['影像','Photography'],
+    ['完整目录','All articles'],['精选','Selected works'],['图解','Interactive'],['篇文章','articles'],
+    ['画作信息','Artwork details'],['原画','Painting'],['交换','Exchange'],['画作','Artwork'],
+    ['图解示意','Mechanism sketch'],['暂停图解动画','Pause diagram animation'],['播放图解动画','Play diagram animation'],
+    ['RDMA WRITE：数据从本地主存经过两张网卡，写入远端主存。','RDMA WRITE: data travels from local memory through two NICs into remote memory.'],
+    ['路径示意，省略请求与完成通知；远端应用是否已处理数据不由这条路径表示。动画不按时间比例绘制。','A schematic data path, omitting requests and completions. It does not indicate whether the remote application has processed the data. Timing is illustrative.'],
+    ['自回归推理：预填充处理提示并产生首个输出，随后逐个解码。','Autoregressive inference: prefill processes the prompt and produces the first output, followed by successive decode steps.'],
+    ['蓝色区域包含提示与首个输出 token，后续橙色 token 依次产生。这里只表示依赖关系，不比较各阶段的耗时。','Blue marks the prompt and first output token; subsequent orange tokens appear in order. This illustrates dependencies, not relative execution times.'],
     ['回到主页','Back to homepage'],
     ["摄影主页", "Photography home"],
     ["青甘", "Qinghai and Gansu"],
@@ -100,9 +108,9 @@
     if(key.startsWith('# '))return '# '+t(key.slice(2));
     if(key.startsWith('More in '))return language==='zh'?'更多'+t(key.slice(8))+'文章':key;
     let m;
-    if((m=key.match(/^(\d+) 篇文章$/)))return language==='en'?`${m[1]} articles`:key;
-    if((m=key.match(/^(\d+) 篇$/)))return language==='en'?`${m[1]} articles`:key;
-    if((m=key.match(/^找到 (\d+) 篇文章$/)))return language==='en'?`${m[1]} articles found`:key;
+    if((m=key.match(/^(\d+) 篇文章$/)))return language==='en'?`${m[1]} ${m[1]==='1'?'article':'articles'}`:key;
+    if((m=key.match(/^(\d+) 篇$/)))return language==='en'?`${m[1]} ${m[1]==='1'?'article':'articles'}`:key;
+    if((m=key.match(/^找到 (\d+) 篇文章$/)))return language==='en'?`${m[1]} ${m[1]==='1'?'article':'articles'} found`:key;
     if((m=key.match(/^(\d+) 组作品$/)))return language==='en'?`${m[1]} photo series`:key;
     if((m=key.match(/^(\d+) 幅$/)))return language==='en'?`${m[1]} ${m[1]==='1'?'photograph':'photographs'}`:key;
     if((m=key.match(/^(\d+) (categories|tags) in total$/)))return language==='zh'?`共 ${m[1]} 个${m[2]==='categories'?'分类':'标签'}`:key;
@@ -114,7 +122,7 @@
     const value=node.nodeValue;
     let entry=records.get(node);
     if(!entry || value!==entry.last)entry={original:value};
-    const english = node.parentElement?.dataset.photoEn;
+    const english = node.parentElement?.dataset.copyEn ?? node.parentElement?.dataset.photoEn;
     entry.last = english === undefined ? t(entry.original) : (language === 'en' && english || entry.original);
     if(value!==entry.last)node.nodeValue=entry.last;
     records.set(node,entry);
@@ -124,7 +132,7 @@
     const saved=attributes.get(el)||{};
     for(const key of ['aria-label','title','placeholder','alt'])if(el.hasAttribute(key)){
       const value=el.getAttribute(key);if(!saved[key]||value!==saved[key].last)saved[key]={original:value};
-      const english = key === 'alt' ? el.dataset.photoAltEn : undefined;
+      const english = key === 'alt' ? (el.dataset.copyAltEn ?? el.dataset.photoAltEn) : undefined;
       saved[key].last = english === undefined ? t(saved[key].original) : (language === 'en' && english || saved[key].original);
       if(value!==saved[key].last)el.setAttribute(key,saved[key].last);
     }

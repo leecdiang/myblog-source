@@ -12,6 +12,12 @@
 {%- elif name == 'pause' -%}<path d="M9 5v14 M15 5v14"/>
 {%- elif name == 'play' -%}<path d="m8 5 11 7-11 7z"/>
 {%- elif name == 'close' -%}<path d="m6 6 12 12 M18 6 6 18"/>
+{%- elif name == 'eye' -%}<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
+{%- elif name == 'orbit' -%}<ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-28 12 12)"/><circle cx="12" cy="12" r="2.2"/><circle cx="20" cy="7" r="1.6" fill="currentColor" stroke="none"/>
+{%- elif name == 'mail' -%}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+{%- elif name == 'info' -%}<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/>
+{%- elif name == 'arrow-right' -%}<path d="M5 12h14 m-6-6 6 6-6 6"/>
+{%- elif name == 'down' -%}<path d="M12 5v14 m-6-6 6 6 6-6"/>
 {%- endif -%}
 </svg>
 {%- endmacro %}

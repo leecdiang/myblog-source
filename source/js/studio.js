@@ -135,7 +135,7 @@
       form.className = 'archive-search';
       form.setAttribute('role', 'search');
       form.innerHTML = '<label for="archive-query" class="sr-only">查找文章</label><div class="archive-search-field"><input id="archive-query" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="查找文章"><button type="button" class="archive-reset" hidden>清除筛选</button></div><output data-site-dynamic aria-live="polite" aria-atomic="true"></output>';
-      heading.append(form);
+      (document.querySelector('.editorial-search-slot') || heading).append(form);
       window.StudioLanguage.apply(form);
       const empty = document.createElement('div');
       empty.className = 'archive-empty';
@@ -148,18 +148,21 @@
       const output = form.querySelector('output');
       const categoryNav = document.querySelector('.archive-categories');
       const buttons = [...document.querySelectorAll('.archive-categories button')];
+      const entrances = [...document.querySelectorAll('[data-archive-section]')];
+      const list = document.querySelector('.editorial-results') || document.querySelector('.btc-archive-index');
       // Normalize both sides once: full-width letters, case and separators are equivalent.
       const normalizeSearch = text => text.normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}\s]+/gu, ' ').trim();
       const sectionTerms = new Map(buttons.map(button => [button.dataset.section,
         [...button.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join(' ')
       ]));
+      for (const entry of entrances) sectionTerms.set(entry.dataset.archiveSection, entry.dataset.sectionLabel + ' ' + (entry.querySelector('[data-copy-en]')?.dataset.copyEn || ''));
       const items = [...document.querySelectorAll('.btc-archive-list li')].map(row => ({
         row,
         section: row.dataset.section,
         // Index article metadata, excluding UI counters and the timestamp's time zone.
         search: normalizeSearch(window.StudioLanguage.searchTerms([
           row.querySelector('.btc-archive-title').textContent,
-          row.querySelector('.archive-excerpt')?.textContent || '',
+          row.dataset.searchDescription || row.querySelector('.archive-excerpt')?.textContent || '',
           row.querySelector('.btc-archive-category')?.textContent || '',
           row.dataset.searchTags || '',
           row.querySelector('time').dateTime.slice(0, 10),
@@ -167,12 +170,13 @@
         ].join(' ')))
       }));
       const groups = [...document.querySelectorAll('.btc-archive-year')].map(group => ({
-        group, count: group.querySelector('h2 span'), rows: [...group.querySelectorAll('li')]
+        group, count: group.querySelector('.archive-year-count') || group.querySelector('h2 span'), rows: [...group.querySelectorAll('li')]
       }));
       let selected = 'all';
       function readURL() {
         const params = new URLSearchParams(location.search);
-        selected = buttons.some(button => button.dataset.section === params.get('category')) ? params.get('category') : 'all';
+        const category = params.get('category');
+        selected = buttons.some(button => button.dataset.section === category) || entrances.some(entry => entry.dataset.archiveSection === category) ? category : 'all';
         input.value = params.get('q') || '';
       }
       function filterArticles(historyMode) {
@@ -190,8 +194,12 @@
           count.textContent = window.StudioLanguage.t(visible + ' 篇');
         }
         buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.section === selected)));
+        entrances.forEach(entry => {
+          if (entry.dataset.archiveSection === selected) entry.setAttribute('aria-current', 'true');
+          else entry.removeAttribute('aria-current');
+        });
         reset.hidden = !query && selected === 'all';
-        output.textContent = query ? window.StudioLanguage.t('找到 ' + count + ' 篇文章') : '';
+        output.textContent = query || selected !== 'all' ? window.StudioLanguage.t('找到 ' + count + ' 篇文章') : '';
         empty.hidden = count !== 0;
         if (historyMode) {
           const url = new URL(location.href);
@@ -212,11 +220,20 @@
       });
       buttons.forEach(button => button.addEventListener('click', () => {
         const mutate=()=>{selected=button.dataset.section;filterArticles('push')};
-        if(window.StudioMotion)window.StudioMotion.transitionList(document.querySelector('.btc-archive-index'),mutate);else mutate();
+        if(window.StudioMotion)window.StudioMotion.transitionList(list,mutate);else mutate();
+      }));
+      entrances.forEach(entry => entry.addEventListener('click', event => {
+        if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const mutate=()=>{selected=entry.dataset.archiveSection;filterArticles('push')};
+        if(window.StudioMotion)window.StudioMotion.transitionList(list,mutate);else mutate();
+        const target = document.getElementById('archive-index');
+        target?.focus({preventScroll: true});
+        target?.scrollIntoView({behavior: window.StudioMotion?.instant() ? 'instant' : 'smooth', block: 'start'});
       }));
       reset.addEventListener('click', () => {
         const mutate=()=>{input.value='';selected='all';filterArticles('push')};
-        if(window.StudioMotion)window.StudioMotion.transitionList(document.querySelector('.btc-archive-index'),mutate);else mutate();
+        if(window.StudioMotion)window.StudioMotion.transitionList(list,mutate);else mutate();
         input.focus();
       });
       empty.querySelector('button').addEventListener('click', () => reset.click());
