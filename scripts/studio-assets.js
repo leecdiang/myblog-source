@@ -53,27 +53,29 @@ hexo.extend.filter.register('before_generate', async () => {
     nextManifest[name] = '/' + route;
     nextAssets.push({path: route, data: content});
   }
-  // Keep the original artwork byte-for-byte: shrinking it erases its texture.
-  // Embedding preserves first-paint availability without a late image request.
-  // Explicit local preview only; production remains on the reviewed v9 assets
-  // until one actual browser-reviewed grade is selected and committed.
-  const whiteGrade = process.env.STUDIO_WHITE_LIGHT;
-  const whiteDir = process.env.STUDIO_WHITE_LIGHT_DIR;
-  if (whiteGrade && (!['gentle', 'pure', 'gallery'].includes(whiteGrade) || !whiteDir)) {
+  // Embed the versioned artwork at its original resolution for first paint.
+  const original = 'v9';
+  const selected = 'white-pure-v1';
+  const previewGrade = process.env.STUDIO_WHITE_LIGHT;
+  const previewDir = process.env.STUDIO_WHITE_LIGHT_DIR;
+  if (previewGrade && previewGrade !== 'original' &&
+      (!['gentle', 'pure', 'gallery'].includes(previewGrade) || !previewDir)) {
     throw new Error('White Light preview requires a valid grade and STUDIO_WHITE_LIGHT_DIR');
   }
   let ambientCSS = ':root{';
-  for (const [name, file] of Object.entries({
-    'light-landscape': 'halo-light-landscape-v9.webp',
-    'light-portrait': 'halo-light-portrait-v9.webp',
-    'dark-landscape': 'halo-dark-landscape-v2.webp',
-    'dark-portrait': 'halo-dark-portrait-v2.webp'
-  })) {
-    const preview = whiteGrade && name.startsWith('light-');
-    const buffer = fs.readFileSync(preview
-      ? path.join(whiteDir, 'halo-' + name + '-white-' + whiteGrade + '.webp')
-      : path.join(root, 'source/images/ambient', file));
-    ambientCSS += `--ambient-${name}:url("data:image/webp;base64,${buffer.toString('base64')}");`;
+  for (const orientation of ['landscape', 'portrait']) {
+    const light = `light-${orientation}`;
+    const dark = `dark-${orientation}`;
+    const files = [
+      [light, previewGrade && previewGrade !== 'original'
+        ? path.join(previewDir, `halo-${light}-white-${previewGrade}.webp`)
+        : path.join(root, `source/images/ambient/halo-${light}-${previewGrade === 'original' ? original : selected}.webp`)],
+      [dark, path.join(root, `source/images/ambient/halo-${dark}-v2.webp`)]
+    ];
+    for (const [name, file] of files) {
+      const buffer = fs.readFileSync(file);
+      ambientCSS += `--ambient-${name}:url("data:image/webp;base64,${buffer.toString('base64')}");`;
+    }
   }
   ambientCSS += '}';
   const css = new CleanCSS({level: 1, rebase: false}).minify(

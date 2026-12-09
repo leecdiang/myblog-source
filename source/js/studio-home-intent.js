@@ -3,15 +3,18 @@
   const link = document.querySelector('.studio-home .home-actions a.home-primary[href="/about/"]');
   if (!link) return;
   const root = document.documentElement;
-  const QUIET = 240, ARM_DELAY = 900, BOTTOM = 3;
+  const QUIET = 240, ARM_DELAY = 700, BOTTOM = 3;
+  const SCROLL_QUIET = 180, TOUCH_SETTLE_LIMIT = 1200;
   let readyAt = performance.now() + ARM_DELAY;
   let lastScroll = -Infinity, lastWheel = -Infinity;
   let burst = null, touch = null, settle = 0, locked = false;
   const clock = () => performance.now();
-  function atBottom() {
+  function bottomDistance() {
     const el = document.scrollingElement;
-    return !!el && el.scrollHeight - el.clientHeight - Math.max(0, el.scrollTop) <= BOTTOM;
+    if (!el) return Infinity;
+    return el.scrollHeight - el.clientHeight - el.scrollTop;
   }
+  const atBottom = () => Math.abs(bottomDistance()) <= BOTTOM;
   function interactive(target) {
     return !!target?.closest?.('a,button,input,textarea,select,summary,[role="button"],[role="slider"],[contenteditable],dialog,[data-no-transition]');
   }
@@ -42,6 +45,12 @@
     // Use the same anchor and native-document transition as a normal click.
     link.click();
   }
+  function commitTouchWhenStill(deadline) {
+    if (!eligible() || clock() > deadline || bottomDistance() > BOTTOM) { clearGesture(); return; }
+    if (atBottom() && clock() - lastScroll >= SCROLL_QUIET) { navigate(); return; }
+    // Safari may report a scroll position outside the page while rebounding.
+    settle = setTimeout(() => commitTouchWhenStill(deadline), 60);
+  }
   function wheel(event) {
     const mode = event.deltaMode; // Read mode before deltas (legacy browser normalization).
     const now = clock(), gap = now - lastWheel;
@@ -49,7 +58,7 @@
     // A burst which began before the bottom never becomes navigation merely
     // because the page reached its end during that burst.
     if (gap > QUIET) { clearGesture(); }
-    if (!eligible() || !event.isTrusted || event.defaultPrevented || event.ctrlKey || event.metaKey ||
+    if (touch || !eligible() || !event.isTrusted || event.defaultPrevented || event.ctrlKey || event.metaKey ||
         event.shiftKey || event.altKey || event.deltaY <= 0 ||
         Math.abs(event.deltaX) > event.deltaY * .5 ||
         interactive(event.target)) { clearGesture(); return; }
@@ -66,14 +75,14 @@
     const value = event.deltaY * (mode === 1 ? 16 : mode === 2 ? innerHeight : 1);
     if (!Number.isFinite(value)) { clearGesture(); return; }
     if (!burst.armed) {
-      if (now - burst.start > 560) { clearGesture(); return; }
+      if (now - burst.start > 480) { clearGesture(); return; }
       burst.sum += value; burst.peak = Math.max(burst.peak, value); burst.count++;
       // Strong early impulse plus accumulated travel; a long low-amplitude
       // momentum tail cannot independently qualify. Line/page wheels use
       // separate thresholds rather than treating units as CSS pixels.
       burst.armed = mode === 2 ? burst.sum >= innerHeight :
         mode === 1 ? burst.sum >= 120 && burst.count >= 2 :
-        burst.sum >= 180 && burst.peak >= 44 && burst.count >= 2;
+        burst.sum >= 120 && burst.peak >= 32 && burst.count >= 2;
     }
     if (burst.armed) {
       clearTimeout(settle);
@@ -85,7 +94,7 @@
   function start(event) {
     clearGesture();
     if (!eligible() || !event.isTrusted || event.defaultPrevented || event.touches.length !== 1 ||
-        !atBottom() || clock() - lastScroll < 180 || interactive(event.target) ||
+        !atBottom() || clock() - lastScroll < SCROLL_QUIET || interactive(event.target) ||
         nestedScroller(event.target, 0, 1)) return;
     const point = event.touches[0];
     if (point.clientX < 24 || point.clientX > innerWidth - 24) return;
@@ -93,7 +102,7 @@
   }
   function move(event) {
     if (!touch) return;
-    if (event.touches.length !== 1 || !eligible()) { clearGesture(); return; }
+    if (!event.isTrusted || event.defaultPrevented || event.touches.length !== 1 || !eligible()) { clearGesture(); return; }
     const point = event.touches[0];
     const dx = point.clientX - touch.x, dy = touch.y - point.clientY;
     if (point.identifier !== touch.id || dy < -10 ||
@@ -105,12 +114,14 @@
     if (!touch) return;
     const gesture = touch; touch = null;
     const point = [...event.changedTouches].find(p => p.identifier === gesture.id);
-    if (!point || event.touches.length || !eligible() || !atBottom()) return;
+    if (!point || !event.isTrusted || event.defaultPrevented || event.touches.length || !eligible() ||
+        bottomDistance() > BOTTOM || gesture.dy <= 0) return;
     const dy = gesture.y - point.clientY, dx = Math.abs(point.clientX - gesture.x);
     const threshold = Math.max(80, Math.min(140, innerHeight * .14));
     if (clock() - gesture.at <= 700 && dy >= threshold &&
         dx <= dy * .45 && gesture.dy <= dy + 20) {
-      settle = setTimeout(navigate, QUIET);
+      const deadline = clock() + TOUCH_SETTLE_LIMIT;
+      settle = setTimeout(() => commitTouchWhenStill(deadline), QUIET);
     }
   }
   window.addEventListener('wheel', wheel, {passive: true});

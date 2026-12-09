@@ -114,7 +114,8 @@
     const value=node.nodeValue;
     let entry=records.get(node);
     if(!entry || value!==entry.last)entry={original:value};
-    entry.last=t(entry.original);
+    const english = node.parentElement?.dataset.photoEn;
+    entry.last = english === undefined ? t(entry.original) : (language === 'en' && english || entry.original);
     if(value!==entry.last)node.nodeValue=entry.last;
     records.set(node,entry);
   }
@@ -123,7 +124,8 @@
     const saved=attributes.get(el)||{};
     for(const key of ['aria-label','title','placeholder','alt'])if(el.hasAttribute(key)){
       const value=el.getAttribute(key);if(!saved[key]||value!==saved[key].last)saved[key]={original:value};
-      saved[key].last=t(saved[key].original);
+      const english = key === 'alt' ? el.dataset.photoAltEn : undefined;
+      saved[key].last = english === undefined ? t(saved[key].original) : (language === 'en' && english || saved[key].original);
       if(value!==saved[key].last)el.setAttribute(key,saved[key].last);
     }
     attributes.set(el,saved);
@@ -150,7 +152,8 @@
       for(const [key,value] of [['title',label],['aria-label',label],['lang',language==='zh'?'en':'zh-CN']])if(button.getAttribute(key)!==value)button.setAttribute(key,value);
     }
     if(!document.querySelector('main.post')){
-      const title=originalTitle.split(' | ').map(t).join(' | ');
+      const heading = document.querySelector('.album-heading h1');
+      const title=originalTitle.split(' | ').map((part, i) => i === 0 && heading ? heading.textContent : t(part)).join(' | ');
       if(document.title!==title)document.title=title;
     }
   }

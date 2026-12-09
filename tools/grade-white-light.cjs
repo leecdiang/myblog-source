@@ -10,7 +10,11 @@ const dest = process.argv[2] && path.resolve(process.argv[2]);
 if (!dest) throw new Error('Specify a separate output directory outside source/');
 const source = path.join(root, 'source');
 if (dest === source || dest.startsWith(source + path.sep)) throw new Error('Preview output must be outside source/');
-const grades = {gentle: .32, pure: .57, gallery: .76};
+const grades = {
+  gentle: {landscape: .32, portrait: .32},
+  pure: {landscape: .64, portrait: .56},
+  gallery: {landscape: .76, portrait: .67}
+};
 const clamp = (x, low, high) => Math.max(low, Math.min(high, x));
 const smooth = (a,b,x) => {const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t);};
 const luma = (r,g,b) => .2126*r+.7152*g+.0722*b;
@@ -24,7 +28,8 @@ async function run() {
     const {width,height,channels} = info;
     if (channels !== 3) throw new Error('Expected RGB original');
     const low = await sharp(data,{raw:info}).blur(12).raw().toBuffer();
-    for (const [name,amount] of Object.entries(grades)) {
+    for (const [name, strengths] of Object.entries(grades)) {
+      const amount = strengths[orientation];
       const out = Buffer.alloc(data.length);
       let white=0, clip=0, lift=0;
       for(let i=0;i<data.length;i+=3) {
@@ -33,7 +38,9 @@ async function run() {
         // Protect saturated halo and shadows; operate on the low-frequency
         // luminance field while carrying the original high-frequency residual.
         const neutral=1-smooth(7,42,chroma), bright=smooth(120,225,y);
-        const add=(255-y)*amount*bright*(.12+.88*neutral);
+        const requestedLift=(255-y)*amount*bright*(.12+.88*neutral);
+        // Keep room for grain above bright regions in the blurred field.
+        const add=Math.min(requestedLift, Math.max(0, 253-Math.max(r,g,b)));
         const neutralMix=amount*.23*neutral*bright;
         const delta=[add+(y-r)*neutralMix,add+(y-g)*neutralMix,add+(y-b)*neutralMix];
         let scale=1;
