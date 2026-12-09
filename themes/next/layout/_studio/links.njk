@@ -31,7 +31,7 @@
         {% for stop in stops %}
         <li class="monet-stop {{ stop.side }} {{ stop.rail }}" style="--row:{{ stop.row }}%;--column:{{ stop.column }}%">
           <span class="monet-name" id="monet-name-{{ loop.index }}">
-            <a href="{{ stop.url | escape }}" aria-describedby="monet-note-{{ loop.index }}" target="_blank" rel="noopener">{{ stop.name | escape }}</a>
+            <a class="studio-reference" href="{{ stop.url | escape }}" aria-describedby="monet-note-{{ loop.index }}" target="_blank" rel="noopener">{{ stop.name | escape }} {{ studioIcon.glyph("external") }}</a>
           </span>
           <span class="monet-note" id="monet-note-{{ loop.index }}" hidden>{{ stop.note | escape }}</span>
         </li>

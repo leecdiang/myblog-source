@@ -65,7 +65,7 @@
 {% macro projectRow(project) %}
   <li class="about-row">
     <div class="project-heading">
-      <a class="project-name" href="{{ project.article | escape }}"{% if project.article.startsWith('https://') %} target="_blank" rel="noopener"{% endif %}>{{ project.name | escape }}</a>
+      <a class="project-name{% if project.article.startsWith('https://') %} studio-reference{% endif %}" href="{{ project.article | escape }}"{% if project.article.startsWith('https://') %} target="_blank" rel="noopener"{% endif %}>{{ project.name | escape }}{% if project.article.startsWith('https://') %} {{ studioIcon.glyph("external") }}{% endif %}</a>
       <a class="project-action studio-reference" href="{{ project.repo | escape }}" target="_blank" rel="noopener"><span class="sr-only">{{ project.name | escape }} · </span>{{ (project.action or 'GitHub') | escape }} {{ studioIcon.glyph("external") }}</a>
     </div>
     <div class="project-copy">

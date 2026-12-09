@@ -157,7 +157,9 @@ summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 /* A single theme control; the home introduction contains the navigation. */
 .theme-toggle{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;color:var(--heading);background:transparent;border:1px solid transparent;border-radius:50%;padding:0;cursor:pointer}
 .theme-toggle:hover{background:var(--surface);border-color:var(--line)}
-.theme-icon-sun{display:none}:root[data-color=dark] .theme-icon-sun{display:block}:root[data-color=dark] .theme-icon-moon{display:none}
+.theme-toggle .studio-glyph{width:19px;height:19px}
+.theme-toggle .studio-glyph--sun,:root[data-color=dark] .theme-toggle .studio-glyph--moon{display:none}
+:root[data-color=dark] .theme-toggle .studio-glyph--sun{display:block}
 .studio-home .theme-toggle{margin-left:auto}
 .links-page, .about-page { --gallery-serif: Baskerville, Georgia, "Songti SC", "STSong", serif; }
 /* Museum labels sit beyond the frame on the site's existing background. */
@@ -279,11 +281,11 @@ summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 /* Language, reading width, and theme controls. */
 .header-controls{display:flex;align-items:center;gap:4px;margin-left:auto;flex-shrink:0}
 .header-controls .theme-toggle{margin-left:0}
-.language-toggle{width:44px;height:44px;border:0;background:transparent;color:var(--heading);font:inherit;font-size:12px;cursor:pointer;padding:0}
+.language-toggle{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:var(--heading);font:inherit;font-size:12px;cursor:pointer;padding:0}
 .language-toggle:hover{color:var(--accent)}
 .reading-width-toggle{display:none}
 @media(min-width:1100px){
- .reading-width-toggle:not([hidden]){display:inline-flex;align-items:center;min-height:44px;padding:0 11px;background:transparent;border:1px solid transparent;border-radius:8px;color:var(--heading);font:inherit;font-size:12px;font-weight:550;white-space:nowrap;cursor:pointer}
+ .reading-width-toggle:not([hidden]){display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 11px;background:transparent;border:1px solid transparent;border-radius:8px;color:var(--heading);font:inherit;font-size:12px;font-weight:550;white-space:nowrap;cursor:pointer}
  .reading-width-toggle:hover{background:var(--control-hover)}
  .reading-width-toggle[aria-pressed=true]{background:var(--control-selected);border-color:var(--control-line)}
  .reading-width-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -882,7 +884,6 @@ body.studio-reading .post-copyright a{overflow-wrap:anywhere;word-break:break-wo
 @media(hover:hover) and (pointer:fine){
  .studio-header nav a:hover,.studio-footer a:hover{transform:translateY(-2px)}
  .home-actions a:hover{opacity:1;transform:translateY(-2px)}
- .home-actions a:hover span{transform:translate(3px,-3px)}
  .photo-series-item:hover figure img{transform:scale(1.025)}
  .photo-series-item:hover>div>span span{transform:translate(3px,-3px)}
  .glass-pill:hover,.btn:hover{transform:translateY(-2px);border-color:var(--accent)}
@@ -901,15 +902,17 @@ body.studio-reading .post-copyright a{overflow-wrap:anywhere;word-break:break-wo
 :root .studio-home .home-actions{gap:24px;flex-wrap:wrap}
 :root .studio-home .home-actions a{
   display:inline-flex;align-items:center;flex:0 0 auto;min-height:44px;
-  gap:8px;padding:10px 0;line-height:1.4;white-space:nowrap;
+  gap:8px;padding:10px 0;line-height:1.4;max-inline-size:100%;
   background:transparent;border:0;box-shadow:none;border-radius:0;font-weight:450;
 }
+:root .studio-home .home-actions .home-action-label{margin-inline-start:0;min-inline-size:0;overflow-wrap:anywhere}
 :root .studio-home .home-actions a.home-primary{font-weight:550}
 :root .studio-home .home-actions a.home-primary::before,
 :root .studio-home .home-actions a.home-primary::after{content:none}
 :root .studio-home .home-actions .studio-glyph{width:1.22em;height:1.22em;flex:none}
 @media(hover:hover) and (pointer:fine){
-  :root .studio-home .home-actions a:hover{transform:none;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+  :root .studio-home .home-actions a:hover{transform:none;text-decoration:none}
+  :root .studio-home .home-actions a:hover .home-action-label{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 }
 @media(max-width:1000px){
   :root .studio-home .home-actions{gap:18px;font-size:12px}
@@ -937,7 +940,7 @@ body.studio-reading .post-copyright a{overflow-wrap:anywhere;word-break:break-wo
 .post-body .highlight pre{background:transparent;color:var(--code-text)}
 .post-body .highlight .gutter pre{color:var(--muted);opacity:.65;padding-left:16px;padding-right:12px}
 .post-body .highlight .code pre{padding-left:12px;padding-right:18px}
-.post-body .highlight .copy-btn{position:static;grid-column:2;grid-row:2;justify-self:center;margin:8px 0;min-width:32px;min-height:32px;padding:6px;border-color:transparent;border-radius:8px;background:transparent;box-shadow:none;color:var(--muted)}
+.post-body .highlight .copy-btn{position:static;grid-column:2;grid-row:2;justify-self:center;margin:8px 0;min-width:44px;min-height:44px;padding:6px;border-color:transparent;border-radius:8px;background:transparent;box-shadow:none;color:var(--muted)}
 .post-body .highlight .code-container:not(:has(.code-lang))>.copy-btn{grid-row:1}
 .post-body .highlight .copy-btn:hover,.post-body .highlight .copy-btn:focus-visible{background:var(--control-hover);border-color:var(--line);color:var(--ink)}
 .post-body .highlight .copy-btn:focus-visible{outline-offset:-2px}
@@ -1285,9 +1288,9 @@ body.studio-reading .post-copyright a{overflow-wrap:anywhere;word-break:break-wo
 .studio-utility.viewer-close{display:inline-flex;align-items:center;gap:6px}
 .studio-utility.viewer-close .studio-glyph{width:16px;height:16px}
 .header-controls .studio-utility{border-color:transparent}
-.header-controls .reading-width-toggle.studio-utility[aria-pressed=true]{
-  background:transparent;border-color:transparent;text-decoration:underline;
-  text-decoration-color:currentColor;text-underline-offset:5px;text-decoration-thickness:1px
+.header-controls .reading-width-toggle.studio-utility[aria-pressed=true]{background:transparent;border-color:transparent}
+.reading-width-toggle[aria-pressed=true] .reading-width-label{
+  text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px
 }
 .studio-site .copy-btn{background:transparent;border-color:transparent;box-shadow:none;color:var(--muted)}
 .studio-site .copy-btn .fa{font-size:16px}
@@ -1298,4 +1301,7 @@ body.studio-reading .post-copyright a{overflow-wrap:anywhere;word-break:break-wo
   .studio-utility:hover,.studio-site .copy-btn:hover{background:var(--state-hover);border-color:transparent;color:var(--heading)}
 }
 .studio-utility:focus-visible,.studio-site .copy-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media(forced-colors:active){.studio-utility:focus-visible,.studio-site .copy-btn:focus-visible{outline-color:Highlight}}
+@media(forced-colors:active){
+  .studio-utility:focus-visible,.studio-site .copy-btn:focus-visible{outline-color:Highlight}
+  .studio-site .copy-btn .fa::before{forced-color-adjust:none;background:ButtonText}
+}

@@ -147,7 +147,8 @@
     const button=document.getElementById('language-mode');
     if(button){
       const text=language==='zh'?'EN':'中';
-      if(button.textContent!==text)button.textContent=text;
+      const code=button.querySelector('.language-code') || button;
+      if(code.textContent!==text)code.textContent=text;
       const label=language==='zh'?'Switch to English':'切换为中文';
       for(const [key,value] of [['title',label],['aria-label',label],['lang',language==='zh'?'en':'zh-CN']])if(button.getAttribute(key)!==value)button.setAttribute(key,value);
     }
