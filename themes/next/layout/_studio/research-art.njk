@@ -22,19 +22,6 @@
       </p>
       <p class="research-abstract">{{ p.descriptionEn | escape }}</p>
       <p class="research-assist" lang="zh-CN">{{ p.description | escape }}</p>
-      <div class="research-summary" id="{{ p.key | escape }}-art-result">
-        <p class="research-finding">{% if p.key == 'refbound' %}Same reference. Less time.{% else %}Same action. Different judgment.{% endif %}</p>
-        {% if p.key == 'refbound' %}
-          <p class="research-result"><strong>−21.56%</strong> verification-to-commit time</p>
-          <p class="research-scope">A5000 · 32B · Fixed crossing · LOCAL vs. SIMPLE</p>
-        {% else %}
-          <div class="research-replay" id="asv-art-replay">
-            <span>Gain sign disagreement · 975 replayed steps<span class="sr-only"> complete in both waves</span></span>
-            <span><strong>0.3%</strong> within channel</span>
-            <span><strong>48.3%</strong> across channels</span>
-          </div>
-        {% endif %}
-      </div>
       <div class="study-links">
         <a href="{{ p.paperURL | escape }}" target="_blank" rel="noopener" data-research-paper>{{ p.paperLabel | escape }} <span aria-hidden="true">↗</span></a>
         <a href="{{ p.extraURL | escape }}"{% if p.extraURL.startsWith('https://') %} target="_blank" rel="noopener"{% endif %}>{{ p.extraLabel | escape }}{% if p.extraURL.startsWith('https://') %} <span aria-hidden="true">↗</span>{% endif %}</a>
@@ -50,7 +37,7 @@
       <a class="study-print research-fallback" href="/images/about/{{ image }}#figure" target="_blank" rel="noopener">
         <img src="/images/about/{{ image }}" width="{{ width }}" height="{{ height }}" alt="{{ alt }}" loading="lazy" decoding="async">
       </a>
-      <button class="research-playback" type="button" hidden aria-label="{{ name }}" aria-describedby="{{ key }}-art-result {{ key }}-art-evidence"
+      <button class="research-playback" type="button" hidden aria-label="{{ name }}" aria-describedby="{{ key }}-art-evidence{% if key == 'asv' %} asv-art-replay{% endif %}"
         data-study-name="{{ name }}">
         <canvas aria-hidden="true"></canvas>
         {% if key == 'asv' %}
@@ -88,12 +75,23 @@
       </button>
     </div>
     <div class="research-captions" lang="en" translate="no">
+      <p class="research-finding">{% if key == 'refbound' %}Same reference. Less time.{% else %}Same action. Different judgment.{% endif %}</p>
+      {% if key == 'refbound' %}
+        <p class="research-result"><strong>−21.56%</strong> verification-to-commit time</p>
+        <p class="research-scope">A5000 · 32B · Fixed crossing · LOCAL vs. SIMPLE</p>
+      {% else %}
+        <div class="research-replay" id="asv-art-replay">
+          <span>Gain sign disagreement · 975 replayed steps<span class="sr-only"> complete in both waves</span></span>
+          <span><strong>0.3%</strong> within channel</span>
+          <span><strong>48.3%</strong> across channels</span>
+        </div>
+      {% endif %}
       <div class="research-phases">
         {% if key == 'refbound' %}
           <span class="research-title-still">{{ caption('Four projection columns; attention grouped 3+1.', '四列投影，注意力按 3+1 分组。') }}</span>
           <span aria-hidden="true" data-art-phase="constraint">{{ caption('Split only within attention.', '只在注意力内分组。') }}</span>
           <span aria-hidden="true" data-art-phase="regroup">{{ caption('Rejoin in query order.', '按原查询顺序合回。') }}</span>
-          <span aria-hidden="true" data-art-phase="finish">{{ caption('Same reference, earlier completion.', '同一数值参考，更早完成。') }}</span>
+          <span aria-hidden="true" data-art-phase="finish">{{ caption('Compare completion under the same reference.', '比较同一数值参考下的完成时间。') }}</span>
         {% else %}
           <span class="research-title-still">{{ caption('Direct and generated-view gain pairs.', '直接评分与生成视图的增益配对。') }}</span>
           <span aria-hidden="true" data-art-phase="stability">{{ caption('Same-channel retry · schematic.', '同通道重评示意。') }}</span>
@@ -104,9 +102,9 @@
       <p class="research-evidence" id="{{ key }}-art-evidence">
         {% if key == 'refbound' %}
           <span class="sr-only">SIMPLE makes two whole decoder calls, grouped 3+1. LOCAL keeps all four projection columns, groups 3+1 inside attention, then rejoins in query order.</span>
-          Lanes show operator order, not elapsed time. Query 4 uses a different attention view. In this crossing, LOCAL matched the independent reference for outputs and state. Times are normalized from published paired measurements.
+          Lanes show operator order, not time. LOCAL matched independent-reference outputs and state in this crossing. The clock uses normalized published paired timings.
         {% else %}
-          Gain is the change in target margin across a step. Strands connect 104 of 1,004 first-acquisition pairs from Fig. 5; 52 cross zero. Retry strands mirror direct gains (schematic). The 975-step replay statistic is separate.
+          Gain: change in target margin across a step. Strands join 104 of 1,004 first-acquisition pairs (52 cross zero; Fig. 5). Retry mirrors direct gains (schematic); replay rates are separate.
         {% endif %}
       </p>
     </div>
