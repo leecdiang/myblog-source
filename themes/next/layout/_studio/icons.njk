@@ -1,0 +1,17 @@
+{# Shared decorative line glyphs; interactive parents keep text/accessibility names. #}
+{% macro glyph(name) -%}
+<svg class="studio-glyph studio-glyph--{{ name | escape }}" viewBox="0 0 24 24" width="{% if name == 'external' %}12{% else %}16{% endif %}" height="{% if name == 'external' %}12{% else %}16{% endif %}" fill="none" stroke="currentColor" stroke-width="{% if name == 'external' %}1.8{% else %}1.5{% endif %}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{%- if name == 'person' -%}<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/>
+{%- elif name == 'document' -%}<path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6"/>
+{%- elif name == 'camera' -%}<path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13.5" r="3.5"/>
+{%- elif name == 'external' -%}<path d="M5 19 19 5 M8 5h11v11"/>
+{%- elif name == 'moon' -%}<path d="M20.5 13.1A8.6 8.6 0 0 1 10.9 3.5 8.6 8.6 0 1 0 20.5 13.1Z"/>
+{%- elif name == 'sun' -%}<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+{%- elif name == 'language' -%}<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+{%- elif name == 'width' -%}<path d="M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3m4-6 3 3-3 3"/>
+{%- elif name == 'pause' -%}<path d="M9 5v14 M15 5v14"/>
+{%- elif name == 'play' -%}<path d="m8 5 11 7-11 7z"/>
+{%- elif name == 'close' -%}<path d="m6 6 12 12 M18 6 6 18"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}

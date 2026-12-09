@@ -2,6 +2,8 @@
 {% block title %}{{ page.title }} | LEEcDiang{% endblock %}
 {% block class %}gallery-page{% endblock %}
 {% block content %}
+{% import "_studio/icons.njk" as studioIcon -%}
+
 {% if page.works %}
 <header class="album-heading"><a href="/photography/">摄影主页</a><h1>{{ page.title }}</h1></header>
 <div class="photo-wall">
@@ -26,7 +28,7 @@
 </nav>
 {% endif %}
 <dialog class="photo-viewer" aria-label="查看大图">
-  <form method="dialog"><button class="viewer-close" autofocus>返回画廊</button></form>
+  <form method="dialog"><button class="viewer-close studio-utility" autofocus>{{ studioIcon.glyph("close") }}返回画廊</button></form>
   <img alt="">
   <p></p>
 </dialog>

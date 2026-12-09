@@ -59,13 +59,13 @@
     ['Apple Health 导出数据转换工具，将 ZIP / XML 转为分类 CSV，支持来源与日期筛选、设备名隐藏及大文件分卷。','A cross-platform tool that converts Apple Health ZIP / XML exports into categorized CSV files, with source and date filters, device-name masking and large-file splitting.'],
     ['欢迎','歡迎'],['继续阅读 »','Read more »'],['数码剖面','Digital Anatomy'],['探索逻辑起点 ➔','Explore circuits ➔'],['我的帧空间 ➔','View photography ➔'],['深度解构报告 ➔','View technology reports ➔'],['暂无解构报告，实验室设备正在调试中...','No reports yet.'],['暂无影像记录，静请期待。','No photographs yet.'],['从逻辑门到硅基架构：我的硬核探索路线图 正在流片中...','Notes on logic gates and silicon architecture are in progress.'],['返回首页','Back Home'],['最新文章','Latest article'],['页面未找到','Page not found'],['页面恢复入口','Page recovery links'],['这个地址没有对应页面。可以回首页，或到文章列表继续查找。','There is no page at this address. Visit the homepage or browse the article archive.'],['浏览全部文章','Browse all articles'],['查看大图 ↗','View full size ↗'],['本文作者:','Author:'],['本文链接:','Permalink:'],['版权声明:','License:'],['本博客所有文章除特别声明外，均采用','Unless otherwise stated, articles on this blog are licensed under'],['许可协议。转载请注明出处！','Please credit the source when republishing.'],
     ['跳到正文','Skip to content'],['LEEcDiang 首页','LEEcDiang home'],['主导航','Main navigation'],['首页入口','Homepage navigation'],
-    ['你好，我是',"Hi, I’m"],['在电子科技大学学习微电子，','I study microelectronics at UESTC,'],['也用照片和文字，记录生活。','and document life through photos and writing.'],
+    ['你好，我是',"Hi, I’m"],['在电子科技大学学习微电子，','I study microelectronics at UESTC,'],['也用照片和文字，记录生活。','and document life through photos and writing.'],['这里记录我的技术博文、摄影作品和一些项目笔记','Here I share technical articles, photography, and project notes.'],
     ['暖色餐厅里的童年照片，坐在餐桌前看向镜头','A childhood photograph at a restaurant table'],
     ['访客位置','Visitor locations'],['查看访客位置统计（在新窗口打开）','View visitor statistics (opens in a new tab)'],['访客来源的世界地图','World map of visitor locations'],
     ['关于','About'],['文章','Writing'],['文章列表','Articles'],['摄影','Photography'],['摄影画廊','Photo galleries'],['链接','Links'],['邮箱 ↗','Email ↗'],['邮箱','Email'],
     ['分类','Categories'],['标签','Tags'],['标签','tags'],['全部','All'],['技术与研究','Technology & research'],['日常与实践','Everyday & practice'],['影像与旅行','Photography & travel'],['其他','Other'],
     ['硅与电路','Silicon & Circuits'],['日常剖面','Everyday Anatomy'],['影像叙事','Visual Narrative'],['AI 基础设施','AI Infrastructure'],['AI 研究','AI Research'],['计算机体系结构','Computer architecture'],
-    ['所有分类 ↗','All categories ↗'],['按分类浏览文章 ↗','Browse by category ↗'],['按主题筛选文章','Filter articles by topic'],['查找文章','Search articles'],['清除筛选','Clear filters'],['没有匹配文章，可更换关键词或清除筛选。','No articles found. Try another keyword or clear the filters.'],
+    ['所有分类 ↗','All categories ↗'],['按分类浏览文章 ↗','Browse by category ↗'],['所有分类','All categories'],['按分类浏览文章','Browse by category'],['按主题筛选文章','Filter articles by topic'],['查找文章','Search articles'],['清除筛选','Clear filters'],['没有匹配文章，可更换关键词或清除筛选。','No articles found. Try another keyword or clear the filters.'],
     ['← 文章','← Articles'],['文章导航','Article navigation'],['文章目录','On this page'],['回到文章开头 ↑','Back to top ↑'],['LEEcDiang 的头像','LEEcDiang’s avatar'],['复制代码','Copy code'],['代码已复制','Code copied'],['复制失败，请手动选择代码复制。','Copy failed. Select and copy the code manually.'],['外部文章','External article'],['上一页','Previous'],['下一页','Next'],
     ['宽版阅读','Wide layout'],
     ['个人资料','Profile'],['雪地里戴着墨镜的 LEEcDiang','LEEcDiang wearing sunglasses in the snow'],['电子科技大学','University of Electronic Science and Technology of China'],['微电子科学与工程','Microelectronics Science and Engineering'],['关于页目录','About page navigation'],['教育','Education'],['经历','Experience'],['研究','Research'],['项目','Projects'],['关于网站','About this site'],
@@ -114,7 +114,8 @@
     const value=node.nodeValue;
     let entry=records.get(node);
     if(!entry || value!==entry.last)entry={original:value};
-    entry.last=t(entry.original);
+    const english = node.parentElement?.dataset.photoEn;
+    entry.last = english === undefined ? t(entry.original) : (language === 'en' && english || entry.original);
     if(value!==entry.last)node.nodeValue=entry.last;
     records.set(node,entry);
   }
@@ -123,7 +124,8 @@
     const saved=attributes.get(el)||{};
     for(const key of ['aria-label','title','placeholder','alt'])if(el.hasAttribute(key)){
       const value=el.getAttribute(key);if(!saved[key]||value!==saved[key].last)saved[key]={original:value};
-      saved[key].last=t(saved[key].original);
+      const english = key === 'alt' ? el.dataset.photoAltEn : undefined;
+      saved[key].last = english === undefined ? t(saved[key].original) : (language === 'en' && english || saved[key].original);
       if(value!==saved[key].last)el.setAttribute(key,saved[key].last);
     }
     attributes.set(el,saved);
@@ -145,12 +147,14 @@
     const button=document.getElementById('language-mode');
     if(button){
       const text=language==='zh'?'EN':'中';
-      if(button.textContent!==text)button.textContent=text;
+      const code=button.querySelector('.language-code') || button;
+      if(code.textContent!==text)code.textContent=text;
       const label=language==='zh'?'Switch to English':'切换为中文';
       for(const [key,value] of [['title',label],['aria-label',label],['lang',language==='zh'?'en':'zh-CN']])if(button.getAttribute(key)!==value)button.setAttribute(key,value);
     }
     if(!document.querySelector('main.post')){
-      const title=originalTitle.split(' | ').map(t).join(' | ');
+      const heading = document.querySelector('.album-heading h1');
+      const title=originalTitle.split(' | ').map((part, i) => i === 0 && heading ? heading.textContent : t(part)).join(' | ');
       if(document.title!==title)document.title=title;
     }
   }
