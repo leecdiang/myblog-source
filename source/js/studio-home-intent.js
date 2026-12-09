@@ -4,7 +4,7 @@
   if (!link) return;
   const root = document.documentElement;
   const QUIET = 240, ARM_DELAY = 700, BOTTOM = 3;
-  const SCROLL_QUIET = 180, TOUCH_SETTLE_LIMIT = 1200;
+  const SCROLL_QUIET = 180, SETTLE_LIMIT = 1200;
   let readyAt = performance.now() + ARM_DELAY;
   let lastScroll = -Infinity, lastWheel = -Infinity;
   let burst = null, touch = null, settle = 0, locked = false;
@@ -45,11 +45,11 @@
     // Use the same anchor and native-document transition as a normal click.
     link.click();
   }
-  function commitTouchWhenStill(deadline) {
+  function commitWhenStill(deadline) {
     if (!eligible() || clock() > deadline || bottomDistance() > BOTTOM) { clearGesture(); return; }
     if (atBottom() && clock() - lastScroll >= SCROLL_QUIET) { navigate(); return; }
     // Safari may report a scroll position outside the page while rebounding.
-    settle = setTimeout(() => commitTouchWhenStill(deadline), 60);
+    settle = setTimeout(() => commitWhenStill(deadline), 60);
   }
   function wheel(event) {
     const mode = event.deltaMode; // Read mode before deltas (legacy browser normalization).
@@ -67,7 +67,8 @@
           nestedScroller(event.target, event.deltaX, event.deltaY)) return;
       burst = {start: now, sum: 0, peak: 0, count: 0, armed: false, mode, target: event.target};
     }
-    if (!burst || !atBottom() || burst.mode !== mode) { clearGesture(); return; }
+    // A burst already started at a settled bottom may briefly overshoot it.
+    if (!burst || bottomDistance() > BOTTOM || burst.mode !== mode) { clearGesture(); return; }
     if (event.target !== burst.target) {
       if (nestedScroller(event.target, event.deltaX, event.deltaY)) { clearGesture(); return; }
       burst.target = event.target;
@@ -88,7 +89,8 @@
       clearTimeout(settle);
       // Wait for the gesture to settle before changing documents so residual
       // momentum is less likely to scroll the beginning of About.
-      settle = setTimeout(navigate, QUIET);
+      const deadline = now + SETTLE_LIMIT;
+      settle = setTimeout(() => commitWhenStill(deadline), QUIET);
     }
   }
   function start(event) {
@@ -120,8 +122,8 @@
     const threshold = Math.max(80, Math.min(140, innerHeight * .14));
     if (clock() - gesture.at <= 700 && dy >= threshold &&
         dx <= dy * .45 && gesture.dy <= dy + 20) {
-      const deadline = clock() + TOUCH_SETTLE_LIMIT;
-      settle = setTimeout(() => commitTouchWhenStill(deadline), QUIET);
+      const deadline = clock() + SETTLE_LIMIT;
+      settle = setTimeout(() => commitWhenStill(deadline), QUIET);
     }
   }
   window.addEventListener('wheel', wheel, {passive: true});

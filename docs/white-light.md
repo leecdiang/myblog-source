@@ -20,7 +20,7 @@ Without those environment variables the build selects the committed Pure White p
 
 ## Home navigation
 
-The About link uses an editorial rule and endpoint and remains an ordinary anchor when JavaScript is off. Wheel intent requires a fresh downward burst beginning at the page bottom. Three ordinary pixel-wheel detents can qualify. A wheel burst that brought the reader to the bottom must end before another can qualify. Touch intent requires an upward swipe beginning at a settled bottom and waits for the page to return from any rebound before opening About. Browser history, modifier and keyboard behavior, and the site’s native document navigation are preserved.
+The About link uses an editorial rule and endpoint and remains an ordinary anchor when JavaScript is off. Wheel intent requires a fresh downward burst beginning at the page bottom. Three ordinary pixel-wheel detents can qualify. A wheel burst that brought the reader to the bottom must end before another can qualify. Touch intent requires an upward swipe beginning at a settled bottom. Both input paths wait for the page to return from any rebound before opening About. Browser history, modifier and keyboard behavior, and the site’s native document navigation are preserved.
 
 Run the deterministic event model with `node --test tools/white-light-intent.test.cjs`. For physical verification, browse to the bottom with one long trackpad stroke, wait for it to settle, then make a deliberate second downward stroke. Return in browser history and try a light stroke, an upward stroke, a sideways system gesture, and pinch zoom. On touch, try a second upward swipe from the bottom and let the rubber-band animation settle. Check that About opens at its introduction.
 

@@ -48,6 +48,7 @@ function runCases(source, equal) {
     ['small touch swipe',()=>{const e=env();e.tick(1000);e.swipe(190,40);equal(e.clicks(),0);}],
     ['edge swipe excluded',()=>{const e=env();e.tick(1000);e.swipe(8);equal(e.clicks(),0);}],
     ['touch swipe before bottom excluded',()=>{const e=env({bottom:false});e.tick(1000);e.swipe();equal(e.clicks(),0);}],
+    ['a wheel burst at bottom survives rebound and waits',()=>{const e=env();e.tick(1000);e.wheel(65);e.tick(50);e.scroller.scrollTop=814;e.event('scroll');e.wheel(70);e.tick(390);equal(e.clicks(),0);e.scroller.scrollTop=800;e.event('scroll');e.tick(240);equal(e.clicks(),1);}],
     ['post-swipe rebound must settle',()=>{const e=env();e.tick(1000);e.swipe(190,150,0);e.tick(210);e.scroller.scrollTop=820;e.event('scroll');e.tick(100);equal(e.clicks(),0);e.scroller.scrollTop=800;e.event('scroll');e.tick(250);equal(e.clicks(),1);}],
     ['prolonged overscroll expires intent',()=>{const e=env();e.tick(1000);e.swipe(190,150,0);e.scroller.scrollTop=820;e.tick(1400);e.scroller.scrollTop=800;e.event('scroll');e.tick(250);equal(e.clicks(),0);}],
     ['leaving the bottom cancels touch settlement',()=>{const e=env();e.tick(1000);e.swipe(190,150,0);e.scroller.scrollTop=750;e.event('scroll');e.tick(260);equal(e.clicks(),0);}],
@@ -58,5 +59,5 @@ function runCases(source, equal) {
 }
  test('home intent: deterministic event-state model (not hardware validation)',()=>{
   const source=fs.readFileSync(path.join(__dirname,'../source/js/studio-home-intent.js'),'utf8');
-  assert.equal(runCases(source,assert.equal).length,29);
+  assert.equal(runCases(source,assert.equal).length,30);
 });
