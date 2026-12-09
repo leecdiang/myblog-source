@@ -24,6 +24,12 @@ The About link uses an editorial rule and endpoint and remains an ordinary ancho
 
 Run the deterministic event model with `node --test tools/white-light-intent.test.cjs`. For physical verification, browse to the bottom with one long trackpad stroke, wait for it to settle, then make a deliberate second downward stroke. Return in browser history and try a light stroke, an upward stroke, a sideways system gesture, and pinch zoom. On touch, try a second upward swipe from the bottom and let the rubber-band animation settle. Check that About opens at its introduction.
 
+## Pure White zoom acceptance
+
+Pure White v1 is the selected default. Chromium 148 checked 164 layout cases across both themes and both languages. The matrix covered effective viewport sizes for 80%–400% desktop zoom, narrow and landscape screens, and 200% navigation text. Each entry retained its full hit area. The arrow and label stayed within the link without intersecting each other or a neighboring entry.
+
+Chromium also passed 69 interaction checks for hover, visible keyboard focus, and simulated pinch zoom up to 4×. The three destinations are About, Articles and Photography. The desktop percentages are effective layout viewports. Native Safari zoom remains a separate device check.
+
 ## Full-tree verification
 
 The Pages tree also contains photography routes and stable media that are outside the tracked White Light source baseline. Build with the author's approved local photography and article media when comparing the whole site. Confirm the gallery's published album routes and image bytes before any future release. This branch is for draft review.
