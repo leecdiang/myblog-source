@@ -28,3 +28,7 @@ Capture each build separately along with unmodified v9 at identical viewport, la
 - Verify production hash compatibility and all unchanged dark resources before any future deployment.
 
 The connector session could read/write remote source, but its isolated execution environment could not resolve github.com for git clone and had no access to the author's Mac project directory. This is a partial implementation, not a release candidate.
+
+## Deterministic source-level checks
+
+25 mocked event-state cases passed against the updated JavaScript in an isolated V8 runtime. Re-run with `node --test tools/white-light-intent.test.cjs`. These tests are not browser, hardware, or full-site validation.

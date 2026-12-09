@@ -32,7 +32,7 @@
     readyAt = clock() + ARM_DELAY;
   }
   function eligible() {
-    return !locked && !document.hidden && clock() >= readyAt &&
+    return !locked && !document.hidden && (window.visualViewport?.scale ?? 1) <= 1.01 && clock() >= readyAt &&
       !root.hasAttribute('data-route-pending') && !root.hasAttribute('data-route-leaving');
   }
   function navigate() {
@@ -43,22 +43,27 @@
     link.click();
   }
   function wheel(event) {
+    const mode = event.deltaMode; // Read mode before deltas (legacy browser normalization).
     const now = clock(), gap = now - lastWheel;
     lastWheel = now;
     // A burst which began before the bottom never becomes navigation merely
     // because the page reached its end during that burst.
     if (gap > QUIET) { clearGesture(); }
-    if (!eligible() || !event.isTrusted || event.ctrlKey || event.metaKey ||
+    if (!eligible() || !event.isTrusted || event.defaultPrevented || event.ctrlKey || event.metaKey ||
         event.shiftKey || event.altKey || event.deltaY <= 0 ||
         Math.abs(event.deltaX) > event.deltaY * .5 ||
         interactive(event.target)) { clearGesture(); return; }
     if (gap > QUIET) {
       if (!atBottom() || now - lastScroll < 140 ||
           nestedScroller(event.target, event.deltaX, event.deltaY)) return;
-      burst = {start: now, sum: 0, peak: 0, count: 0, armed: false, mode: event.deltaMode};
+      burst = {start: now, sum: 0, peak: 0, count: 0, armed: false, mode, target: event.target};
     }
-    if (!burst || !atBottom() || burst.mode !== event.deltaMode) { clearGesture(); return; }
-    const value = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    if (!burst || !atBottom() || burst.mode !== mode) { clearGesture(); return; }
+    if (event.target !== burst.target) {
+      if (nestedScroller(event.target, event.deltaX, event.deltaY)) { clearGesture(); return; }
+      burst.target = event.target;
+    }
+    const value = event.deltaY * (mode === 1 ? 16 : mode === 2 ? innerHeight : 1);
     if (!Number.isFinite(value)) { clearGesture(); return; }
     if (!burst.armed) {
       if (now - burst.start > 560) { clearGesture(); return; }
@@ -66,8 +71,8 @@
       // Strong early impulse plus accumulated travel; a long low-amplitude
       // momentum tail cannot independently qualify. Line/page wheels use
       // separate thresholds rather than treating units as CSS pixels.
-      burst.armed = event.deltaMode === 2 ? burst.sum >= innerHeight :
-        event.deltaMode === 1 ? burst.sum >= 120 && burst.count >= 2 :
+      burst.armed = mode === 2 ? burst.sum >= innerHeight :
+        mode === 1 ? burst.sum >= 120 && burst.count >= 2 :
         burst.sum >= 180 && burst.peak >= 44 && burst.count >= 2;
     }
     if (burst.armed) {
@@ -79,7 +84,7 @@
   }
   function start(event) {
     clearGesture();
-    if (!eligible() || !event.isTrusted || event.touches.length !== 1 ||
+    if (!eligible() || !event.isTrusted || event.defaultPrevented || event.touches.length !== 1 ||
         !atBottom() || clock() - lastScroll < 180 || interactive(event.target) ||
         nestedScroller(event.target, 0, 1)) return;
     const point = event.touches[0];
