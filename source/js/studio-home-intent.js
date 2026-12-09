@@ -1,0 +1,126 @@
+/* Hidden home-only navigation. Native scroll remains unmodified. */
+(() => {
+  const link = document.querySelector('.studio-home .home-actions a.home-primary[href="/about/"]');
+  if (!link) return;
+  const root = document.documentElement;
+  const QUIET = 240, ARM_DELAY = 900, BOTTOM = 3;
+  let readyAt = performance.now() + ARM_DELAY;
+  let lastScroll = -Infinity, lastWheel = -Infinity;
+  let burst = null, touch = null, settle = 0, locked = false;
+  const clock = () => performance.now();
+  function atBottom() {
+    const el = document.scrollingElement;
+    return !!el && el.scrollHeight - el.clientHeight - Math.max(0, el.scrollTop) <= BOTTOM;
+  }
+  function interactive(target) {
+    return !!target?.closest?.('a,button,input,textarea,select,summary,[role="button"],[role="slider"],[contenteditable],dialog,[data-no-transition]');
+  }
+  function nestedScroller(target, dx, dy) {
+    for (let el = target; el && el !== document.body && el !== root; el = el.parentElement) {
+      if (el.nodeType !== 1) continue;
+      const style = getComputedStyle(el);
+      if ((dy && /auto|scroll|overlay/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 2) ||
+          (dx && /auto|scroll|overlay/.test(style.overflowX) && el.scrollWidth > el.clientWidth + 2)) return true;
+    }
+    return false;
+  }
+  function clearGesture() {
+    clearTimeout(settle); settle = 0; burst = null; touch = null;
+  }
+  function reset() {
+    clearGesture(); locked = false; lastWheel = lastScroll = -Infinity;
+    readyAt = clock() + ARM_DELAY;
+  }
+  function eligible() {
+    return !locked && !document.hidden && clock() >= readyAt &&
+      !root.hasAttribute('data-route-pending') && !root.hasAttribute('data-route-leaving');
+  }
+  function navigate() {
+    if (!eligible() || !atBottom()) { clearGesture(); return; }
+    clearGesture(); locked = true;
+    root.dataset.input = 'pointer';
+    // Use the same anchor and native-document transition as a normal click.
+    link.click();
+  }
+  function wheel(event) {
+    const now = clock(), gap = now - lastWheel;
+    lastWheel = now;
+    // A burst which began before the bottom never becomes navigation merely
+    // because the page reached its end during that burst.
+    if (gap > QUIET) { clearGesture(); }
+    if (!eligible() || !event.isTrusted || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey || event.deltaY <= 0 ||
+        Math.abs(event.deltaX) > event.deltaY * .5 ||
+        interactive(event.target)) { clearGesture(); return; }
+    if (gap > QUIET) {
+      if (!atBottom() || now - lastScroll < 140 ||
+          nestedScroller(event.target, event.deltaX, event.deltaY)) return;
+      burst = {start: now, sum: 0, peak: 0, count: 0, armed: false, mode: event.deltaMode};
+    }
+    if (!burst || !atBottom() || burst.mode !== event.deltaMode) { clearGesture(); return; }
+    const value = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    if (!Number.isFinite(value)) { clearGesture(); return; }
+    if (!burst.armed) {
+      if (now - burst.start > 560) { clearGesture(); return; }
+      burst.sum += value; burst.peak = Math.max(burst.peak, value); burst.count++;
+      // Strong early impulse plus accumulated travel; a long low-amplitude
+      // momentum tail cannot independently qualify. Line/page wheels use
+      // separate thresholds rather than treating units as CSS pixels.
+      burst.armed = event.deltaMode === 2 ? burst.sum >= innerHeight :
+        event.deltaMode === 1 ? burst.sum >= 120 && burst.count >= 2 :
+        burst.sum >= 180 && burst.peak >= 44 && burst.count >= 2;
+    }
+    if (burst.armed) {
+      clearTimeout(settle);
+      // Wait for the gesture to settle before changing documents so residual
+      // momentum is less likely to scroll the beginning of About.
+      settle = setTimeout(navigate, QUIET);
+    }
+  }
+  function start(event) {
+    clearGesture();
+    if (!eligible() || !event.isTrusted || event.touches.length !== 1 ||
+        !atBottom() || clock() - lastScroll < 180 || interactive(event.target) ||
+        nestedScroller(event.target, 0, 1)) return;
+    const point = event.touches[0];
+    if (point.clientX < 24 || point.clientX > innerWidth - 24) return;
+    touch = {id: point.identifier, x: point.clientX, y: point.clientY, at: clock(), dy: 0};
+  }
+  function move(event) {
+    if (!touch) return;
+    if (event.touches.length !== 1 || !eligible()) { clearGesture(); return; }
+    const point = event.touches[0];
+    const dx = point.clientX - touch.x, dy = touch.y - point.clientY;
+    if (point.identifier !== touch.id || dy < -10 ||
+        (Math.abs(dx) > 24 && Math.abs(dx) > dy * .6) ||
+        dy < touch.dy - 20) { clearGesture(); return; }
+    touch.dy = Math.max(touch.dy, dy);
+  }
+  function end(event) {
+    if (!touch) return;
+    const gesture = touch; touch = null;
+    const point = [...event.changedTouches].find(p => p.identifier === gesture.id);
+    if (!point || event.touches.length || !eligible() || !atBottom()) return;
+    const dy = gesture.y - point.clientY, dx = Math.abs(point.clientX - gesture.x);
+    const threshold = Math.max(80, Math.min(140, innerHeight * .14));
+    if (clock() - gesture.at <= 700 && dy >= threshold &&
+        dx <= dy * .45 && gesture.dy <= dy + 20) {
+      settle = setTimeout(navigate, QUIET);
+    }
+  }
+  window.addEventListener('wheel', wheel, {passive: true});
+  window.addEventListener('scroll', () => { lastScroll = clock(); }, {passive: true});
+  window.addEventListener('touchstart', start, {passive: true});
+  window.addEventListener('touchmove', move, {passive: true});
+  window.addEventListener('touchend', end, {passive: true});
+  window.addEventListener('touchcancel', clearGesture, {passive: true});
+  window.addEventListener('pointerdown', clearGesture, {passive: true});
+  window.addEventListener('resize', clearGesture, {passive: true});
+  window.addEventListener('pageshow', reset);
+  window.addEventListener('pagehide', reset);
+  document.addEventListener('visibilitychange', reset);
+  document.addEventListener('keydown', event => {
+    clearGesture();
+    if (event.key === 'Escape') reset();
+  });
+})();

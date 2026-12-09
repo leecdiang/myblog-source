@@ -1274,3 +1274,37 @@ body.studio-reading .post-copyright a{overflow-wrap:anywhere;word-break:break-wo
   .research-playback { forced-color-adjust: none; color: var(--art-type); }
   .research-playback:focus-visible, .research-fallback:focus-visible { outline-color: Highlight; }
 }
+
+
+/* White Light: editorial home entrance; reuse the About Friends rule and endpoint. */
+:root[data-color] .studio-home .home-actions a.home-primary {
+  background: transparent; border: 0; border-radius: 0; color: var(--heading);
+  padding: 10px 0; min-height: 44px; gap: 8px; font-weight: 550;
+}
+:root[data-color] .studio-home .home-actions a.home-primary::before {
+  content: ""; flex: 0 0 26px; width: 26px; height: 7px;
+  background: radial-gradient(circle at 3px 50%,currentColor 2.5px,transparent 3px),
+              linear-gradient(currentColor,currentColor) left center/100% 1px no-repeat;
+}
+@media (hover:hover) and (pointer:fine) {
+  :root[data-color] .studio-home .home-actions a.home-primary:hover { color: var(--accent); }
+}
+@media (max-width:700px) {
+  :root[data-color] .studio-home .home-actions a.home-primary {
+    color: #f1f3f6; gap: 6px;
+  }
+  :root[data-color] .studio-home .home-actions a.home-primary::before {
+    flex-basis: 20px; width: 20px;
+  }
+}
+@media (max-width:360px) {
+  :root[data-color] .studio-home .home-actions a.home-primary { gap: 4px; }
+  :root[data-color] .studio-home .home-actions a.home-primary::before {
+    flex-basis: 16px; width: 16px;
+  }
+}
+@media (forced-colors:active) {
+  :root[data-color] .studio-home .home-actions a.home-primary::before {
+    color: LinkText; forced-color-adjust: none;
+  }
+}

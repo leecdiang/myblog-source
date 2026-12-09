@@ -55,6 +55,13 @@ hexo.extend.filter.register('before_generate', async () => {
   }
   // Keep the original artwork byte-for-byte: shrinking it erases its texture.
   // Embedding preserves first-paint availability without a late image request.
+  // Explicit local preview only; production remains on the reviewed v9 assets
+  // until one actual browser-reviewed grade is selected and committed.
+  const whiteGrade = process.env.STUDIO_WHITE_LIGHT;
+  const whiteDir = process.env.STUDIO_WHITE_LIGHT_DIR;
+  if (whiteGrade && (!['gentle', 'pure', 'gallery'].includes(whiteGrade) || !whiteDir)) {
+    throw new Error('White Light preview requires a valid grade and STUDIO_WHITE_LIGHT_DIR');
+  }
   let ambientCSS = ':root{';
   for (const [name, file] of Object.entries({
     'light-landscape': 'halo-light-landscape-v9.webp',
@@ -62,7 +69,10 @@ hexo.extend.filter.register('before_generate', async () => {
     'dark-landscape': 'halo-dark-landscape-v2.webp',
     'dark-portrait': 'halo-dark-portrait-v2.webp'
   })) {
-    const buffer = fs.readFileSync(path.join(root, 'source/images/ambient', file));
+    const preview = whiteGrade && name.startsWith('light-');
+    const buffer = fs.readFileSync(preview
+      ? path.join(whiteDir, 'halo-' + name + '-white-' + whiteGrade + '.webp')
+      : path.join(root, 'source/images/ambient', file));
     ambientCSS += `--ambient-${name}:url("data:image/webp;base64,${buffer.toString('base64')}");`;
   }
   ambientCSS += '}';
@@ -74,7 +84,7 @@ hexo.extend.filter.register('before_generate', async () => {
   add('research-data', 'json', fs.readFileSync(path.join(root, 'theme-assets/research/observations.json'), 'utf8'));
   add('photography', 'css', fs.readFileSync(path.join(root, 'source/css/photography.css'), 'utf8'));
   const bundles = {
-    core: ['source/js/site-language.js', 'source/js/studio-motion.js', 'source/js/studio-navigation.js', 'source/js/studio.js'],
+    core: ['source/js/site-language.js', 'source/js/studio-motion.js', 'source/js/studio-navigation.js', 'source/js/studio.js', 'source/js/studio-home-intent.js'],
     content: ['themes/next/source/js/config.js', 'themes/next/source/js/utils.js'],
     orrery: ['source/js/studio-orrery-loader.js'],
     'research-art': ['source/js/studio-research-art.js']
