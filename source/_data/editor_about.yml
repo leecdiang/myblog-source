@@ -55,8 +55,8 @@ studies:
     width: 394
     height: 304
     alt: SIMPLE 拆成两次解码调用。LOCAL 保留一次四列投影，在注意力内部按 3+1 拆分查询。图中也展示了状态提交和后续调用。
-    description: 在固定数值参考下，重新发掘量化大模型推理中的并行性。
-    descriptionEn: Changing the execution of a quantized language model can change its numerical output. RefBound identifies where parallelism can be recovered while preserving a fixed numerical reference.
+    description: 在固定数值参考下，仅拆分必要的计算，恢复其余并行性。
+    descriptionEn: A quantized decoder can produce different numerical results when its execution shape changes. RefBound recovers parallelism under a fixed reference by keeping compatible work grouped and splitting only where needed.
     paperLabel: arXiv
     paperURL: https://arxiv.org/abs/2610.03228v8
     extraLabel: Artifacts
@@ -71,8 +71,8 @@ studies:
     width: 235
     height: 210
     alt: ASV 附录散点图：直接增益与生成视图增益
-    description: 步骤本身未变，评价方式的改变却可能使增益方向反转。
-    descriptionEn: Does an agent step have a stable measured value? We compare direct evaluation with evaluation through a model-generated view to test how the choice of channel can reverse the measured gain.
+    description: 步骤不变，仅切换评价通道，增益方向就可能反转。
+    descriptionEn: We score identical agent steps directly and through model-generated views. A change of evaluation channel can reverse the sign of the measured gain.
     paperLabel: ACL paper
     paperURL: https://aclanthology.org/2026.realm-1.12/
     extraLabel: Notes & talk

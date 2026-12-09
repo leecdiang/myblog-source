@@ -274,7 +274,7 @@
       const fallback = this.element.querySelector('.research-fallback');
       this.button.hidden = false;
       if (document.activeElement === fallback) {
-        const focusTarget = reduced.matches ? this.element.closest('figure').querySelector('[data-research-figure]') : this.button;
+        const focusTarget = reduced.matches ? this.element.closest('figure').querySelector('[data-research-paper]') : this.button;
         focusTarget?.focus({preventScroll: true});
       }
       fallback.hidden = true;
