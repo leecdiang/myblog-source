@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <script>{{ studio_theme_bootstrap() | safe }}</script>
+  <script{% if page.layout === 'homepage' %} data-studio-home{% endif %}>{{ studio_theme_bootstrap() | safe }}</script>
   <script>
   (() => {
     const key = 'leecdiang-language';
@@ -39,6 +39,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  {% if page.path === 'about/index.html' %}<link rel="stylesheet" data-studio-about-style href="{{ studio_asset('about') }}">{% endif %}
   <link rel="stylesheet" data-studio-style href="{{ studio_asset('style') }}">
   {% if page.layout === 'photography' %}
   <link rel="stylesheet" href="{{ studio_asset('photography') }}">

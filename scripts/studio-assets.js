@@ -5,6 +5,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const CleanCSS = require('clean-css');
 const {minify} = require('terser');
+const {compactPublicationSVG} = require('../lib/research-fallback.cjs');
 const root = hexo.base_dir;
 let manifest = {};
 let assets = [];
@@ -43,17 +44,15 @@ function iconCSS() {
 hexo.extend.filter.register('before_generate', async () => {
   const nextManifest = {};
   const nextAssets = [];
-  const bootstrap = await minify(fs.readFileSync(path.join(root, 'source/js/studio-theme-state.js'), 'utf8'), {
-    compress: {passes: 2}, mangle: true
-  });
-  themeBootstrap = bootstrap.code;
   function add(name, extension, content) {
     const hash = crypto.createHash('sha256').update(content).digest('hex').slice(0, 12);
     const route = `assets/studio/${name}.${hash}.${extension}`;
     nextManifest[name] = '/' + route;
     nextAssets.push({path: route, data: content});
+    return nextManifest[name];
   }
-  // Embed the versioned artwork at its original resolution for first paint.
+  // Keep the approved artwork byte-for-byte, independently cacheable. Its early
+  // preload selects the actual visit theme and orientation before the CSS loads.
   const original = 'v9';
   const selected = 'white-pure-v1';
   const previewGrade = process.env.STUDIO_WHITE_LIGHT;
@@ -63,6 +62,7 @@ hexo.extend.filter.register('before_generate', async () => {
     throw new Error('White Light preview requires a valid grade and STUDIO_WHITE_LIGHT_DIR');
   }
   let ambientCSS = ':root{';
+  const ambientManifest = {};
   for (const orientation of ['landscape', 'portrait']) {
     const light = `light-${orientation}`;
     const dark = `dark-${orientation}`;
@@ -74,16 +74,34 @@ hexo.extend.filter.register('before_generate', async () => {
     ];
     for (const [name, file] of files) {
       const buffer = fs.readFileSync(file);
-      ambientCSS += `--ambient-${name}:url("data:image/webp;base64,${buffer.toString('base64')}");`;
+      const url = add('ambient-' + name, 'webp', buffer);
+      ambientManifest[name] = url;
+      ambientCSS += `--ambient-${name}:url("${url}");`;
     }
   }
   ambientCSS += '}';
+  const bootstrap = await minify(
+    fs.readFileSync(path.join(root, 'source/js/studio-theme-state.js'), 'utf8') + '\n;\n' +
+    '(' + fs.readFileSync(path.join(root, 'source/js/studio-ambient.js'), 'utf8') + ')' +
+    '(' + JSON.stringify(ambientManifest) + ');',
+    {compress: {passes: 2}, mangle: true}
+  );
+  themeBootstrap = bootstrap.code;
   const css = new CleanCSS({level: 1, rebase: false}).minify(
     fs.readFileSync(path.join(root, 'source/css/studio.css'), 'utf8') + '\n' + iconCSS() + '\n' + ambientCSS
   );
   if (css.errors.length) throw new Error(css.errors.join('\n'));
   add('style', 'css', css.styles);
+  const aboutCSS = new CleanCSS({level: 1, rebase: false}).minify(
+    fs.readFileSync(path.join(root, 'source/css/studio-about.css'), 'utf8')
+  );
+  if (aboutCSS.errors.length) throw new Error(aboutCSS.errors.join('\n'));
+  add('about', 'css', aboutCSS.styles);
   add('research-data', 'json', fs.readFileSync(path.join(root, 'theme-assets/research/observations.json'), 'utf8'));
+  for (const [key, file] of [['refbound', 'refbound-query-flow.svg'], ['asv', 'asv-gain-pairs.svg']]) {
+    const original = fs.readFileSync(path.join(root, 'source/images/about', file), 'utf8');
+    add('research-fallback-' + key, 'svg', compactPublicationSVG(original));
+  }
   add('photography', 'css', fs.readFileSync(path.join(root, 'source/css/photography.css'), 'utf8'));
   const bundles = {
     core: ['source/js/site-language.js', 'source/js/studio-motion.js', 'source/js/studio-navigation.js', 'source/js/studio.js', 'source/js/studio-home-intent.js'],
@@ -106,7 +124,7 @@ hexo.extend.filter.register('server_middleware', app => {
   if (hexo.env.args.static || hexo.env.args.s) return;
   app.use((req, res, next) => {
     const pathname = req.url.split('?')[0];
-    const match = /^\/assets\/studio\/(style|photography)\.[a-f0-9]{12}\.css$/.exec(pathname);
+    const match = /^\/assets\/studio\/(style|about|photography)\.[a-f0-9]{12}\.css$/.exec(pathname);
     if (!['GET', 'HEAD'].includes(req.method) || !match) return next();
     const current = manifest[match[1]];
     if (!current || current === pathname) return next();
@@ -120,7 +138,7 @@ hexo.extend.generator.register('studio-assets', () => {
   const compatibility = path.join(root, 'theme-assets/studio-compat');
   if (fs.existsSync(compatibility)) {
     for (const name of fs.readdirSync(compatibility)) {
-      if (/^(?:(?:style|photography|core|content|math|orrery|research-art)\.[a-f0-9]{12}\.(?:css|js)|research-data\.[a-f0-9]{12}\.json)$/.test(name) && !output.some(asset => asset.path === 'assets/studio/' + name)) {
+      if (/^(?:(?:style|about|photography|core|content|math|orrery|research-art)\.[a-f0-9]{12}\.(?:css|js)|research-data\.[a-f0-9]{12}\.json|research-fallback-(?:refbound|asv)\.[a-f0-9]{12}\.svg|ambient-(?:light|dark)-(?:landscape|portrait)\.[a-f0-9]{12}\.webp)$/.test(name) && !output.some(asset => asset.path === 'assets/studio/' + name)) {
         output.push({path: 'assets/studio/' + name, data: () => fs.createReadStream(path.join(compatibility, name))});
       }
     }

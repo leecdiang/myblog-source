@@ -1,0 +1,328 @@
+{
+  "date": "2026-12-09",
+  "baseline": {
+    "sourceBranch": "codex/white-light",
+    "sourceCommit": "a0ef1277a20fe96536685657cce957b40d56c289",
+    "publishedCommit": "a7c78def4fe53c666ddc4129630343ee1741bd32"
+  },
+  "method": "File bytes and Node default gzip; no measured browser transfer, Core Web Vitals, or device FPS.",
+  "assets": {
+    "commonCSS": {
+      "before": {
+        "bytes": 532906,
+        "gzipBytes": 316976,
+        "sha256": "682e23cf9d6e6b22d208c433abdeb6d99823fe1019da699d3507614411a49724"
+      },
+      "after": {
+        "path": "/assets/studio/style.fd3e7b5c121e.css",
+        "bytes": 132811,
+        "gzipBytes": 26000,
+        "sha256": "fd3e7b5c121ebebf48c351b0cf99eab0c052cd4367f7419c9653804a477b7904"
+      }
+    },
+    "aboutCSS": {
+      "path": "/assets/studio/about.ec98d431cbdd.css",
+      "bytes": 22900,
+      "gzipBytes": 5740,
+      "sha256": "ec98d431cbdd9e6222851ef60b50ae7511b7004e185f6bb72b5ca28f5719ab7f"
+    },
+    "core": {
+      "before": {
+        "bytes": 43824,
+        "gzipBytes": 18365,
+        "sha256": "d080b571f571e5987665b087941aeae3201832e01ebd01adac5399dccb20160a"
+      },
+      "after": {
+        "path": "/assets/studio/core.4cbab01948c3.js",
+        "bytes": 44804,
+        "gzipBytes": 18717,
+        "sha256": "4cbab01948c3cec64600a4c52c3d1eac6093cfb2fa6e10402aed37deda7fc58b"
+      }
+    },
+    "researchScript": {
+      "before": {
+        "bytes": 8925,
+        "gzipBytes": 4025,
+        "sha256": "4487ece5b81fa48a4a078a224d7034e9791eb7ec5e1e7bdacd7368616ebc5c83"
+      },
+      "after": {
+        "path": "/assets/studio/research-art.66282a38faa5.js",
+        "bytes": 11662,
+        "gzipBytes": 4902,
+        "sha256": "66282a38faa5581369ae86be9a8ccbe236d9d9987d9cbaed7be6df7afc1afee3"
+      }
+    },
+    "asvFallback": {
+      "before": {
+        "bytes": 319908,
+        "gzipBytes": 52052,
+        "sha256": "425432711abe48f40b10b3b2090159dca8b506962642e444d6cf1ae576c0d7ab"
+      },
+      "after": {
+        "path": "/assets/studio/research-fallback-asv.eaaacfa69751.svg",
+        "bytes": 226393,
+        "gzipBytes": 33662,
+        "sha256": "eaaacfa69751dfa4626c254a36a3f3669f6d85fbcfa187001879c5b5568c8d6c"
+      }
+    }
+  },
+  "photography": {
+    "pages": 10,
+    "images": 125,
+    "sourceBytes": 67734382,
+    "viewingBytes": 26705742,
+    "coverBytes": 672676,
+    "coverOriginalBytes": 5171604,
+    "derivatives": 484,
+    "extraImages": 0,
+    "sourceCommit": "a0ef1277a20fe96536685657cce957b40d56c289",
+    "publishedCommit": "a7c78def4fe53c666ddc4129630343ee1741bd32",
+    "note": "Sums of file byte sizes, not network transfer or Core Web Vitals measurements. Viewing bytes sum one largest WebP copy per work; cover bytes sum nine 960px-or-smaller covers.",
+    "validation": {
+      "unitTestsPassed": 7,
+      "albumPages": 9,
+      "indexPages": 1,
+      "aliasesChecked": 125,
+      "derivativesChecked": 484,
+      "longestEdgeMax": 1920,
+      "metadataRemoved": true,
+      "encodedContentHashesVerified": true,
+      "editorialAndInlineScriptBytesUnchanged": true,
+      "secondPassByteIdentical": true
+    }
+  },
+  "verification": {
+    "performanceTests": 50,
+    "securityRegressionTests": 9,
+    "generatedHTMLPages": 164,
+    "staticMathExpressions": 241,
+    "atomEntries": 20,
+    "articlePhotographyImages": 43,
+    "svgPixelComparisons": 6,
+    "localHTTPPreview": {
+      "routes": [
+        "/",
+        "/about/",
+        "/photography/",
+        "/photography/qinggan/",
+        "/2026/10/14/agent-step-value/"
+      ],
+      "allStatus": 200
+    },
+    "browser": "Unavailable: connected Browser has no originating context; cloud browser cannot reach execution-loopback preview.",
+    "iPhoneSafari": "Pending Working Agent physical-device review."
+  },
+  "mediaFixtures": "Fresh clone omits historical media; local build restored published files and decoded real deployed JPEG/HEIF files where legacy PNG paths required them. No recovered media or camera originals are included in the PR.",
+  "publication": "Code and review handoff only; no production deployment.",
+  "workingMacAcceptance20261209": {
+    "browser": "Chromium 148.0.7778.96",
+    "siteHTMLPages": 172,
+    "lockedInstalledPackagesChecked": 272,
+    "npmCi": "Attempted online and offline; registry unreachable and lockfile archives missing from the offline cache.",
+    "performanceTests": 51,
+    "securityTests": 9,
+    "byteExactPriorStudioAssets": 45,
+    "themeLanguageLayoutCases": 12,
+    "simulatedDelayedFirstFrame": {
+      "light": {
+        "backgroundAbsentAtCapture": true,
+        "initialRequests": 1,
+        "totalAfterOrientationChange": 2
+      },
+      "dark": {
+        "backgroundAbsentAtCapture": true,
+        "initialRequests": 1,
+        "totalAfterOrientationChange": 2
+      }
+    },
+    "studyPlayback": [
+      {
+        "study": "asv",
+        "motion": "no-preference",
+        "cycles": 3,
+        "observedIntervalsMs": [
+          8002.3,
+          7997.6
+        ],
+        "dataRequestStatus": [
+          200
+        ]
+      },
+      {
+        "study": "asv",
+        "motion": "reduce",
+        "cycles": 3,
+        "observedIntervalsMs": [
+          8001.8,
+          7998.9
+        ],
+        "dataRequestStatus": [
+          503,
+          200
+        ]
+      },
+      {
+        "study": "refbound",
+        "motion": "no-preference",
+        "cycles": 3,
+        "observedIntervalsMs": [
+          8980.4,
+          9001.4
+        ],
+        "dataRequestStatus": [
+          200
+        ]
+      },
+      {
+        "study": "refbound",
+        "motion": "reduce",
+        "cycles": 3,
+        "observedIntervalsMs": [
+          8982.5,
+          8999.6
+        ],
+        "dataRequestStatus": [
+          200
+        ]
+      }
+    ],
+    "photography": {
+      "aliases": 125,
+      "derivatives": 484,
+      "baselineViewing": 67734382,
+      "largestCopies": 33455526,
+      "baselineCoverBytes": 5171604,
+      "coverFallbackBytes": 697480,
+      "cameraOriginalsUsed": 125,
+      "unmatchedOriginals": [],
+      "albumCounts": {
+        "26-10": 9,
+        "album-8a16b5dd": 25,
+        "album-a22e3c4b": 7,
+        "album-ac0b5f7d": 8,
+        "album-d92d90ef": 6,
+        "album-dc10bfa9": 8,
+        "paris": 28,
+        "praha": 29,
+        "qinggan": 5
+      }
+    },
+    "macbookPNG": {
+      "format": "png",
+      "width": 1600,
+      "height": 1200,
+      "channelStdev": [
+        65.31424513194182,
+        67.12381481116883,
+        67.92695540539472
+      ],
+      "bytes": 2212570,
+      "gzip": 2213183,
+      "sha256": "8cb7e0b0d8a71d91ce0a6f02286164867a437eebde8f7b2ab791af186620b328"
+    },
+    "technicalArticle": {
+      "viewport": {
+        "scrollWidth": 620,
+        "clientWidth": 320,
+        "focus": "solid"
+      },
+      "macbookPixels": [
+        1600,
+        1200
+      ],
+      "pngChartDecoded": true,
+      "faviconDecoded": true
+    },
+    "coldLab": {
+      "conditions": "Mac Chromium 148, 1440 × 1000, DPR 1, light theme, fresh browsing context on every run and alternating build order. Route interception serves generated files with no live network or origin cache. Payload estimates apply gzip to text assets only. Worst observed interaction uses lab Event Timing for language and theme clicks, with a 16 ms reporting threshold. These are not field Core Web Vitals.",
+      "medians": [
+        {
+          "route": "/",
+          "before": {
+            "requests": 4,
+            "estimatedGzipKiB": 366.6,
+            "uncompressedResponseKiB": 609.9,
+            "lcpMs": 44,
+            "cls": 0,
+            "worstObservedInteractionMs": 40,
+            "samples": 3
+          },
+          "after": {
+            "requests": 5,
+            "estimatedGzipKiB": 134.6,
+            "uncompressedResponseKiB": 272.6,
+            "lcpMs": 36,
+            "cls": 3e-05,
+            "worstObservedInteractionMs": 40,
+            "samples": 3
+          }
+        },
+        {
+          "route": "/about/",
+          "before": {
+            "requests": 13,
+            "estimatedGzipKiB": 420.3,
+            "uncompressedResponseKiB": 1041.2,
+            "lcpMs": 68,
+            "cls": 0.00442,
+            "worstObservedInteractionMs": 40,
+            "samples": 3
+          },
+          "after": {
+            "requests": 17,
+            "estimatedGzipKiB": 233.9,
+            "uncompressedResponseKiB": 1008.4,
+            "lcpMs": 56,
+            "cls": 0.00442,
+            "worstObservedInteractionMs": 48,
+            "samples": 3
+          }
+        },
+        {
+          "route": "/photography/",
+          "before": {
+            "requests": 16,
+            "estimatedGzipKiB": 5599.0,
+            "uncompressedResponseKiB": 5850.4,
+            "lcpMs": 104,
+            "cls": 0.06137,
+            "worstObservedInteractionMs": 48,
+            "samples": 3
+          },
+          "after": {
+            "requests": 17,
+            "estimatedGzipKiB": 962.2,
+            "uncompressedResponseKiB": 1110.4,
+            "lcpMs": 64,
+            "cls": 0.06137,
+            "worstObservedInteractionMs": 48,
+            "samples": 3
+          }
+        },
+        {
+          "route": "/2026/11/03/gemm-languages-to-architecture/",
+          "before": {
+            "requests": 11,
+            "estimatedGzipKiB": 465.5,
+            "uncompressedResponseKiB": 927.2,
+            "lcpMs": 112,
+            "cls": 0,
+            "worstObservedInteractionMs": 56,
+            "samples": 3
+          },
+          "after": {
+            "requests": 12,
+            "estimatedGzipKiB": 233.8,
+            "uncompressedResponseKiB": 590.4,
+            "lcpMs": 104,
+            "cls": 0.00087,
+            "worstObservedInteractionMs": 56,
+            "samples": 3
+          }
+        }
+      ]
+    },
+    "iphoneSafari": "Physical device not available to this session. Device settings, Low Power Mode, lock-screen recovery, genuine iOS bfcache and background behavior remain pending.",
+    "cdn": "Current header and live network measurements could not be retrieved in the managed session."
+  }
+}

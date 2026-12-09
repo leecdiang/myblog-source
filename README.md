@@ -1,6 +1,6 @@
 # Beyond the Clock · 博客维护指南
 
-本文档记录当前已验证的流程，更新于 2026-11-08。
+本文档记录当前已验证的流程，更新于 2026-12-09。
 
 
 ## 以后写文章直接从这里开始：固定模板与组件路径（2026-11-08）
@@ -18,6 +18,8 @@
 ## 当前维护入口（2026-11-06）
 
 当前默认界面是 Studio，自定义 NexT 代码完整保存在 `themes/next/`，已由原来的 Git 指针改为主仓库中的普通文件。不要通过更新 NexT 上游覆盖这里的布局。上游基线为 NexT 8.25.0、提交 `5098e8cdfa04d860c3d686b690eb591f8f84f6d2`，许可证保留。
+
+动画恢复、背景和摄影性能改动的工作记录与继续验收步骤见 [`docs/performance-handoff.md`](docs/performance-handoff.md)。照片导入与响应式发布流程见 [`docs/photo-pipeline.md`](docs/photo-pipeline.md)。About 专属样式现在维护在 `source/css/studio-about.css`，由构建生成独立哈希 CSS，仅 About 加载。
 
 - OpenClaw 接手说明：[`docs/OPENCLAW-HANDOFF-2026-11-06.md`](docs/OPENCLAW-HANDOFF-2026-11-06.md)。
 - 性能与深色阅读方案：[`docs/theme-performance-2026-11-06.md`](docs/theme-performance-2026-11-06.md)。
@@ -101,11 +103,11 @@ curl --noproxy '*' -I http://localhost:4000/
 
 构建后运行 `npm run check:content`，检查 Atom 类型与静态内容、已修复公式、摄影图片属性、内容语言、分享封面、文章 microdata 和核心栏目 sitemap。检查脚本位于 `tools/check-content-output.py`，使用 Python 标准库。浏览器中的图形坐标、交互和主题仍需实际复查。加载与数学静态输出另用 `npm run check:loading` 检查。
 
-`studio-math-prerender.js` 使用当前锁定的 MathJax 在构建时生成 CHTML、辅助 MathML 和 `data-tex` 源码，阅读页无需加载客户端排版器；公开正文仍从原始 Markdown 维护。站内导航保留完整文档加载，在链接意图出现时预取目标页及必要样式，使用 150ms 离场与 420ms 入场衔接；背景的四个原始 WebP 版本按原字节嵌入公共样式，不缩尺寸、不二次压缩，首帧显示并保持呼吸相位。归档筛选、目录、标签页、控件及弹层共用短时动效；键盘操作及减少动态效果设置即时更新。后退恢复时清理离场状态，避免页面停在透明状态。 本地审查记录见 `docs/continuity-2026-11-07.json`；更早的加载速度对比保留在 `docs/loading-motion-2026-11-07.json`，其中背景与转场策略已被本轮替换。
+`studio-math-prerender.js` 使用当前锁定的 MathJax 在构建时生成 CHTML、辅助 MathML 和 `data-tex` 源码，阅读页无需加载客户端排版器；公开正文仍从原始 Markdown 维护。站内导航保留完整文档加载，在链接意图出现时有限度预取目标页及必要样式，未预热链接直接导航，已预热链接保留 150ms 离场与 420ms 入场衔接。背景四个原始 WebP 按原字节输出为独立哈希资源，由早期主题初始化只预加载当前主题与方向，保持呼吸相位。归档筛选、目录、标签页、控件及弹层共用短时反馈；键盘导航继续即时响应。作者选择温和的研究图、头像和背景动画独立于系统减少动态效果设置，研究图与头像保留手动暂停。后退恢复时清理离场状态，避免页面停在透明状态。早期审查记录见 `docs/continuity-2026-11-07.json` 与 `docs/loading-motion-2026-11-07.json`；当前策略和待完成设备验收以 `docs/performance-handoff.md` 为准。
 
 至少检查：文章标题/简介、目录、图表、公式、图片和引用跳转。深浅两色都要目视检查；手机宽度检查表格和图表是否仅在容器内滚动、页面是否横向溢出。只看配置不能声称完成两种主题的视觉验收。
 
-样式改动后检查 `public/css/main.css` 确有新增选择器；必要时 `./node_modules/.bin/hexo generate --force`。水印插件可能把 PNG 转为 JPEG，应核验生成 HTML 中的最终图片路径，而非只查 Markdown 原图名。
+样式改动后检查生成页面实际引用的 `public/assets/studio/` 哈希 CSS；必要时 `./node_modules/.bin/hexo generate --force`。历史命名的 `scripts/hexo-watermark.js` 现在仅压缩图片，不再加水印或把 PNG 改为 JPEG。核验生成 HTML 中的最终图片路径、响应式候选与 favicon。
 
 ## 发布前与发布后
 

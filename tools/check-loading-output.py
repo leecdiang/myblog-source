@@ -35,4 +35,15 @@ assert not any(t=='link' and a.get('rel')=='preload' and '/ambient/' in a.get('h
 style=next(a['href'] for t,a in home if t=='link' and 'data-studio-style' in a)
 css=(ROOT/style.lstrip('/')).read_text()
 assert '@view-transition' in css and 'prefers-reduced-motion' in css
-print(f'Passed: {count} static expressions across {pages} pages, MathML/TeX, local math CSS, TOC, video and portrait hints, reduced-motion navigation.')
+assert 'data:image/webp;base64,' not in css
+assert len(css.encode()) < 150000, 'Artwork and About styles must not return to the shared CSS'
+assert '.research-window' not in css
+assert not any(t=='link' and 'data-studio-about-style' in a for t,a in home)
+about=Tags((ROOT/'about/index.html').read_text()).tags
+about_style=next(a['href'] for t,a in about if t=='link' and 'data-studio-about-style' in a)
+assert '.research-window' in (ROOT/about_style.lstrip('/')).read_text()
+for theme in ['light','dark']:
+    for orientation in ['landscape','portrait']:
+        match=re.search(r'/assets/studio/ambient-'+theme+'-'+orientation+r'\.[a-f0-9]{12}\.webp',css)
+        assert match and (ROOT/match.group(0).lstrip('/')).is_file()
+print(f'Passed: {count} static expressions across {pages} pages, MathML/TeX, local math CSS, TOC, video/portrait hints, scoped About CSS and four immutable background images.')

@@ -8,7 +8,7 @@
   <span class="research-assist" lang="zh-CN">{{ chinese }}</span>
 {%- endmacro %}
 
-{% macro study(p) %}
+{% macro study(p, fallbackURL) %}
   <figure class="paper-study research-study research-study--{{ p.key | escape }}"{% if p.key == 'refbound' %} id="heterospec-title"{% endif %}>
     <figcaption class="study-note" lang="en" translate="no">
       <p class="research-publication">{{ p.publication | escape }}</p>
@@ -28,15 +28,15 @@
         <a href="{{ p.extraURL | escape }}"{% if p.extraURL.startsWith('https://') %} class="studio-reference" target="_blank" rel="noopener"{% endif %}>{{ p.extraLabel | escape }}{% if p.extraURL.startsWith('https://') %} {{ studioIcon.glyph("external") }}{% endif %}</a>
       </div>
     </figcaption>
-    {{ plate(p.key | escape, p.name | escape, p.image | escape, p.width | escape, p.height | escape, p.alt | escape) }}
+    {{ plate(p.key | escape, p.name | escape, p.image | escape, p.width | escape, p.height | escape, p.alt | escape, fallbackURL) }}
   </figure>
 {% endmacro %}
 
-{% macro plate(key, name, image, width, height, alt) %}
+{% macro plate(key, name, image, width, height, alt, fallbackURL) %}
   <div class="research-art" data-research-art="{{ key }}">
     <div class="research-window">
       <a class="study-print research-fallback" href="/images/about/{{ image }}#figure" target="_blank" rel="noopener">
-        <img src="/images/about/{{ image }}" width="{{ width }}" height="{{ height }}" alt="{{ alt }}" loading="lazy" decoding="async">
+        <img src="{{ fallbackURL | escape }}" width="{{ width }}" height="{{ height }}" alt="{{ alt }}" loading="lazy" decoding="async">
       </a>
       <button class="research-playback" type="button" hidden aria-label="{{ name }}" aria-describedby="{{ key }}-art-evidence{% if key == 'asv' %} asv-art-replay{% endif %}"
         data-study-name="{{ name }}">
