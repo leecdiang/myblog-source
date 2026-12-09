@@ -7,15 +7,31 @@ const {compressImage} = require('../lib/photo-output.cjs');
 
 const INPUT = /\.(?:jpe?g|png|webp|tiff?|avif|heic|heif)$/i;
 
-async function importPhotos(inputPath, outputPath) {
-  const input = await fs.realpath(inputPath);
-  const output = path.resolve(outputPath);
-  const info = await fs.stat(input);
-  // Never overwrite a camera file or recurse into our own output.
-  const inputDir = info.isDirectory() ? input : path.dirname(input);
+// Resolve existing ancestors before mkdir so aliases such as macOS /var
+// cannot lead us to create an output directory inside the originals.
+async function resolveOutput(directory) {
+  try {
+    return await fs.realpath(directory);
+  } catch (error) {
+    const parent = path.dirname(directory);
+    if (error.code !== 'ENOENT' || parent === directory) throw error;
+    return path.join(await resolveOutput(parent), path.basename(directory));
+  }
+}
+
+function assertSeparate(output, inputDir) {
   if (output === inputDir || output.startsWith(inputDir + path.sep)) {
     throw new Error('Choose a separate output directory, outside the original photo directory.');
   }
+}
+
+async function importPhotos(inputPath, outputPath) {
+  const input = await fs.realpath(inputPath);
+  const output = await resolveOutput(path.resolve(outputPath));
+  const info = await fs.stat(input);
+  // Never overwrite a camera file or recurse into our own output.
+  const inputDir = info.isDirectory() ? input : path.dirname(input);
+  assertSeparate(output, inputDir);
   const files = info.isDirectory()
     ? (await fs.readdir(input, {withFileTypes: true})).filter(entry => entry.isFile() && INPUT.test(entry.name)).map(entry => path.join(input, entry.name)).sort()
     : INPUT.test(input) ? [input] : [];
@@ -25,9 +41,7 @@ async function importPhotos(inputPath, outputPath) {
   if (new Set(names).size !== names.length) throw new Error('Two source files have the same output name. Rename them before import.');
   await fs.mkdir(output, {recursive: true});
   const resolvedOutput = await fs.realpath(output);
-  if (resolvedOutput === inputDir || resolvedOutput.startsWith(inputDir + path.sep)) {
-    throw new Error('The output directory resolves into the original photo directory.');
-  }
+  assertSeparate(resolvedOutput, inputDir);
   for (const entry of entries) {
     try {
       await fs.access(path.join(resolvedOutput, entry.name));

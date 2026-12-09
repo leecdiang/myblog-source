@@ -23,6 +23,20 @@ npm run photos:import -- --input /private/photo-originals/album --output source/
 
 `scripts/studio-photo-output.js` 读取生成后的摄影页，使用 `lib/photo-output.cjs` 生成带内容摘要的响应式 WebP。各尺寸从同一输入分别生成。照片的旧公开地址也会替换成最长边不超过 1920 的副本，避免直接打开旧链接时绕过尺寸限制。灯箱链接指向最大 WebP 观看副本。构建不写入源照片，也不改变相册次序、标题、图注或布局。
 
+批量恢复已发布照片时，可以用私有 JSON 清单让每一张响应式副本直接从已核对的原件编码。键为去掉开头斜线的公开图片路径，值为站外原件的绝对路径。示例中原件和清单都保存在站点目录以外。
+
+```json
+{
+  "images/photography/albums/example/photo.webp": "/private/photo-originals/example/photo.jpg"
+}
+```
+
+```sh
+STUDIO_PHOTO_ORIGINALS_MANIFEST=/private/photo-originals/gallery.json npm run build
+```
+
+只有相册引用到的映射会参与构建。原件即使通过符号链接指向 `source/` 或 `public/`，构建也会拒绝。未映射的图片沿用现有媒体。日志记录原件计数，清单和原件不会写入发布目录。发布前将计数与已核准的导入清单核对。
+
 后续的普通文章图片处理保持 JPEG/WebP/AVIF 的 1600 像素上限，移除水印。PNG 图表和透明截图采用无损压缩，保留尺寸、透明通道与 `.png` 地址。它不再通过文件名替换把 PNG 改成 JPEG，因此 `2.png` 不会修改同页其他目录的图片或 `favicon-32x32.png`。现有明确提供下载的科研附件继续遵循各文章自己的处理逻辑。
 
 相册照片缺失、解码失败或编码失败会使构建失败，避免在错误情况下静默发布原件。动画插图不作为静态摄影导入，普通文章中的已有动画图片保留帧。
@@ -43,7 +57,7 @@ node tools/optimize-photography.cjs --public /path/to/staged-release
 
 旧水印若已烘焙进 JPEG/WebP 像素，关闭插件不会移除它。这些照片必须从作者保存的无水印原件重新导入。已压缩或带水印的线上文件可以用于验证路径和构建，但不应被称为恢复的相机原件。
 
-完整构建发现一个既有媒体格式问题，MacBook 扩容文章的 `4.png` 实际包含 HEIF/HEVC 编码。文章与分享封面仍引用它，因此不能把它当作未使用文件跳过。Working Agent 应在本地将原件真正导出为 PNG（保留该文件名），或用具备 HEVC 解码支持的 `heif-convert` 转换，再缩至最长边 1600 像素用于这篇文章。该媒体按仓库规则未被 Git 跟踪；本 PR 不以假图替代它，也不会在编码失败时静默放行未压缩源图。
+完整构建发现一个既有媒体格式问题，MacBook 扩容文章的 `4.png` 实际包含 HEIF/HEVC 编码。文章与分享封面仍引用它，因此不能把它当作未使用文件跳过。本机验收已从保留的 HEIF 原件导出 1600 × 1200 PNG，并在隔离构建中保留原来的 `4.png` 路径。该媒体仍按仓库规则作为本地素材管理。发布构建需要使用同一份 PNG 网页副本。
 
 ## 验证
 

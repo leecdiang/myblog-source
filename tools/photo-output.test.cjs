@@ -10,7 +10,7 @@ const crypto = require('node:crypto');
 const {createRequire} = require('node:module');
 const sharp = require('sharp');
 const cheerio = require('cheerio');
-const {compressImage, optimizeGalleryRoutes, localImageRoute} = require('../lib/photo-output.cjs');
+const {compressImage, optimizeGalleryRoutes, localImageRoute, loadPhotoOriginals} = require('../lib/photo-output.cjs');
 const {importPhotos} = require('./import-photos.cjs');
 const {optimizeStagedPhotography} = require('./optimize-photography.cjs');
 
@@ -88,18 +88,53 @@ test('image URLs remain scoped and a missing gallery original fails the build', 
   }), /Missing gallery photo/);
 });
 
+test('private originals supply gallery aliases and responsive outputs without entering the published tree', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'photo-private-'));
+  t.after(() => fs.rm(root, {recursive: true, force: true}));
+  const original = path.join(root, 'camera.png');
+  const source = path.join(root, 'source');
+  const manifest = path.join(root, 'originals.json');
+  const alias = 'images/photography/photo.webp';
+  await fs.mkdir(source);
+  await solid(2400, 1600, '#417acc').png().toFile(original);
+  await fs.writeFile(manifest, JSON.stringify({[alias]: original}));
+  const readOriginal = await loadPhotoOriginals(manifest, [source, path.join(root, 'public')]);
+  const page = 'photography/index.html';
+  const files = new Map([[page, Buffer.from('<a class="album-cover"><img src="/' + alias + '"></a>')]]);
+  const report = await optimizeGalleryRoutes({
+    list: [page], read: async name => files.get(name), readOriginal,
+    write: async (name, value) => files.set(name, value)
+  });
+  assert.equal(report.originals, 1);
+  assert.equal((await sharp(files.get(alias)).metadata()).width, 1920);
+  assert.equal(files.has('camera.png'), false);
+  const linked = path.join(source, 'wrong.webp');
+  await fs.copyFile(original, linked);
+  await fs.writeFile(manifest, JSON.stringify({[alias]: linked}));
+  await assert.rejects(loadPhotoOriginals(manifest, [source]), /outside source and public/);
+});
+
 test('general compression keeps identical filenames and never rewrites favicon or another directory', async () => {
   const hookFile = path.resolve(__dirname, '../scripts/hexo-watermark.js');
   const hooks = [];
   const png = await solid(600, 400, {r: 0, g: 20, b: 90, alpha: 0.5}).png().toBuffer();
   const html = Buffer.from('<img src="/post/2.png"><img src="/other/2.png"><link href="/images/favicon-32x32.png">');
-  const files = new Map([['post/2.png', png], ['other/2.png', png], ['images/favicon-32x32.png', Buffer.from('icon')], ['post/index.html', html]]);
+  const film = '2026/11/01/film-emulation-pipelines/assets/clock-single-frame-with-inset3';
+  const filmSource = await solid(1900, 1200).png().toBuffer();
+  const files = new Map([
+    ['post/2.png', png], ['other/2.png', png], ['images/favicon-32x32.png', Buffer.from('icon')],
+    ['post/index.html', html], [film + '.png', filmSource]
+  ]);
   const route = {list: () => [...files.keys()], get: name => files.get(name), set: (name, data) => files.set(name, data)};
   const hexo = {extend: {filter: {register: (...args) => hooks.push(args)}}, route, log: {info() {}}};
   vm.runInNewContext(await fs.readFile(hookFile, 'utf8'), {require: createRequire(hookFile), hexo, Buffer, Set});
   await hooks[0][1].call(hexo);
   assert.deepEqual(files.get('post/index.html'), html);
   assert.equal(files.has('post/2.jpg'), false);
+  const generatedFilm = await sharp(files.get(film + '.jpg')).metadata();
+  assert.equal(generatedFilm.format, 'jpeg');
+  assert.equal(generatedFilm.width, 1600);
+  assert.equal((await sharp(files.get(film + '.png')).metadata()).width, 1900);
   assert.equal(files.get('images/favicon-32x32.png').toString(), 'icon');
   assert.equal((await sharp(files.get('post/2.png')).metadata()).hasAlpha, true);
   const first = new Map(files);
@@ -121,6 +156,10 @@ test('import produces bounded WebP copies and refuses existing outputs or overla
   assert.equal((await sharp(path.join(output, 'a.webp')).metadata()).exif, undefined);
   await assert.rejects(importPhotos(originals, output), /Refusing to overwrite/);
   await assert.rejects(importPhotos(originals, path.join(originals, 'web')), /separate output/);
+  const alias = path.join(root, 'originals-alias');
+  await fs.symlink(originals, alias, 'dir');
+  await assert.rejects(importPhotos(originals, path.join(alias, 'nested/web')), /separate output/);
+  await assert.deepEqual(await fs.readdir(originals), ['a.jpg']);
   await fs.writeFile(path.join(originals, 'a.png'), await solid(10, 10).png().toBuffer());
   await assert.rejects(importPhotos(originals, path.join(root, 'other-output')), /same output name/);
 });

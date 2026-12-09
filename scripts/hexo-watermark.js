@@ -8,10 +8,31 @@ const sharp = require('sharp');
 const encoded = new Set();
 const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
+// The former watermark step generated these four JPEG URLs referenced by the
+// film article. Keep the published URLs using the actual PNG source plates.
+const filmAssets = '2026/11/01/film-emulation-pipelines/assets/';
+const filmPlates = [
+  'clock-single-frame-with-inset3',
+  'clock-merged-with-inset3',
+  'spektrafilm_v010_pro400h_endura',
+  'spektrafilm_v010_portra400_endura'
+];
+
+
 hexo.extend.filter.register('after_generate', async function () {
   const route = this.route || hexo.route;
   const gallery = this._studioCompressedPhotos || new Set();
   let count = 0;
+  for (const plate of filmPlates) {
+    const target = filmAssets + plate + '.jpg';
+    if (route.get(target)) continue;
+    const source = await readBytes(route.get(filmAssets + plate + '.png'));
+    if (!source) continue;
+    const result = await compressImage(source, {format: 'jpeg', maxDimension: 1600});
+    route.set(target, result.data);
+    encoded.add('jpeg:1600:' + digest(result.data));
+    count++;
+  }
   for (const name of route.list()) {
     if (!RASTER.test(name) || gallery.has(name) || name.startsWith('assets/') ||
         name.startsWith('images/') && !name.startsWith('images/photography/')) continue;
