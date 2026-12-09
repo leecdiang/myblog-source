@@ -61,33 +61,39 @@
   </section>
 </header>
 
-{% macro projectRow(name, description, articleURL, repoURL, action, wrapBefore) %}
+{% macro projectRow(project) %}
   <li class="about-row">
     <div class="project-heading">
-      <a class="project-name" href="{{ articleURL }}" {% if articleURL.startsWith('https://') %}target="_blank" rel="noopener"{% else %}title="开发记录"{% endif %}><span translate="no">{{ name }}</span></a>
-      <a class="project-action" href="{{ repoURL }}" target="_blank" rel="noopener"><span class="sr-only" translate="no">{{ name }} · </span>{{ action }} <span aria-hidden="true">↗</span></a>
+      <a class="project-name" href="{{ project.article | escape }}"{% if project.article.startsWith('https://') %} target="_blank" rel="noopener"{% endif %}>{{ project.name | escape }}</a>
+      <a class="project-action" href="{{ project.repo | escape }}" target="_blank" rel="noopener"><span class="sr-only">{{ project.name | escape }} · </span>{{ (project.action or 'GitHub') | escape }} <span aria-hidden="true">↗</span></a>
     </div>
-    <span class="record-description" data-about-copy data-site-dynamic>{{ wrappedCopy(description, wrapBefore) }}</span>
+    <div class="project-copy">
+      {% if project.descriptionEn %}<p class="record-description">{{ project.descriptionEn | escape }}</p>{% endif %}
+      {% if project.description %}<p class="{% if project.descriptionEn %}about-assist{% else %}record-description{% endif %}" lang="zh-CN">{{ project.description | escape }}</p>{% endif %}
+    </div>
   </li>
 {% endmacro %}
-<div class="about-register">
+<div class="about-register" lang="en" translate="no">
   <section class="about-chapter" id="experience" aria-labelledby="experience-title">
-    <h2 id="experience-title">教育与经历</h2>
-    <ul class="about-rows" lang="en" translate="no">
+    <h2 id="experience-title">Experience</h2>
+    <ul class="about-rows experience-rows">
       <li class="about-row" id="education">
         <span class="record-name"><img src="/images/organizations/uestc.svg?v=20261106-white" alt="" width="22" height="22"><abbr title="University of Electronic Science and Technology of China">UESTC</abbr></span>
-        <span class="record-description">{{ info.experience.degree | escape }} · <abbr title="Microelectronics Science and Engineering">{{ info.experience.major | escape }}</abbr></span>
+        <span class="record-description">{{ info.experience.degree | escape }}<span class="record-divider"> · </span><abbr title="Microelectronics Science and Engineering">{{ info.experience.major | escape }}</abbr></span>
         <span class="record-period">{{ info.experience.educationPeriod | escape }}</span>
       </li>
       <li>
         <details class="record-detail">
           <summary class="about-row">
             <span class="record-name"><img src="/images/organizations/mucse-mark.svg?v=20261106-clean" alt="" width="22" height="22"><abbr title="Wuxi Micro Innovation Integrated Circuit Design Co., Ltd.">MUCSE</abbr></span>
-            <span class="record-description">{{ info.experience.role | escape }}<span class="record-context"> · {{ info.experience.context | escape }}</span></span>
+            <span class="record-description">{{ info.experience.role | escape }}<span class="record-divider"> · </span><span class="record-context">{{ info.experience.context | escape }}</span></span>
             <span class="record-period">{{ info.experience.period | escape }}</span>
             <span class="record-toggle" aria-hidden="true"></span>
           </summary>
-          <p>{{ info.experience.detail | escape }}</p>
+          <div class="record-copy">
+            <p class="record-description">{{ info.experience.detail | escape }}</p>
+            <p class="about-assist" lang="zh-CN">{{ info.experience.detailZh | escape }}</p>
+          </div>
         </details>
       </li>
       <li class="about-row">
@@ -103,19 +109,21 @@
     </ul>
   </section>
   <section class="about-chapter" id="projects" aria-labelledby="projects-title">
-    <h2 id="projects-title">项目</h2>
+    <h2 id="projects-title">Projects</h2>
     <ul class="about-rows project-rows">
-      {% for p in info.projects %}{{ projectRow(p.name | escape, p.description, p.article | escape, p.repo | escape, (p.action or 'GitHub') | escape, p.wrapBefore or []) }}{% endfor %}
+      {% for project in info.projects %}{{ projectRow(project) }}{% endfor %}
     </ul>
   </section>
   <section id="beyond-the-clock" class="about-chapter about-site" aria-labelledby="about-site-title">
-    <h2 id="about-site-title" lang="en" translate="no">Beyond the Clock</h2>
+    <h2 id="about-site-title">Beyond the Clock</h2>
     <div>
-      <p>{{ info.site | escape }}</p>
+      <p class="about-site-lead"><em>{{ info.siteLead | escape }}</em></p>
+      <p class="about-site-body">{{ info.siteEn | escape }}</p>
+      <p class="about-assist" lang="zh-CN">{{ info.site | escape }}</p>
       <div class="about-site-links">
-        <a href="/archives/">文章列表</a>
-        <a href="/photography/">摄影画廊</a>
-        <a class="about-friends" href="/links/">友链 <span aria-hidden="true">→</span></a>
+        <a href="/archives/">Writing</a>
+        <a href="/photography/">Photography</a>
+        <a class="about-friends" href="/links/">Friends <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>

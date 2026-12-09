@@ -300,10 +300,13 @@ summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
   --reading-plane: rgba(255,255,255,.40); --about-inset: clamp(8px,calc(6vw - 14px),48px);
   --portrait-keys: url("/images/about/chengzhan-li-terminal.svg#keys-light");
   --about-gutter: clamp(24px,4vw,48px); max-width: 1080px;
+  --about-text: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --about-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 :root[data-color=dark] .studio-main.about-page { --reading-plane: rgba(29,38,49,.32); --portrait-keys: url("/images/about/chengzhan-li-terminal.svg#keys-dark"); }
 .about-register {
   container: about-register / inline-size; padding-inline: var(--about-inset);
+  font-family: var(--about-text);
   display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); row-gap: clamp(44px,6vw,76px);
 }
 .about-chapter { grid-column: 1 / span 10; min-width: 0; scroll-margin-block-start: 28px; }
@@ -327,15 +330,26 @@ summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 }
 :root[data-color=dark] .record-ash-mark { background: #dcc9b1; }
 .about-row abbr { text-decoration: none; }
+.experience-rows .about-row {
+  grid-template-columns: var(--name-width) minmax(0,1fr) 8.4rem;
+  padding-inline-end: 24px;
+}
 .record-description, .about-site p { color: var(--ink); font-size: 14px; line-height: 1.65; }
-.record-period { padding-inline-end: 24px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.record-detail summary { cursor: pointer; list-style: none; }
+.record-period {
+  color: var(--muted); font: 400 12px/1.6 var(--about-mono);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.record-detail summary { min-height: 44px; cursor: pointer; list-style: none; }
 .record-detail summary::-webkit-details-marker { display: none; }
-.record-detail p { margin: 0 0 12px calc(var(--name-width) + var(--row-gap)); max-width: 58ch; color: var(--ink); font-size: 14px; line-height: 1.7; }
-.record-toggle { position: absolute; right: 2px; top: 50%; width: 10px; height: 10px; transform: translateY(-50%); color: var(--muted); }
+.record-detail summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.record-copy { margin: 0 24px 12px calc(var(--name-width) + var(--row-gap)); max-width: 58ch; }
+.record-copy p, .project-copy p { margin: 0; }
+.record-toggle { position: absolute; right: 3px; top: 50%; width: 12px; height: 12px; transform: translateY(-50%); color: var(--ink); }
 .record-toggle::before, .record-toggle::after { position:absolute; content: ""; top: 50%; left: 0; width: 100%; height: 1px; background: currentColor; }
 .record-toggle::after { transform: rotate(90deg); }
 .record-detail[open] .record-toggle::after { display: none; }
+.about-register .about-assist { margin: 3px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+:root[data-language=en] .about-register .about-assist { display: none; }
 .project-rows {
   display: grid; row-gap: clamp(20px,2.8cqi,28px); padding-block-start: 8px;
 }
@@ -344,19 +358,21 @@ summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
   align-items: baseline; padding-block: 0;
 }
 .project-heading { display: flex; flex-direction: column; align-items: flex-start; }
-.project-rows .record-description { font-size: 14px; line-height: 1.8; overflow-wrap: break-word; }
+.project-copy { min-width: 0; max-width: 56ch; overflow-wrap: anywhere; text-wrap: pretty; }
 .about-clause, .about-clause > span { display: inline-block; max-inline-size: 100%; vertical-align: top; word-break: keep-all; line-break: strict; }
 .project-name { overflow-wrap: anywhere; font: 400 19px/1.35 var(--gallery-serif); letter-spacing: -.02em; color: var(--heading); }
 a.project-name { text-decoration: underline; text-decoration-color: var(--control-line); text-underline-offset: 4px; }
 .project-action, .about-site-links a { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; font-size: 13px; color: var(--accent); }
-.project-action { min-height: 26px; color: var(--muted); }
+.project-action { min-height: 26px; color: var(--heading); }
 .about-site {
   grid-column: 1/-1; border-top: 1px solid var(--line); padding-top: clamp(18px,3vw,30px);
   display: grid; grid-template-columns: minmax(11rem,1fr) minmax(0,2fr); gap: 8px 28px;
 }
 .about-site h2 { display: block; margin: 0; font-style: italic; }
-.about-site p { margin: 0; max-width: 60ch; }
-.about-site-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 20px; margin-top: 6px; }
+.about-site p { margin: 0; max-width: 58ch; }
+.about-site p.about-site-lead { margin-bottom: 7px; color: var(--heading); text-wrap: balance; }
+.about-site p.about-assist { margin-top: 8px; }
+.about-site-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 20px; margin-top: 9px; }
 .about-friends { margin-inline-start: auto; }
 .about-friends::before {
   content: ""; width: 26px; height: 7px; margin-inline-end: 3px;
@@ -364,7 +380,6 @@ a.project-name { text-decoration: underline; text-decoration-color: var(--contro
 }
 .about-register a:hover, .about-register button:hover, .record-detail summary:hover .record-name { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
 @container about-register (max-width: 43rem) {
-  .record-context { display: none; }
   .about-chapter { grid-column: 1 / span 11; }
   #projects.about-chapter { grid-column: 2 / -1; }
   .about-site { grid-column: 1/-1; grid-template-columns: minmax(0,1fr); }
@@ -375,26 +390,29 @@ a.project-name { text-decoration: underline; text-decoration-color: var(--contro
   #projects.about-chapter { margin-inline-start: clamp(0px,calc(8cqi - 21px),12px); }
   .about-chapter h2 { margin-bottom: 8px; }
   .about-rows { --name-width: 7.3rem; --row-gap: 9px; }
-  .record-detail:not([open]) .record-period { display: none; }
-  .record-period { padding: 0; }
-  #education.about-row { grid-template-columns: max-content minmax(0,1fr) auto; }
-  .record-detail summary { padding-inline-end: 20px; }
-  .record-detail .record-period { grid-column: 2/-1; }
-  .record-detail p { margin: 4px 0 13px; }
-  .project-rows .about-row { grid-template-columns: minmax(0,1fr); row-gap: 4px; }
-  .project-heading { flex-flow: row wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
-  .project-action { min-height: 32px; }
+  .experience-rows .about-row {
+    grid-template-columns: var(--name-width) minmax(0,1fr);
+    row-gap: 1px; align-items: start; padding-block: 7px;
+  }
+  .record-period { grid-column: 2; }
+  .record-copy { margin: 4px 24px 13px 24px; }
+  .record-toggle { top: 11px; transform: none; }
+  .project-rows .about-row { grid-template-columns: minmax(0,1fr); row-gap: 3px; }
+  .project-action { min-height: 28px; }
 }
 @container about-register (max-width: 21rem) {
-  .about-rows { --name-width: 6.7rem; --row-gap: 6px; }
+  .about-rows { --name-width: 6.35rem; --row-gap: 8px; }
   .record-name { font-size: 14px; gap: 5px; }
-  .record-name img, .record-ash-mark { width: 15px; height: 15px; }
+  .record-name img, .record-ash-mark { width: 16px; height: 16px; }
   .record-description { font-size: 13px; }
   .record-period { font-size: 11px; }
+  .record-detail .record-divider { display: none; }
+  .record-context { display: block; }
+  .about-site-links { column-gap: 13px; }
 }
 @container about-register (max-width: 18rem) {
-  .about-rows { --name-width: 5.25rem; }
-  .record-name img, .record-ash-mark { display: none; }
+  #education .record-divider { display: none; }
+  #education .record-description abbr { display: block; }
 }
 
 /* Portrait and research interests introduce a staggered pair of annotated figures. */
@@ -1060,8 +1078,8 @@ body.studio-reading .post-copyright a{overflow-wrap:anywhere;word-break:break-wo
   grid-template-columns: minmax(0, 1fr); gap: clamp(38px,6vw,76px);
 }
 .research-study {
-  --research-text: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --research-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --research-text: var(--about-text);
+  --research-mono: var(--about-mono);
   display: grid; grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr);
   grid-template-areas: "note art"; gap: clamp(24px,4vw,48px);
   align-items: start; width: 100%; min-width: 0;
