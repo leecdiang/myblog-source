@@ -589,6 +589,7 @@ a.project-name { text-decoration: underline; text-decoration-color: var(--contro
  .studio-home .home-copy{position:relative;isolation:isolate}
  .studio-home .home-copy::before{content:"";position:absolute;inset:-50px -46px;z-index:-1;pointer-events:none;border:1px solid var(--plane-edge);border-radius:12px;background:var(--reading-plane);box-shadow:var(--plane-shadow)}
  .studio-home .home-copy::before{border:0;border-radius:0;box-shadow:none}
+ :root[data-color=light] .studio-home .home-copy{--plane-feather:64px;--reading-plane:rgba(255,255,255,.42)}
  :root[data-color=dark] .studio-home .home-copy :is(.home-eyebrow,.home-description){color:#c0cad8}
 }
 @media(max-width:700px){

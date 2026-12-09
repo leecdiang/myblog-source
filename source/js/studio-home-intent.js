@@ -1,20 +1,42 @@
-/* Hidden home-only navigation. Native scroll remains unmodified. */
+/* Hidden Home–About edge navigation. Native scroll remains unmodified. */
 (() => {
   const link = document.querySelector('.studio-home .home-actions a.home-primary[href="/about/"]');
-  if (!link) return;
+  if (!link) {
+    if (!document.body.classList?.contains('studio-about') || !hasGestureEntry()) return;
+  }
+  const direction = link ? 1 : -1;
+
+  function hasGestureEntry() {
+    try {
+      const storage = window.sessionStorage;
+      const at = Number(storage.getItem('studio-edge-about'));
+      storage.removeItem('studio-edge-about');
+      const history = window.history;
+      if (history.state?.studioEdgeAbout === true) return true;
+      const age = Date.now() - at;
+      if (age < 0 || age >= 8000 || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return false;
+      const from = new URL(document.referrer);
+      if (from.origin !== window.location.origin || from.pathname !== '/') return false;
+      history.replaceState({...history.state, studioEdgeAbout: true}, '');
+      return true;
+    } catch {
+      return false;
+    }
+  }
   const root = document.documentElement;
   const QUIET = 240, ARM_DELAY = 700, BOTTOM = 3;
   const SCROLL_QUIET = 180, SETTLE_LIMIT = 1200;
   let readyAt = performance.now() + ARM_DELAY;
   let lastScroll = -Infinity, lastWheel = -Infinity;
+  let observedDistance = edgeDistance();
   let burst = null, touch = null, settle = 0, locked = false;
   const clock = () => performance.now();
-  function bottomDistance() {
+  function edgeDistance() {
     const el = document.scrollingElement;
     if (!el) return Infinity;
-    return el.scrollHeight - el.clientHeight - el.scrollTop;
+    return link ? el.scrollHeight - el.clientHeight - el.scrollTop : el.scrollTop;
   }
-  const atBottom = () => Math.abs(bottomDistance()) <= BOTTOM;
+  const atEdge = () => Math.abs(edgeDistance()) <= BOTTOM;
   function interactive(target) {
     return !!target?.closest?.('a,button,input,textarea,select,summary,[role="button"],[role="slider"],[contenteditable],dialog,[data-no-transition]');
   }
@@ -32,22 +54,29 @@
   }
   function reset() {
     clearGesture(); locked = false; lastWheel = lastScroll = -Infinity;
+    observedDistance = edgeDistance();
     readyAt = clock() + ARM_DELAY;
   }
   function eligible() {
-    return !locked && !document.hidden && (window.visualViewport?.scale ?? 1) <= 1.01 && clock() >= readyAt &&
+    return !locked && !document.hidden && (link || !window.location.hash) && (window.visualViewport?.scale ?? 1) <= 1.01 && clock() >= readyAt &&
       !root.hasAttribute('data-route-pending') && !root.hasAttribute('data-route-leaving');
   }
   function navigate() {
-    if (!eligible() || !atBottom()) { clearGesture(); return; }
+    if (!eligible() || !atEdge()) { clearGesture(); return; }
     clearGesture(); locked = true;
     root.dataset.input = 'pointer';
-    // Use the same anchor and native-document transition as a normal click.
-    link.click();
+    if (!link) {
+      window.history.back();
+      return;
+    }
+    // Let the ordinary route hand-off mark only this committed gesture entry.
+    root.setAttribute('data-edge-about', '');
+    try { link.click(); }
+    finally { root.removeAttribute('data-edge-about'); }
   }
   function commitWhenStill(deadline) {
-    if (!eligible() || clock() > deadline || bottomDistance() > BOTTOM) { clearGesture(); return; }
-    if (atBottom() && clock() - lastScroll >= SCROLL_QUIET) { navigate(); return; }
+    if (!eligible() || clock() > deadline || edgeDistance() > BOTTOM) { clearGesture(); return; }
+    if (atEdge() && clock() - lastScroll >= SCROLL_QUIET) { navigate(); return; }
     // Safari may report a scroll position outside the page while rebounding.
     settle = setTimeout(() => commitWhenStill(deadline), 60);
   }
@@ -55,25 +84,25 @@
     const mode = event.deltaMode; // Read mode before deltas (legacy browser normalization).
     const now = clock(), gap = now - lastWheel;
     lastWheel = now;
-    // A burst which began before the bottom never becomes navigation merely
-    // because the page reached its end during that burst.
+    const dy = event.deltaY * direction;
+    // A burst must start after the document settles at its edge.
     if (gap > QUIET) { clearGesture(); }
     if (touch || !eligible() || !event.isTrusted || event.defaultPrevented || event.ctrlKey || event.metaKey ||
-        event.shiftKey || event.altKey || event.deltaY <= 0 ||
-        Math.abs(event.deltaX) > event.deltaY * .5 ||
+        event.shiftKey || event.altKey || dy <= 0 ||
+        Math.abs(event.deltaX) > dy * .5 ||
         interactive(event.target)) { clearGesture(); return; }
     if (gap > QUIET) {
-      if (!atBottom() || now - lastScroll < 140 ||
-          nestedScroller(event.target, event.deltaX, event.deltaY)) return;
+      if (!atEdge() || observedDistance > BOTTOM || now - lastScroll < 140 ||
+          nestedScroller(event.target, event.deltaX, dy)) return;
       burst = {start: now, sum: 0, peak: 0, count: 0, armed: false, mode, target: event.target};
     }
-    // A burst already started at a settled bottom may briefly overshoot it.
-    if (!burst || bottomDistance() > BOTTOM || burst.mode !== mode) { clearGesture(); return; }
+    // A burst already started at a settled edge may briefly overshoot it.
+    if (!burst || edgeDistance() > BOTTOM || burst.mode !== mode) { clearGesture(); return; }
     if (event.target !== burst.target) {
-      if (nestedScroller(event.target, event.deltaX, event.deltaY)) { clearGesture(); return; }
+      if (nestedScroller(event.target, event.deltaX, dy)) { clearGesture(); return; }
       burst.target = event.target;
     }
-    const value = event.deltaY * (mode === 1 ? 16 : mode === 2 ? innerHeight : 1);
+    const value = dy * (mode === 1 ? 16 : mode === 2 ? innerHeight : 1);
     if (!Number.isFinite(value)) { clearGesture(); return; }
     if (!burst.armed) {
       if (now - burst.start > 480) { clearGesture(); return; }
@@ -96,7 +125,7 @@
   function start(event) {
     clearGesture();
     if (!eligible() || !event.isTrusted || event.defaultPrevented || event.touches.length !== 1 ||
-        !atBottom() || clock() - lastScroll < SCROLL_QUIET || interactive(event.target) ||
+        !atEdge() || clock() - lastScroll < SCROLL_QUIET || interactive(event.target) ||
         nestedScroller(event.target, 0, 1)) return;
     const point = event.touches[0];
     if (point.clientX < 24 || point.clientX > innerWidth - 24) return;
@@ -106,7 +135,7 @@
     if (!touch) return;
     if (!event.isTrusted || event.defaultPrevented || event.touches.length !== 1 || !eligible()) { clearGesture(); return; }
     const point = event.touches[0];
-    const dx = point.clientX - touch.x, dy = touch.y - point.clientY;
+    const dx = point.clientX - touch.x, dy = (touch.y - point.clientY) * direction;
     if (point.identifier !== touch.id || dy < -10 ||
         (Math.abs(dx) > 24 && Math.abs(dx) > dy * .6) ||
         dy < touch.dy - 20) { clearGesture(); return; }
@@ -117,8 +146,8 @@
     const gesture = touch; touch = null;
     const point = [...event.changedTouches].find(p => p.identifier === gesture.id);
     if (!point || !event.isTrusted || event.defaultPrevented || event.touches.length || !eligible() ||
-        bottomDistance() > BOTTOM || gesture.dy <= 0) return;
-    const dy = gesture.y - point.clientY, dx = Math.abs(point.clientX - gesture.x);
+        edgeDistance() > BOTTOM || gesture.dy <= 0) return;
+    const dy = (gesture.y - point.clientY) * direction, dx = Math.abs(point.clientX - gesture.x);
     const threshold = Math.max(80, Math.min(140, innerHeight * .14));
     if (clock() - gesture.at <= 700 && dy >= threshold &&
         dx <= dy * .45 && gesture.dy <= dy + 20) {
@@ -127,13 +156,21 @@
     }
   }
   window.addEventListener('wheel', wheel, {passive: true});
-  window.addEventListener('scroll', () => { lastScroll = clock(); }, {passive: true});
+  window.addEventListener('scroll', () => {
+    // Compositor scrolling can reach the edge before the wheel listener runs.
+    if (observedDistance > BOTTOM) clearGesture();
+    observedDistance = edgeDistance();
+    lastScroll = clock();
+  }, {passive: true});
   window.addEventListener('touchstart', start, {passive: true});
   window.addEventListener('touchmove', move, {passive: true});
   window.addEventListener('touchend', end, {passive: true});
   window.addEventListener('touchcancel', clearGesture, {passive: true});
   window.addEventListener('pointerdown', clearGesture, {passive: true});
-  window.addEventListener('resize', clearGesture, {passive: true});
+  window.addEventListener('resize', () => {
+    clearGesture();
+    observedDistance = edgeDistance();
+  }, {passive: true});
   window.addEventListener('pageshow', reset);
   window.addEventListener('pagehide', reset);
   document.addEventListener('visibilitychange', reset);
