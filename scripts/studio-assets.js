@@ -5,11 +5,13 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const CleanCSS = require('clean-css');
 const {minify} = require('terser');
+const sharp = require('sharp');
 const {compactPublicationSVG} = require('../lib/research-fallback.cjs');
 const root = hexo.base_dir;
 let manifest = {};
 let assets = [];
 let themeBootstrap = '';
+let archiveCover = {};
 
 // Ship only the SVG glyphs used by this site, retaining the existing fa-* API.
 function iconCSS() {
@@ -97,6 +99,31 @@ hexo.extend.filter.register('before_generate', async () => {
   );
   if (aboutCSS.errors.length) throw new Error(aboutCSS.errors.join('\n'));
   add('about', 'css', aboutCSS.styles);
+  for (const [name, files] of Object.entries({
+    archive: ['studio-archive.css', 'studio-archive-art.css'],
+    links: ['studio-links.css']
+  })) {
+    const result = new CleanCSS({level: 1, rebase: false}).minify(
+      files.map(file => fs.readFileSync(path.join(root, 'source/css', file), 'utf8')).join('\n')
+    );
+    if (result.errors.length) throw new Error(result.errors.join('\n'));
+    add(name, 'css', result.styles);
+  }
+  // The selected photograph gets small viewing copies, with its full framing
+  // and original file retained. Sharp's default output strips private metadata.
+  const coverFile = path.join(root, 'source/_posts/eight-thousand-miles/000008-2.jpg');
+  if (!fs.existsSync(coverFile)) throw new Error('[Editorial] Restore source/_posts/eight-thousand-miles/000008-2.jpg from the complete author checkout before building the selected photograph.');
+  const candidates = [];
+  for (const width of [480, 960]) {
+    const {data, info} = await sharp(coverFile).rotate().toColourspace('srgb')
+      .resize({width, height: width, fit: 'inside', withoutEnlargement: true})
+      .webp({quality: 82, effort: 5}).toBuffer({resolveWithObject: true});
+    const url = add('archive-cover-' + width, 'webp', data);
+    candidates.push({url, width: info.width});
+    archiveCover = {width: info.width, height: info.height};
+  }
+  archiveCover.srcset = [...new Map(candidates.map(item => [item.width, item])).values()]
+    .map(item => item.url + ' ' + item.width + 'w').join(', ');
   add('research-data', 'json', fs.readFileSync(path.join(root, 'theme-assets/research/observations.json'), 'utf8'));
   for (const [key, file] of [['refbound', 'refbound-query-flow.svg'], ['asv', 'asv-gain-pairs.svg']]) {
     const original = fs.readFileSync(path.join(root, 'source/images/about', file), 'utf8');
@@ -107,7 +134,9 @@ hexo.extend.filter.register('before_generate', async () => {
     core: ['source/js/site-language.js', 'source/js/studio-motion.js', 'source/js/studio-navigation.js', 'source/js/studio.js', 'source/js/studio-home-intent.js'],
     content: ['themes/next/source/js/config.js', 'themes/next/source/js/utils.js'],
     orrery: ['source/js/studio-orrery-loader.js'],
-    'research-art': ['source/js/studio-research-art.js']
+    'research-art': ['source/js/studio-research-art.js'],
+    'archive-art': ['source/js/studio-archive-art.js'],
+    'monet-links': ['source/js/monet-links.js']
   };
   for (const [name, files] of Object.entries(bundles)) {
     const result = await minify(files.map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n;\n'), {
@@ -124,7 +153,7 @@ hexo.extend.filter.register('server_middleware', app => {
   if (hexo.env.args.static || hexo.env.args.s) return;
   app.use((req, res, next) => {
     const pathname = req.url.split('?')[0];
-    const match = /^\/assets\/studio\/(style|about|photography)\.[a-f0-9]{12}\.css$/.exec(pathname);
+    const match = /^\/assets\/studio\/(style|about|photography|archive|links)\.[a-f0-9]{12}\.css$/.exec(pathname);
     if (!['GET', 'HEAD'].includes(req.method) || !match) return next();
     const current = manifest[match[1]];
     if (!current || current === pathname) return next();
@@ -138,7 +167,7 @@ hexo.extend.generator.register('studio-assets', () => {
   const compatibility = path.join(root, 'theme-assets/studio-compat');
   if (fs.existsSync(compatibility)) {
     for (const name of fs.readdirSync(compatibility)) {
-      if (/^(?:(?:style|about|photography|core|content|math|orrery|research-art)\.[a-f0-9]{12}\.(?:css|js)|research-data\.[a-f0-9]{12}\.json|research-fallback-(?:refbound|asv)\.[a-f0-9]{12}\.svg|ambient-(?:light|dark)-(?:landscape|portrait)\.[a-f0-9]{12}\.webp)$/.test(name) && !output.some(asset => asset.path === 'assets/studio/' + name)) {
+      if (/^(?:(?:style|about|photography|archive|links|core|content|math|orrery|research-art|archive-art|monet-links)\.[a-f0-9]{12}\.(?:css|js)|research-data\.[a-f0-9]{12}\.json|research-fallback-(?:refbound|asv)\.[a-f0-9]{12}\.svg|ambient-(?:light|dark)-(?:landscape|portrait)\.[a-f0-9]{12}\.webp|archive-cover-(?:480|960)\.[a-f0-9]{12}\.webp)$/.test(name) && !output.some(asset => asset.path === 'assets/studio/' + name)) {
         output.push({path: 'assets/studio/' + name, data: () => fs.createReadStream(path.join(compatibility, name))});
       }
     }
@@ -158,6 +187,7 @@ hexo.extend.generator.register('studio-assets', () => {
 });
 hexo.extend.helper.register('studio_asset', name => manifest[name]);
 hexo.extend.helper.register('studio_theme_bootstrap', () => themeBootstrap);
+hexo.extend.helper.register('studio_archive_cover', () => archiveCover);
 hexo.extend.helper.register('studio_has_math', page => {
   if (page.mathjax === false) return false;
   if (page.mathjax === true) return true;

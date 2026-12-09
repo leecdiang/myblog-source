@@ -1,12 +1,15 @@
 {% extends '_layout.njk' %}
 {% import '_macro/sidebar.njk' as sidebar_template with context %}
 
-{% block title %}{{ __('title.archive') }} | {{ title }}{% endblock %}
+{% block title %}{% if theme.studio_design %}文章{% else %}{{ __('title.archive') }}{% endif %} | {{ title }}{% endblock %}
 
 {% block class %}archive btc-archive-index{% endblock %}
 
 {% block content %}
 
+  {% if theme.studio_design %}
+  {% include '_studio/archive.njk' %}
+  {% else %}
   <div class="post-block{% if theme.studio_design %} archive-reading-plane{% endif %}">
     <div class="post-content">
       {% set posts = page.posts.sort('date', -1).toArray() %}
@@ -51,6 +54,7 @@
       {% endfor %}
     </div>
   </div>
+  {% endif %}
 
   {%- include '_partials/pagination.njk' -%}
 

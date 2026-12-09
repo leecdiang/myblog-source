@@ -24,7 +24,7 @@
       <div class="monet-pins" hidden>
         {% for stop in stops %}
         <button type="button" class="monet-pin" style="left:{{ stop.x }}%;top:{{ stop.y }}%"
-                aria-label="{{ stop.name | escape }}" aria-describedby="monet-note-{{ loop.index }}" aria-controls="monet-name-{{ loop.index }} monet-note-{{ loop.index }}" aria-pressed="false"></button>
+                aria-label="{{ stop.name | escape }}" aria-describedby="monet-note-{{ loop.index }}" aria-controls="monet-description" aria-pressed="false"></button>
         {% endfor %}
       </div>
       <ul class="monet-index" role="list" aria-label="站点">
@@ -40,17 +40,24 @@
     </div>
   </div>
   <figcaption class="monet-plaque">
-    <h1 lang="en" translate="no">{{ info.title | escape }}</h1>
-    <p lang="en" translate="no">{{ info.artist | escape }}</p>
-    <div class="monet-credit"><span>布面油画，89.9 × 94.1 厘米</span><a class="studio-reference" href="https://www.artic.edu/artworks/16568/water-lilies" target="_blank" rel="noopener">芝加哥艺术博物馆藏 {{ studioIcon.glyph("external") }}</a></div>
-    <div class="monet-tools">
-      <label class="monet-view" hidden><input type="checkbox"> <span>只看原画</span></label>
-      <span id="orrery" class="monet-orrery">
-        <button type="button" lang="en" translate="no" data-orrery-open aria-haspopup="dialog" aria-describedby="studio-orrery-status" hidden>Orrery</button>
-        <span id="studio-orrery-status" role="status" data-site-dynamic></span>
-      </span>
-      <a href="mailto:{{ info.email | escape }}">交换友链</a>
+    <div class="monet-caption" lang="en" translate="no">
+      <h1>{{ info.title | escape }}</h1><span class="monet-caption-separator" aria-hidden="true">—</span><span>{{ info.artist | escape }}</span>
     </div>
+    {# The linked names retain their own accessible descriptions. This visual
+       copy has a reserved space so hovering never moves the painting. #}
+    <p class="monet-description" id="monet-description" data-site-dynamic aria-hidden="true"></p>
+    <div class="monet-tools">
+      <label class="monet-view monet-tool" title="只看原画" hidden><input type="checkbox" aria-label="只看原画">{{ studioIcon.glyph("eye") }}<span class="monet-tool-label">原画</span></label>
+      <span id="orrery" class="monet-orrery">
+        <button type="button" class="monet-tool" data-orrery-open aria-label="打开天象仪" title="打开天象仪" aria-haspopup="dialog" aria-describedby="studio-orrery-status" hidden>{{ studioIcon.glyph("orbit") }}<span class="monet-tool-label" lang="en" translate="no">Orrery</span></button>
+      </span>
+      <a class="monet-tool" href="mailto:{{ info.email | escape }}" aria-label="交换友链" title="交换友链">{{ studioIcon.glyph("mail") }}<span class="monet-tool-label">交换</span></a>
+      <details class="monet-details">
+        <summary class="monet-tool" aria-label="画作信息" title="画作信息">{{ studioIcon.glyph("info") }}<span class="monet-tool-label">画作</span></summary>
+        <div class="monet-credit"><span>布面油画，89.9 × 94.1 厘米</span><a class="studio-reference" href="https://www.artic.edu/artworks/16568/water-lilies" target="_blank" rel="noopener">芝加哥艺术博物馆藏 {{ studioIcon.glyph("external") }}</a></div>
+      </details>
+    </div>
+    <span id="studio-orrery-status" class="monet-status" role="status" data-site-dynamic></span>
   </figcaption>
 </figure>
-<script defer src="/js/monet-links.js?v=20261203"></script>
+<script defer src="{{ studio_asset('monet-links') }}"></script>

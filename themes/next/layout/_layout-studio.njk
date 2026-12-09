@@ -41,6 +41,8 @@
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   {% if page.path === 'about/index.html' %}<link rel="stylesheet" data-studio-about-style href="{{ studio_asset('about') }}">{% endif %}
   <link rel="stylesheet" data-studio-style href="{{ studio_asset('style') }}">
+  {% if is_archive() %}<link rel="stylesheet" data-studio-archive-style href="{{ studio_asset('archive') }}">{% endif %}
+  {% if page.path === 'links/index.html' %}<link rel="stylesheet" data-studio-links-style href="{{ studio_asset('links') }}">{% endif %}
   {% if page.layout === 'photography' %}
   <link rel="stylesheet" href="{{ studio_asset('photography') }}">
   {% if page.works %}<script defer src="/js/photo-viewer.js"></script>{% endif %}
@@ -57,6 +59,7 @@
   {% if page.content and 'mermaid' in page.content %}{%- include '_third-party/tags/mermaid-studio.njk' -%}{% endif %}
   {% if page.content and 'v-chart-viewport' in page.content %}<script defer src="/js/visual-diagrams.js"></script>{% endif %}
   <script defer src="{{ studio_asset('core') }}"></script>
+  {% if is_archive() %}<script defer src="{{ studio_asset('archive-art') }}"></script>{% endif %}
   {% if page.path === 'about/index.html' %}<script defer src="{{ studio_asset('research-art') }}" data-research-source="{{ studio_asset('research-data') }}"></script>{% endif %}
   {% if page.path === 'links/index.html' or page.path === 'about/index.html' %}<script defer src="{{ studio_asset('orrery') }}"></script>{% endif %}
   {% if page.layout === 'homepage' %}<link rel="preload" as="image" href="/images/home-portrait-1280.webp" imagesrcset="/images/home-portrait-640.webp 640w, /images/home-portrait-1280.webp 1280w, /images/home-portrait-1920.webp 1920w" media="not all and (max-width:700px) and (max-aspect-ratio:3/4)" imagesizes="(max-width:700px) and (orientation:portrait) max(100vw, 816px, 151svh), (max-width: 700px) calc(151svh - 193px), (max-width: 1000px) 50vw, 560px">{% endif %}

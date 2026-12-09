@@ -1,0 +1,98 @@
+{# Small, semantic previews of mechanisms explained in the linked articles.
+   Durations and distances are illustrative, not benchmark measurements. #}
+{% macro render(kind, id='') %}
+{% set art_id = id or ('archive-art-' + kind) %}
+<figure class="archive-art archive-art--{{ kind }}" data-archive-art="{{ kind }}">
+  {% if kind === 'rdma' %}
+  <svg id="{{ art_id }}" viewBox="0 0 600 228" role="img" aria-labelledby="{{ art_id }}-title" aria-describedby="{{ art_id }}-desc" focusable="false">
+    <title id="{{ art_id }}-title">RDMA WRITE：数据从本地主存经过两张网卡，写入远端主存。</title>
+    <desc id="{{ art_id }}-desc">路径示意，省略请求与完成通知；远端应用是否已处理数据不由这条路径表示。动画不按时间比例绘制。</desc>
+    <g class="archive-art-label" lang="en" translate="no">
+      <text x="34" y="30" class="archive-art-kicker">RDMA WRITE</text>
+      <text x="34" y="61">HOST A</text><text x="566" y="61" text-anchor="end">HOST B</text>
+    </g>
+    <g class="archive-art-rule" aria-hidden="true">
+      <path d="M34 72H230M370 72H566"/>
+      <path d="M114 121H164M216 121H384M436 121H486"/>
+      <path d="m155 117 5 4-5 4m220-8 5 4-5 4m102-8 5 4-5 4"/>
+    </g>
+    <g class="archive-art-node" aria-hidden="true">
+      <rect x="50" y="91" width="64" height="60" rx="3"/>
+      <rect x="486" y="91" width="64" height="60" rx="3"/>
+      <rect x="164" y="95" width="52" height="52" rx="4"/>
+      <rect x="384" y="95" width="52" height="52" rx="4"/>
+      <rect x="177" y="108" width="26" height="26" rx="1"/>
+      <rect x="397" y="108" width="26" height="26" rx="1"/>
+      <path d="M175 90V95M185 90V95M195 90V95M205 90V95M175 147V152M185 147V152M195 147V152M205 147V152M395 90V95M405 90V95M415 90V95M425 90V95M395 147V152M405 147V152M415 147V152M425 147V152"/>
+    </g>
+    <g class="archive-art-memory" aria-hidden="true">
+      <path d="M60 105H104M60 115H104M60 125H104M60 135H104"/>
+      <path d="M496 105H540M496 115H540M496 125H540M496 135H540"/>
+    </g>
+    <path class="archive-art-source" d="M60 125H104" aria-hidden="true"/>
+    <path class="archive-art-destination archive-art-animated" d="M496 125H540" aria-hidden="true"/>
+    <g class="archive-art-label" lang="en" translate="no">
+      <text x="190" y="174" text-anchor="middle">RNIC</text>
+      <text x="410" y="174" text-anchor="middle">RNIC</text>
+      <text x="300" y="109" text-anchor="middle" class="archive-art-small">NETWORK</text>
+      <text x="139" y="144" text-anchor="middle" class="archive-art-small">PCIe</text>
+      <text x="461" y="144" text-anchor="middle" class="archive-art-small">PCIe</text>
+      <text x="82" y="174" text-anchor="middle">TX</text>
+      <text x="518" y="174" text-anchor="middle">slot3</text>
+      <text x="300" y="197" text-anchor="middle" class="archive-art-small">4 KiB · A → B</text>
+    </g>
+    <g class="archive-art-packet archive-art-animated" aria-hidden="true"><rect x="-4" y="117" width="8" height="8" rx="1"/></g>
+  </svg>
+  {% elif kind === 'inference' %}
+  <svg id="{{ art_id }}" viewBox="0 0 400 190" role="img" aria-labelledby="{{ art_id }}-title" aria-describedby="{{ art_id }}-desc" focusable="false">
+    <title id="{{ art_id }}-title">自回归推理：预填充处理提示并产生首个输出，随后逐个解码。</title>
+    <desc id="{{ art_id }}-desc">蓝色区域包含提示与首个输出 token，后续橙色 token 依次产生。这里只表示依赖关系，不比较各阶段的耗时。</desc>
+    <g class="archive-art-label" lang="en" translate="no">
+      <text x="24" y="29" class="archive-art-kicker">NEXT TOKEN</text>
+      <text x="70" y="58" text-anchor="middle" class="archive-art-small">PROMPT</text>
+    </g>
+    <g class="archive-art-rule" aria-hidden="true">
+      <path d="M122 90H163M188 90H235M260 90H297M322 90H359"/>
+      <path d="m155 86 5 4-5 4m72-8 5 4-5 4m62-8 5 4-5 4m62-8 5 4-5 4"/>
+      <path class="archive-art-prefill-rule" d="M24 119V127H188V119"/>
+      <path d="M238 119V127H382V119"/>
+    </g>
+    <g class="archive-art-prompt archive-art-animated" aria-hidden="true">
+      <rect x="24" y="80" width="18" height="20" rx="2"/>
+      <rect x="49" y="80" width="18" height="20" rx="2"/>
+      <rect x="74" y="80" width="18" height="20" rx="2"/>
+      <rect x="99" y="80" width="18" height="20" rx="2"/>
+    </g>
+    <g class="archive-art-token-outline" aria-hidden="true">
+      <rect class="archive-art-first-outline" x="166" y="80" width="22" height="20" rx="2"/>
+      <rect x="238" y="80" width="22" height="20" rx="2"/>
+      <rect x="300" y="80" width="22" height="20" rx="2"/>
+      <rect x="362" y="80" width="22" height="20" rx="2"/>
+    </g>
+    <g aria-hidden="true">
+      <rect class="archive-art-token archive-art-token--first archive-art-animated" x="166" y="80" width="22" height="20" rx="2"/>
+      <rect class="archive-art-token archive-art-token--second archive-art-animated" x="238" y="80" width="22" height="20" rx="2"/>
+      <rect class="archive-art-token archive-art-token--third archive-art-animated" x="300" y="80" width="22" height="20" rx="2"/>
+      <rect class="archive-art-token archive-art-token--fourth archive-art-animated" x="362" y="80" width="22" height="20" rx="2"/>
+    </g>
+    <g class="archive-art-label" lang="en" translate="no">
+      <text x="177" y="62" text-anchor="middle">t₁</text>
+      <text x="249" y="62" text-anchor="middle">t₂</text>
+      <text x="311" y="62" text-anchor="middle">t₃</text>
+      <text x="373" y="62" text-anchor="middle">t₄</text>
+      <text x="106" y="153" text-anchor="middle">PREFILL</text>
+      <text x="310" y="153" text-anchor="middle">DECODE</text>
+    </g>
+  </svg>
+  {% endif %}
+  <figcaption class="archive-art-caption">
+    <span>图解示意</span>
+    <button type="button" class="archive-art-toggle" aria-label="暂停图解动画" title="暂停图解动画" aria-controls="{{ art_id }}" data-art-toggle data-site-dynamic hidden>
+      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <path class="archive-art-pause-icon" d="M7 5v10M13 5v10"/>
+        <path class="archive-art-play-icon" d="m7 5 8 5-8 5Z"/>
+      </svg>
+    </button>
+  </figcaption>
+</figure>
+{% endmacro %}
