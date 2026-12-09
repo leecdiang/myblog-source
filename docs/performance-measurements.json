@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-09",
+  "baseline": {
+    "sourceBranch": "codex/white-light",
+    "sourceCommit": "a0ef1277a20fe96536685657cce957b40d56c289",
+    "publishedCommit": "a7c78def4fe53c666ddc4129630343ee1741bd32"
+  },
+  "method": "File bytes and Node default gzip; no measured browser transfer, Core Web Vitals, or device FPS.",
+  "assets": {
+    "commonCSS": {
+      "before": {
+        "bytes": 532906,
+        "gzipBytes": 316976,
+        "sha256": "682e23cf9d6e6b22d208c433abdeb6d99823fe1019da699d3507614411a49724"
+      },
+      "after": {
+        "path": "/assets/studio/style.fd3e7b5c121e.css",
+        "bytes": 132811,
+        "gzipBytes": 26000,
+        "sha256": "fd3e7b5c121ebebf48c351b0cf99eab0c052cd4367f7419c9653804a477b7904"
+      }
+    },
+    "aboutCSS": {
+      "path": "/assets/studio/about.ec98d431cbdd.css",
+      "bytes": 22900,
+      "gzipBytes": 5740,
+      "sha256": "ec98d431cbdd9e6222851ef60b50ae7511b7004e185f6bb72b5ca28f5719ab7f"
+    },
+    "core": {
+      "before": {
+        "bytes": 43824,
+        "gzipBytes": 18365,
+        "sha256": "d080b571f571e5987665b087941aeae3201832e01ebd01adac5399dccb20160a"
+      },
+      "after": {
+        "path": "/assets/studio/core.4cbab01948c3.js",
+        "bytes": 44804,
+        "gzipBytes": 18717,
+        "sha256": "4cbab01948c3cec64600a4c52c3d1eac6093cfb2fa6e10402aed37deda7fc58b"
+      }
+    },
+    "researchScript": {
+      "before": {
+        "bytes": 8925,
+        "gzipBytes": 4025,
+        "sha256": "4487ece5b81fa48a4a078a224d7034e9791eb7ec5e1e7bdacd7368616ebc5c83"
+      },
+      "after": {
+        "path": "/assets/studio/research-art.66282a38faa5.js",
+        "bytes": 11662,
+        "gzipBytes": 4902,
+        "sha256": "66282a38faa5581369ae86be9a8ccbe236d9d9987d9cbaed7be6df7afc1afee3"
+      }
+    },
+    "asvFallback": {
+      "before": {
+        "bytes": 319908,
+        "gzipBytes": 52052,
+        "sha256": "425432711abe48f40b10b3b2090159dca8b506962642e444d6cf1ae576c0d7ab"
+      },
+      "after": {
+        "path": "/assets/studio/research-fallback-asv.eaaacfa69751.svg",
+        "bytes": 226393,
+        "gzipBytes": 33662,
+        "sha256": "eaaacfa69751dfa4626c254a36a3f3669f6d85fbcfa187001879c5b5568c8d6c"
+      }
+    }
+  },
+  "photography": {
+    "pages": 10,
+    "images": 125,
+    "sourceBytes": 67734382,
+    "viewingBytes": 26705742,
+    "coverBytes": 672676,
+    "coverOriginalBytes": 5171604,
+    "derivatives": 484,
+    "extraImages": 0,
+    "sourceCommit": "a0ef1277a20fe96536685657cce957b40d56c289",
+    "publishedCommit": "a7c78def4fe53c666ddc4129630343ee1741bd32",
+    "note": "Sums of file byte sizes, not network transfer or Core Web Vitals measurements. Viewing bytes sum one largest WebP copy per work; cover bytes sum nine 960px-or-smaller covers.",
+    "validation": {
+      "unitTestsPassed": 7,
+      "albumPages": 9,
+      "indexPages": 1,
+      "aliasesChecked": 125,
+      "derivativesChecked": 484,
+      "longestEdgeMax": 1920,
+      "metadataRemoved": true,
+      "encodedContentHashesVerified": true,
+      "editorialAndInlineScriptBytesUnchanged": true,
+      "secondPassByteIdentical": true
+    }
+  },
+  "verification": {
+    "performanceTests": 50,
+    "securityRegressionTests": 9,
+    "generatedHTMLPages": 164,
+    "staticMathExpressions": 241,
+    "atomEntries": 20,
+    "articlePhotographyImages": 43,
+    "svgPixelComparisons": 6,
+    "localHTTPPreview": {
+      "routes": [
+        "/",
+        "/about/",
+        "/photography/",
+        "/photography/qinggan/",
+        "/2026/10/14/agent-step-value/"
+      ],
+      "allStatus": 200
+    },
+    "browser": "Unavailable: connected Browser has no originating context; cloud browser cannot reach execution-loopback preview.",
+    "iPhoneSafari": "Pending Working Agent physical-device review."
+  },
+  "mediaFixtures": "Fresh clone omits historical media; local build restored published files and decoded real deployed JPEG/HEIF files where legacy PNG paths required them. No recovered media or camera originals are included in the PR.",
+  "publication": "Code and review handoff only; no production deployment."
+}

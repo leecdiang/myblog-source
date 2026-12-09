@@ -53,7 +53,7 @@
     <div class="about-studies">
     {% for p in info.studies %}
       {% if p.key == 'refbound' or p.key == 'asv' %}
-        {{ researchArt.study(p) }}
+        {{ researchArt.study(p, studio_asset('research-fallback-' + p.key)) }}
       {% else %}
         {{ paperStudy(p.key | escape, p.name | escape, p.image | escape, p.width | escape, p.height | escape, p.alt | escape, p.description, p.paperLabel | escape, p.paperURL | escape, p.extraLabel | escape, p.extraURL | escape, p.wrapBefore or [], p.descriptionEn) }}
       {% endif %}

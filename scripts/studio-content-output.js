@@ -20,8 +20,8 @@ function localRoute(src, page) {
   } catch { return null; }
 }
 
-// Run after watermark processing (default priority 10): dimensions and derivatives
-// must describe the bytes actually shipped, including PNG-to-JPEG conversion.
+// Run after image compression (priority 25): dimensions and derivatives must
+// describe the bounded viewing copies actually shipped, with no new watermark.
 hexo.extend.filter.register('after_generate', async function () {
   const route = this.route;
   const dimensions = new Map();
@@ -55,7 +55,7 @@ hexo.extend.filter.register('after_generate', async function () {
       const size = dimensions.get(imageRoute);
       img.attr({width: size.width, height: size.height});
       if (!photos) continue;
-      // The route map already contains the watermarked, orientation-correct image.
+      // The route map already contains the compressed, orientation-correct image.
       if (!variants.has(imageRoute)) {
         const bytes = await readRoute(route, imageRoute);
         const hash = crypto.createHash('sha256').update(bytes).digest('hex').slice(0,16);
