@@ -79,6 +79,9 @@
 .editorial-index .archive-empty { margin-top: 0; background: transparent; border-block: 1px solid var(--line); border-radius: 0; }
 :root[data-language=en] .editorial-category-name { letter-spacing: -.02em; }
 :root[data-language=en] .editorial-index .btc-archive-category { font-size: 10px; }
+@media(min-width:701px) and (max-width:1099px) {
+  .editorial-index.archive-reading-plane::before { inset-inline: -24px; }
+}
 @media(max-width:900px) {
   .editorial-categories { gap: 24px; }
   .editorial-features { gap: 26px; }
