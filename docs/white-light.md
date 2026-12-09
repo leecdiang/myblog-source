@@ -33,3 +33,9 @@ Chromium also passed 69 interaction checks for hover, visible keyboard focus, an
 ## Full-tree verification
 
 The Pages tree also contains photography routes and stable media that are outside the tracked White Light source baseline. Build with the author's approved local photography and article media when comparing the whole site. Confirm the gallery's published album routes and image bytes before any future release. This branch is for draft review.
+
+## Semantic controls — source refinement candidate
+
+The author selected representational line icons (person, document, camera), superseding the editorial rule/dot on the home About anchor. All three home links keep their paths and ordinary anchor behavior, no trailing arrows or static underlines, a stable text label and a minimum 44 px target. The About class remains the edge-navigation hook. A shared server-rendered glyph macro distinguishes curated off-site references from internal navigation. Paper, artifact, project, museum attribution and footer GitHub links use the same external-arrow shape; archive-category navigation and mailto links no longer carry misleading external arrows. The museum's artwork callouts, Friends rule, source article prose, search surfaces and scientific data are preserved.
+
+Utility controls use transparent resting surfaces and line feedback. The reading-width pressed state is indicated via an underline, research pause/play and gallery-close glyphs retain visible labels, and the copy button retains its existing copy/status logic with line-icon masks. The default Pure White grade, ambient assets, gesture state machine and renderer remain unchanged. This source candidate has not yet been built or exercised in a real browser; repeat the zoom/layout matrix and physical gesture checks before release. The previous candidate's test counts do not certify this revision.

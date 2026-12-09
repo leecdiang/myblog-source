@@ -897,35 +897,31 @@ body.studio-reading .post-copyright a{overflow-wrap:anywhere;word-break:break-wo
 :root[data-input=keyboard] :is(.arch-map .am-block,.arch-map .am-core,.arch-map .am-tag,.arch-amdahl-track span,.mem-bar i){transition:none!important}
 @media(prefers-reduced-motion:reduce){.arch-map .am-block,.arch-map .am-core,.arch-map .am-tag,.mem-bar i{transition:none!important}}
 
-/* Editorial entrances share a baseline and the Friends rule and endpoint. */
-:root .studio-home .home-actions{--entrance-rule:26px;gap:24px;flex-wrap:wrap}
-:root .studio-home .home-actions a{min-height:44px;gap:12px;padding:10px 0;line-height:1.4;white-space:nowrap}
-:root .studio-home .home-actions span{margin-left:0}
-:root .studio-home .home-actions a.home-primary{
-  position:relative;border-bottom-color:transparent;gap:8px;font-weight:550
+/* Semantic entrances: label and glyph wrap only as a complete link. */
+:root .studio-home .home-actions{gap:24px;flex-wrap:wrap}
+:root .studio-home .home-actions a{
+  display:inline-flex;align-items:center;flex:0 0 auto;min-height:44px;
+  gap:8px;padding:10px 0;line-height:1.4;white-space:nowrap;
+  background:transparent;border:0;box-shadow:none;border-radius:0;font-weight:450;
 }
-.studio-home .home-actions .home-primary::before{
-  content:"";flex:0 0 var(--entrance-rule);border-bottom:1px solid currentColor
-}
-.studio-home .home-actions .home-primary::after{
-  content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);border:3px solid currentColor;border-radius:50%
-}
-@media(min-width:701px) and (hover:hover) and (pointer:fine){
- .studio-home .home-actions .home-primary:hover{color:var(--accent)}
+:root .studio-home .home-actions a.home-primary{font-weight:550}
+:root .studio-home .home-actions a.home-primary::before,
+:root .studio-home .home-actions a.home-primary::after{content:none}
+:root .studio-home .home-actions .studio-glyph{width:1.22em;height:1.22em;flex:none}
+@media(hover:hover) and (pointer:fine){
+  :root .studio-home .home-actions a:hover{transform:none;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 }
 @media(max-width:1000px){
- :root .studio-home .home-actions{gap:20px;font-size:12px}
- :root .studio-home .home-actions a{gap:8px}
+  :root .studio-home .home-actions{gap:18px;font-size:12px}
+  :root .studio-home .home-actions a{gap:7px}
 }
 @media(max-width:700px){
- .studio-home .home-actions a{color:#f1f3f6;border-color:#b7c0cc}
- .studio-home .home-actions a:focus-visible{outline-color:#f1f3f6}
- :root .studio-home .home-actions{--entrance-rule:20px}
+  .studio-home .home-actions a{color:#f1f3f6}
+  .studio-home .home-actions a:focus-visible{outline-color:#f1f3f6}
 }
 @media(max-width:360px){
- :root .studio-home .home-actions{gap:4px 14px;font-size:11px}
- :root .studio-home .home-actions a{gap:6px}
- :root .studio-home .home-actions{--entrance-rule:16px}
+  :root .studio-home .home-actions{gap:4px 14px;font-size:11px}
+  :root .studio-home .home-actions a{gap:6px}
 }
 
 /* About in dark mode: lift the artwork's shadow floor, retaining its grain. */
@@ -1174,11 +1170,11 @@ body.studio-reading .post-copyright a{overflow-wrap:anywhere;word-break:break-wo
   position: absolute; inset: auto 4% 5.5% auto;
   display: inline-flex; align-items: center; gap: 6px; font-family: var(--research-text);
 }
-.research-control-symbol { display: inline-block; width: 8px; height: 8px; border-inline: 1px solid currentColor; }
-[data-playback=paused] .research-control-symbol {
-  width: 0; height: 0; border: 4px solid transparent;
-  border-left: 5px solid currentColor; border-right: 0;
-}
+.research-control-symbol { display: inline-grid; place-items: center; width: 12px; height: 12px; }
+.research-control-symbol .studio-glyph{width:12px;height:12px;grid-area:1/1}
+.research-control-symbol .studio-glyph--play{display:none}
+[data-playback=paused] .research-control-symbol .studio-glyph--pause{display:none}
+[data-playback=paused] .research-control-symbol .studio-glyph--play{display:block}
 .research-axis { position: absolute; color: var(--art-ink); pointer-events: none; font-variant-numeric: tabular-nums; }
 .research-axis--zero { top: 45.5%; left: 3%; transform: translate(-50%,-50%); }
 .research-axis--left { top: 5.5%; left: 8%; }
@@ -1280,3 +1276,26 @@ body.studio-reading .post-copyright a{overflow-wrap:anywhere;word-break:break-wo
   .research-playback { forced-color-adjust: none; color: var(--art-type); }
   .research-playback:focus-visible, .research-fallback:focus-visible { outline-color: Highlight; }
 }
+
+/* White Light — reference and utility glyph vocabulary. */
+.studio-glyph{display:inline-block;width:1.1em;height:1.1em;flex:none;vertical-align:-.12em;pointer-events:none}
+.studio-reference{display:inline-flex;align-items:center;gap:.35em}
+.studio-reference .studio-glyph--external{width:.85em;height:.85em;min-width:9px;min-height:9px}
+.studio-utility{background:transparent;box-shadow:none;color:var(--heading)}
+.studio-utility.viewer-close{display:inline-flex;align-items:center;gap:6px}
+.studio-utility.viewer-close .studio-glyph{width:16px;height:16px}
+.header-controls .studio-utility{border-color:transparent}
+.header-controls .reading-width-toggle.studio-utility[aria-pressed=true]{
+  background:transparent;border-color:transparent;text-decoration:underline;
+  text-decoration-color:currentColor;text-underline-offset:5px;text-decoration-thickness:1px
+}
+.studio-site .copy-btn{background:transparent;border-color:transparent;box-shadow:none;color:var(--muted)}
+.studio-site .copy-btn .fa{font-size:16px}
+.studio-site .copy-btn .fa-copy{--studio-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%2212%22%20height%3D%2212%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M16%208V6a2%202%200%200%200-2-2H6a2%202%200%200%200-2%202v8a2%202%200%200%200%202%202h2%22%2F%3E%3C%2Fsvg%3E")}
+.studio-site .copy-btn .fa-check-circle{--studio-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m5%2012%205%205L19%207%22%2F%3E%3C%2Fsvg%3E")}
+.studio-site .copy-btn .fa-times-circle{--studio-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%206%2012%2012M18%206%206%2018%22%2F%3E%3C%2Fsvg%3E")}
+@media(hover:hover) and (pointer:fine){
+  .studio-utility:hover,.studio-site .copy-btn:hover{background:var(--state-hover);border-color:transparent;color:var(--heading)}
+}
+.studio-utility:focus-visible,.studio-site .copy-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(forced-colors:active){.studio-utility:focus-visible,.studio-site .copy-btn:focus-visible{outline-color:Highlight}}

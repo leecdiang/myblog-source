@@ -1,3 +1,4 @@
+{% import "_studio/icons.njk" as studioIcon -%}
 {% import "_studio/research-art.njk" as researchArt %}
 {% set info = site.data.editor_about %}
 {% macro wrappedCopy(description, wrapBefore) -%}
@@ -27,8 +28,8 @@
       </div>
       <p data-about-copy data-site-dynamic>{% if descriptionEn %}<span data-art-locale="zh" lang="zh-CN" translate="no">{{ wrappedCopy(description, wrapBefore) }}</span><span data-art-locale="en" lang="en" translate="no">{{ descriptionEn | escape }}</span>{% else %}{{ wrappedCopy(description, wrapBefore) }}{% endif %}</p>
       <div class="study-links">
-        <a href="{{ paperURL }}" target="_blank" rel="noopener">{{ paperLabel }} <span aria-hidden="true">↗</span></a>
-        <a href="{{ extraURL }}"{% if extraURL.startsWith('https://') %} target="_blank" rel="noopener"{% endif %}>{{ extraLabel }}{% if extraURL.startsWith('https://') %} <span aria-hidden="true">↗</span>{% endif %}</a>
+        <a class="studio-reference" href="{{ paperURL }}" target="_blank" rel="noopener">{{ paperLabel }} {{ studioIcon.glyph("external") }}</a>
+        <a href="{{ extraURL }}"{% if extraURL.startsWith('https://') %} class="studio-reference" target="_blank" rel="noopener"{% endif %}>{{ extraLabel }}{% if extraURL.startsWith('https://') %} {{ studioIcon.glyph("external") }}{% endif %}</a>
       </div>
     </figcaption>
   </figure>
@@ -43,7 +44,7 @@
     </label>
     <div class="about-byline" lang="en" translate="no">
       <h1>{{ info.title | escape }}</h1>
-      <div class="about-contact"><a href="mailto:{{ info.email | escape }}">{{ info.email | escape }}</a><a href="{{ info.github | escape }}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div>
+      <div class="about-contact"><a href="mailto:{{ info.email | escape }}">{{ info.email | escape }}</a><a class="studio-reference" href="{{ info.github | escape }}" target="_blank" rel="noopener">GitHub {{ studioIcon.glyph("external") }}</a></div>
     </div>
     <p class="about-interests" lang="en" translate="no">{{ info.interests | escape }}</p>
   </div>
@@ -65,7 +66,7 @@
   <li class="about-row">
     <div class="project-heading">
       <a class="project-name" href="{{ project.article | escape }}"{% if project.article.startsWith('https://') %} target="_blank" rel="noopener"{% endif %}>{{ project.name | escape }}</a>
-      <a class="project-action" href="{{ project.repo | escape }}" target="_blank" rel="noopener"><span class="sr-only">{{ project.name | escape }} · </span>{{ (project.action or 'GitHub') | escape }} <span aria-hidden="true">↗</span></a>
+      <a class="project-action studio-reference" href="{{ project.repo | escape }}" target="_blank" rel="noopener"><span class="sr-only">{{ project.name | escape }} · </span>{{ (project.action or 'GitHub') | escape }} {{ studioIcon.glyph("external") }}</a>
     </div>
     <div class="project-copy">
       {% if project.descriptionEn %}<p class="record-description">{{ project.descriptionEn | escape }}</p>{% endif %}

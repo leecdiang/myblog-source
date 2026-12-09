@@ -1,3 +1,4 @@
+{% import "_studio/icons.njk" as studioIcon -%}
 {% macro bilingual(zh, en) -%}
   <span data-art-locale="zh" lang="zh-CN" translate="no">{{ zh }}</span><span data-art-locale="en" lang="en" translate="no">{{ en }}</span>
 {%- endmacro %}
@@ -23,8 +24,8 @@
       <p class="research-abstract">{{ p.descriptionEn | escape }}</p>
       <p class="research-assist" lang="zh-CN">{{ p.description | escape }}</p>
       <div class="study-links">
-        <a href="{{ p.paperURL | escape }}" target="_blank" rel="noopener" data-research-paper>{{ p.paperLabel | escape }} <span aria-hidden="true">↗</span></a>
-        <a href="{{ p.extraURL | escape }}"{% if p.extraURL.startsWith('https://') %} target="_blank" rel="noopener"{% endif %}>{{ p.extraLabel | escape }}{% if p.extraURL.startsWith('https://') %} <span aria-hidden="true">↗</span>{% endif %}</a>
+        <a class="studio-reference" href="{{ p.paperURL | escape }}" target="_blank" rel="noopener" data-research-paper>{{ p.paperLabel | escape }} {{ studioIcon.glyph("external") }}</a>
+        <a href="{{ p.extraURL | escape }}"{% if p.extraURL.startsWith('https://') %} class="studio-reference" target="_blank" rel="noopener"{% endif %}>{{ p.extraLabel | escape }}{% if p.extraURL.startsWith('https://') %} {{ studioIcon.glyph("external") }}{% endif %}</a>
       </div>
     </figcaption>
     {{ plate(p.key | escape, p.name | escape, p.image | escape, p.width | escape, p.height | escape, p.alt | escape) }}
@@ -68,7 +69,7 @@
           </span>
         {% endif %}
         <span class="research-control" aria-hidden="true">
-          <span class="research-control-symbol"></span>
+          <span class="research-control-symbol">{{ studioIcon.glyph("pause") }}{{ studioIcon.glyph("play") }}</span>
           <span data-art-play="pause">{{ bilingual('暂停', 'Pause') }}</span>
           <span data-art-play="resume">{{ bilingual('播放', 'Play') }}</span>
         </span>

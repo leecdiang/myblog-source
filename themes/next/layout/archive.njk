@@ -25,9 +25,9 @@
         {% for section in studio_sections(page.posts) %}
         <button type="button" data-section="{{ section.id }}" aria-pressed="false">{{ section.label }} <span>{{ section.count }}</span></button>
         {% endfor %}
-        <a href="{{ url_for('categories/') }}">所有分类 ↗</a>
+        <a href="{{ url_for('categories/') }}">所有分类</a>
       </nav>
-      <noscript><p><a href="{{ url_for('categories/') }}">按分类浏览文章 ↗</a></p></noscript>
+      <noscript><p><a href="{{ url_for('categories/') }}">按分类浏览文章</a></p></noscript>
       {% endif %}
 
       {% set current_year = '' %}
