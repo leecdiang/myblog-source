@@ -32,3 +32,7 @@ The connector session could read/write remote source, but its isolated execution
 ## Deterministic source-level checks
 
 25 mocked event-state cases passed against the updated JavaScript in an isolated V8 runtime. Re-run with `node --test tools/white-light-intent.test.cjs`. These tests are not browser, hardware, or full-site validation.
+
+## Published home copy reconciliation
+
+The production repository at `1031b68f` contains a home introduction different from the template at the published About source. Production says “UESTC microelectronic & engineering” and “这里记录我的技术博文、摄影作品和一些项目笔记”. Carry those exact two lines back into the template to avoid silently reverting the public homepage during a full build. The second line now has an English dictionary entry; the production core lacked that entry. The author's original spelling on the first line is intentionally preserved. Confirm against the local author's working copy before release; full output comparison remains required.
