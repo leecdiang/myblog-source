@@ -55,8 +55,8 @@ studies:
     width: 394
     height: 304
     alt: SIMPLE 拆成两次解码调用。LOCAL 保留一次四列投影，在注意力内部按 3+1 拆分查询。图中也展示了状态提交和后续调用。
-    description: 在固定数值参考下，找回解码器可以保留的并行性。
-    descriptionEn: Changing how a decoder runs can change its numerical output. RefBound identifies where parallel execution can preserve a fixed numerical reference.
+    description: 在固定数值参考下，重新发掘量化大模型推理中的并行性。
+    descriptionEn: Changing the execution of a quantized language model can change its numerical output. RefBound identifies where parallelism can be recovered while preserving a fixed numerical reference.
     paperLabel: arXiv
     paperURL: https://arxiv.org/abs/2610.03228v8
     extraLabel: Artifacts
@@ -71,8 +71,8 @@ studies:
     width: 235
     height: 210
     alt: ASV 附录散点图：直接增益与生成视图增益
-    description: 同一个动作，换一种评分方式，测得的增益方向可能反转。
-    descriptionEn: We score the same agent step through different evaluation channels to test whether the direction of its measured gain stays stable.
+    description: 步骤本身未变，评价方式的改变却可能使增益方向反转。
+    descriptionEn: Does an agent step have a stable measured value? We compare direct evaluation with evaluation through a model-generated view to test how the choice of channel can reverse the measured gain.
     paperLabel: ACL paper
     paperURL: https://aclanthology.org/2026.realm-1.12/
     extraLabel: Research notes & talk

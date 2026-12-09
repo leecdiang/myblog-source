@@ -47,7 +47,9 @@
     </div>
     <p class="about-interests" lang="en" translate="no">{{ info.interests | escape }}</p>
   </div>
-  <div class="about-studies" id="research">
+  <section class="about-research" id="research" aria-labelledby="research-title">
+    <h2 class="research-section-title" id="research-title" lang="en" translate="no">Research</h2>
+    <div class="about-studies">
     {% for p in info.studies %}
       {% if p.key == 'refbound' or p.key == 'asv' %}
         {{ researchArt.study(p) }}
@@ -55,7 +57,8 @@
         {{ paperStudy(p.key | escape, p.name | escape, p.image | escape, p.width | escape, p.height | escape, p.alt | escape, p.description, p.paperLabel | escape, p.paperURL | escape, p.extraLabel | escape, p.extraURL | escape, p.wrapBefore or [], p.descriptionEn) }}
       {% endif %}
     {% endfor %}
-  </div>
+    </div>
+  </section>
 </header>
 
 {% macro projectRow(name, description, articleURL, repoURL, action, wrapBefore) %}

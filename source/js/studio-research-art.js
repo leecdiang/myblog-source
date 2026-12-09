@@ -248,7 +248,7 @@
       this.button = element.querySelector('.research-playback');
       this.window = element.querySelector('.research-window');
       this.canvas = this.button.querySelector('canvas');
-      this.ctx = this.canvas.getContext('2d', {alpha: false});
+      this.ctx = this.canvas.getContext('2d', {alpha: true});
       this.captions = [...element.querySelectorAll('[data-art-phase]')];
       this.data = this.key === 'asv' ? sampledPairs(data.asv) : data.refbound;
       this.time = this.key === 'asv' ? .38 : .12;
@@ -267,8 +267,7 @@
 
     reveal() {
       this.updateControl();
-      const box = this.window.getBoundingClientRect();
-      this.size(box.width - 2, box.height - 2);
+      this.size(this.window.clientWidth, this.window.clientHeight);
       if (!this.canvas.width || !this.canvas.height) return;
       this.recolor();
       // The published figure stays in place until we can present a painted frame.
@@ -317,8 +316,9 @@
       const {ctx, canvas, palette} = this;
       ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
       ctx.globalAlpha = 1;
-      ctx.fillStyle = palette.paper;
-      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      // All visible traces are reconstructed from time; clear rather than paint
+      // an opaque field so the CSS veil and the existing site halo can show through.
+      ctx.clearRect(0, 0, WIDTH, HEIGHT);
       ctx.lineCap = 'round';
       if (this.key === 'refbound') {
         drawLoom(ctx, palette, time, still);
