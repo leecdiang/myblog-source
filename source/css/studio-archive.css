@@ -89,7 +89,7 @@
 .register-year h2 {
   margin-bottom: 7px;
   color: var(--heading);
-  font: 550 var(--type-section)/1.4 var(--font-ui);
+  font: 450 var(--type-section)/1.4 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 .register-row {
