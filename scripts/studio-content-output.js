@@ -5,6 +5,9 @@ const cheerio = require('cheerio');
 const sharp = require('sharp');
 const {imageSize} = (() => { const size = require('image-size'); return {imageSize: size.imageSize || size}; })();
 
+const isPhotoEssay = page => page?.slug === 'eight-thousand-miles';
+hexo.extend.helper.register('studio_photo_essay', isPhotoEssay);
+
 async function readRoute(route, name) {
   const stream = route.get(name);
   if (!stream) return null;
@@ -31,7 +34,7 @@ hexo.extend.filter.register('after_generate', async function () {
     const buffer = await readRoute(route, name);
     const $ = cheerio.load(buffer.toString(), {decodeEntities: false});
     const post = posts.get(name);
-    const photos = name === '2026/06/06/eight-thousand-miles/index.html';
+    const photos = isPhotoEssay(post);
     const images = $('.post-body img').toArray();
     for (const [index, element] of images.entries()) {
       const img = $(element);
@@ -72,7 +75,7 @@ hexo.extend.filter.register('after_generate', async function () {
       }
       img.attr({srcset: variants.get(imageRoute), sizes: '(max-width: 700px) calc(100vw - 44px), 518px'});
       if (!img.parents('a').length) {
-        img.wrap($('<a class="photo-original"></a>').attr({href: '/' + imageRoute, title: '查看大图：' + (img.attr('alt') || '')}));
+        img.wrap($('<a class="photo-original"></a>').attr({href: '/' + imageRoute, 'aria-haspopup': 'dialog', title: '查看大图：' + (img.attr('alt') || '')}));
         img.after('<span class="photo-original-label" aria-hidden="true">查看大图 ↗</span>');
       }
     }

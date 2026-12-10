@@ -33,13 +33,10 @@ function template(year, editorial = yaml.load(read('source/_data/editorial.yml')
   const env = new nunjucks.Environment(new nunjucks.FileSystemLoader(path.join(root, 'themes/next/layout')), {autoescape: true});
   const visible = year ? posts.filter(post => post.date.year() === year) : posts;
   const content = env.render('_studio/archive.njk', {
-    ...helpers, page: {posts: collection(visible), year}, moment,
+    ...helpers, page: {posts: collection(visible), year, path: year ? 'archives/' + year + '/' : 'archives/'}, moment,
     date: (date, format) => moment(date).format(format),
     url_for: url => url.startsWith('/') ? url : '/' + url,
-    post_count: year => posts.filter(post => post.date.format('YYYY') === year).length,
-    __: value => value,
-    studio_asset: name => '/assets/studio/' + name + '.0123456789ab.webp',
-    studio_archive_cover: () => ({srcset: '/assets/studio/archive-cover-960.0123456789ab.webp 960w', width: 960, height: 640})
+    __: value => value
   });
   return '<!doctype html><html lang="zh-CN" data-language="zh"><head><title>文章 | LEEcDiang</title><meta name="theme-color"></head><body>' +
     '<button id="color-mode"></button><button id="language-mode"><span class="language-code">EN</span></button>' +
@@ -153,30 +150,31 @@ function environment({url = 'https://site.test/archives/', language = 'zh', year
   });
   vm.runInContext(read('source/js/site-language.js'), context);
   vm.runInContext(read('source/js/studio.js'), context);
+  vm.runInContext(read('source/js/studio-archive.js'), context);
   fire(document, 'DOMContentLoaded');
   const query = selector => document.querySelector(selector);
   const all = selector => document.querySelectorAll(selector);
   return {document, window, location, historyCalls, transitions, fire, query, all,
-    input: query('#archive-query'), output: query('.archive-search output'),
-    visible: () => all('.btc-archive-list li').filter(row => !row.hidden),
+    input: query('#archive-query'), output: query('.register-status'),
+    visible: () => all('.register-year li').filter(row => !row.hidden),
     inputText(value, props) { const input = query('#archive-query'); input.value = value; return fire(input, 'input', props); },
     pop(url) { location.href = new URL(url, location).href; fire(window, 'popstate'); }
   };
 }
 
-test('real template resolves three illustrated article links, with distinct year heading levels', () => {
+test('server-rendered register has one topic navigation, three text-only selections and complete chronological article links', () => {
   const $ = cheerio.load(template());
-  assert.equal($('.editorial-feature').length, 3);
-  assert.equal($('.editorial-feature--lead,.editorial-feature-meta,.archive-row-arrow,.editorial-number').length, 0);
-  assert.equal($('.btc-archive-list .sr-only.btc-archive-category').length, posts.length);
-  assert.equal($('.editorial-category .studio-glyph,.editorial-feature h3 svg').length, 0);
-  assert.equal($('.editorial-category').length, 3);
-  assert.equal($('.editorial-explorations,.editorial-feature p').length, 0);
-  assert.equal($('.editorial-feature h3 a').length, 3);
-  assert.equal($('.btc-archive-list li').length, posts.length);
-  assert.equal($('.btc-archive-year > h2').length, 0);
-  assert.equal($('.btc-archive-year > h3').length, new Set(posts.map(post => post.date.year())).size);
-
+  assert.equal($('.register-tools[inert]').length, 1);
+  assert.equal($('.register-categories').length, 1);
+  assert.deepEqual($('.register-categories a').map((_, a) => $(a).attr('data-section')).get(), ['all', 'technology', 'everyday', 'photography']);
+  assert.deepEqual($('.register-selected li').map((_, li) => $(li).text().trim()).get(), ['四种 RDMA 操作', '大模型推理', '八千里路']);
+  assert.equal($('.register-selected img,.register-selected svg,.register-selected iframe,.archive-month').length, 0);
+  assert.equal($('.register-selected a[href]').length, 3);
+  assert.equal($('.register-year h2').length, new Set(posts.map(post => post.date.year())).size);
+  assert.equal($('.register-year li:not([hidden]) a[href]').length, posts.length);
+  assert.equal($('.register-year li .archive-copy[lang]').length, posts.length);
+  const dates = $('.register-row time').map((_, el) => Date.parse($(el).attr('datetime'))).get();
+  assert.deepEqual(dates, [...dates].sort((a, b) => b - a));
 });
 
 test('a missing curated article fails rendering instead of publishing a broken selection', () => {
@@ -185,7 +183,7 @@ test('a missing curated article fails rendering instead of publishing a broken s
 
 test('year archives omit featured articles while retaining their own searchable index', () => {
   const e = environment({year: 2025, url: 'https://site.test/archives/2025/'});
-  assert.equal(e.all('.editorial-feature').length, 0);
+  assert.equal(e.all('.register-selected li').length, 0);
   assert.ok(e.visible().length > 0);
   assert.ok(e.visible().every(row => row.querySelector('time').dateTime.startsWith('2025')));
 });
@@ -195,8 +193,7 @@ test('initial category and search combine, and descriptions remain searchable wi
   assert.equal(e.visible().length, 1);
   assert.match(e.visible()[0].textContent, /四种 RDMA 操作/);
   assert.equal(e.all('.archive-excerpt').length, 0);
-  assert.equal(e.query('[data-archive-section="technology"]').getAttribute('aria-current'), 'true');
-  assert.equal(e.query('button[data-section="technology"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(e.query('.register-categories [data-section="technology"]').getAttribute('aria-current'), 'true');
   assert.match(e.output.textContent, /1/);
   assert.equal(e.historyCalls.length, 0);
 });
@@ -220,39 +217,38 @@ test('Chinese IME text waits for compositionend, then updates result and URL onc
 
 test('full-width query searches real article metadata; unmatched input exposes a reset', () => {
   const e = environment();
+  e.query('.register-search-toggle').click();
   e.inputText('４　ＫｉＢ');
   assert.equal(e.visible().length, 1);
   assert.match(e.visible()[0].textContent, /四种 RDMA 操作/);
   e.inputText('no such article xyz');
   assert.equal(e.visible().length, 0);
-  assert.equal(e.query('.archive-empty').hidden, false);
-  e.query('.archive-empty button').click();
+  assert.equal(e.query('.register-empty').hidden, false);
+  e.query('.register-empty button').click();
   assert.equal(e.visible().length, posts.length);
   assert.equal(e.input.value, '');
   assert.equal(e.document.activeElement, e.input);
   assert.equal(e.location.searchParams.has('q'), false);
 });
 
-test('normal portal click keeps the query, filters only the lower index, and focuses its destination', () => {
+test('category links combine with the current query and keep all curated links available', () => {
   const e = environment({url: 'https://site.test/archives/?q=胶片'});
-  const event = e.fire(e.query('[data-archive-section="photography"]'), 'click');
+  const event = e.fire(e.query('.register-categories [data-section="photography"]'), 'click');
   assert.equal(event.defaultPrevented, true);
   assert.ok(e.visible().length > 0);
   assert.ok(e.visible().every(row => row.dataset.section === 'photography'));
   assert.equal(e.location.searchParams.get('category'), 'photography');
   assert.equal(e.location.searchParams.get('q'), '胶片');
-  assert.equal(e.transitions.at(-1), e.query('.editorial-results'));
-  assert.equal(e.document.activeElement, e.query('#archive-index'));
-  assert.equal(e.query('#archive-index').scrollOptions.behavior, 'smooth');
-  assert.equal(e.query('#archive-index').scrollOptions.block, 'start');
-  assert.equal(e.all('.editorial-feature').length, 3);
+  assert.equal(e.transitions.at(-1), e.query('.register-results'));
+  assert.equal(new URL(e.query('.register-categories [data-section="everyday"]').getAttribute('href')).searchParams.get('q'), '胶片');
+  assert.equal(e.all('.register-selected li').length, 3);
 });
 
 test('modified and middle portal clicks retain native navigation without mutating current filters', () => {
   for (const props of [{button: 1}, {ctrlKey: true}, {metaKey: true}, {shiftKey: true}, {altKey: true}]) {
     const e = environment();
     const before = e.location.href;
-    const event = e.fire(e.query('[data-archive-section="photography"]'), 'click', props);
+    const event = e.fire(e.query('.register-categories [data-section="photography"]'), 'click', props);
     assert.equal(event.defaultPrevented, false);
     assert.equal(e.location.href, before);
     assert.equal(e.historyCalls.length, 0);
@@ -262,36 +258,36 @@ test('modified and middle portal clicks retain native navigation without mutatin
 
 test('browser history restores query, selected entrance, counts and empty-year visibility', () => {
   const e = environment();
-  e.query('button[data-section="everyday"]').click();
+  e.query('.register-categories [data-section="everyday"]').click();
   const practiceCount = e.visible().length;
   assert.ok(practiceCount > 0 && practiceCount < posts.length);
   e.pop('/archives/?category=photography&q=八千里路');
   assert.equal(e.input.value, '八千里路');
   assert.equal(e.visible().length, 1);
-  assert.equal(e.query('[data-archive-section="photography"]').getAttribute('aria-current'), 'true');
+  assert.equal(e.query('.register-categories [data-section="photography"]').getAttribute('aria-current'), 'true');
   const oldYear = e.query('#archive-year-2025').parentElement;
   assert.equal(oldYear.hidden, true);
-  assert.equal(e.query('#archive-month-2026-11').parentElement.hidden, true);
-  assert.equal(e.query('#archive-month-2026-06').parentElement.hidden, false);
+  assert.equal(e.query('#archive-year-2026').parentElement.hidden, false);
+  assert.equal(e.query('#register-search').hidden, false);
   e.pop('/archives/');
   assert.equal(e.visible().length, posts.length);
   assert.equal(oldYear.hidden, false);
-  assert.equal(e.query('button[data-section="all"]').getAttribute('aria-pressed'), 'true');
-  assert.ok(e.all('[data-archive-section]').every(entry => entry.getAttribute('aria-current') === null));
+  assert.equal(e.query('.register-categories [data-section="all"]').getAttribute('aria-current'), 'true');
+  assert.equal(e.all('.register-categories [aria-current]').length, 1);
+  assert.equal(e.query('#register-search').hidden, true);
 });
 
 test('language switching translates curated copy and live counts while preserving original article titles', () => {
   const e = environment({url: 'https://site.test/archives/?category=technology&q=4%20KiB'});
-  const original = e.visible()[0].querySelector('.btc-archive-title').textContent;
+  const original = e.visible()[0].querySelector('.archive-copy').textContent;
   e.window.StudioLanguage.set('en');
-  assert.equal(e.query('#selected-heading').textContent, 'Selected works');
-  assert.equal(e.query('.editorial-feature--rdma h3 span').textContent, 'Four RDMA operations');
-  assert.equal(e.query('[data-archive-section="everyday"] [data-copy-en]').textContent, 'Practice');
+  assert.equal(e.query('#selected-heading').textContent, 'Selected Works');
+  assert.equal(e.query('.register-selected a').textContent, 'Four RDMA operations');
+  assert.equal(e.query('.register-categories [data-section="everyday"]').textContent, 'Practice');
   assert.match(e.output.textContent, /^1 articles? found$/);
-  assert.equal(e.visible()[0].querySelector('.btc-archive-title').textContent, original);
-  assert.equal(e.query('.editorial-photograph img').getAttribute('alt'), 'Cattle on the grassland below distant snow-covered mountains');
+  assert.equal(e.visible()[0].querySelector('.archive-copy').textContent, original);
   e.window.StudioLanguage.set('zh');
-  assert.equal(e.query('.editorial-feature--rdma h3 span').textContent, '四种 RDMA 操作');
+  assert.equal(e.query('.register-selected a').textContent, '四种 RDMA 操作');
   assert.equal(e.visible().length, 1);
   assert.equal(e.location.searchParams.get('q'), '4 KiB');
   assert.equal(e.historyCalls.length, 0);
@@ -299,16 +295,38 @@ test('language switching translates curated copy and live counts while preservin
 
 test('English first load has complete UI labels and Chinese original-content language', () => {
   const e = environment({language: 'en'});
-  assert.equal(e.query('[data-archive-section="photography"] [data-copy-en]').textContent, 'Photography');
+  assert.equal(e.query('.register-categories [data-section="photography"]').textContent, 'Photography');
   assert.equal(e.query('.archive-copy').getAttribute('lang'), 'zh-CN');
-  assert.match(e.query('[data-archive-section="technology"] .editorial-category-count').textContent, /articles/);
-  assert.doesNotMatch(e.query('[data-archive-section="technology"] .editorial-category-count').textContent, /篇/);
   assert.equal(e.input.getAttribute('placeholder'), 'Search articles');
 });
 
-test('masthead search focuses the single directory input', () => {
-  const e = environment();
-  e.query('[data-archive-search]').click();
-  assert.equal(e.document.activeElement, e.input);
+test('search toggles, Escape respects IME, and closing clears only the query and restores focus', () => {
+  const e = environment({language: 'en', url: 'https://site.test/archives/?category=technology'});
+  const toggle = e.query('.register-search-toggle');
+  assert.equal(e.query('.register-tools').hasAttribute('inert'), false);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
   assert.equal(e.all('#archive-query').length, 1);
+  toggle.click();
+  assert.equal(e.document.activeElement, e.input);
+  assert.equal(toggle.getAttribute('aria-label'), 'Close search');
+  e.inputText('RDMA');
+  e.fire(e.input, 'keydown', {key: 'Escape', isComposing: true});
+  assert.equal(e.input.value, 'RDMA');
+  e.fire(e.input, 'keydown', {key: 'Escape'});
+  assert.equal(e.input.value, '');
+  assert.equal(e.document.activeElement, toggle);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(toggle.getAttribute('aria-label'), 'Search articles');
+  assert.equal(e.location.searchParams.get('category'), 'technology');
+  assert.equal(e.location.searchParams.has('q'), false);
+});
+
+test('filtering a dated route preserves its pathname and unrelated URL parameters', () => {
+  const e = environment({year: 2026, url: 'https://site.test/archives/2026/?ref=example'});
+  e.query('.register-categories [data-section="technology"]').click();
+  e.inputText('RDMA');
+  assert.equal(e.location.pathname, '/archives/2026/');
+  assert.equal(e.location.searchParams.get('ref'), 'example');
+  assert.equal(e.location.searchParams.get('category'), 'technology');
+  assert.equal(e.location.searchParams.get('q'), 'RDMA');
 });

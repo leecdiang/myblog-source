@@ -3,8 +3,8 @@
   <div class="exhibition-list">
     {% for exhibition in page.exhibitions %}
     <figure>
-      <img src="{{ url_for(exhibition.image) }}" width="{{ exhibition.width }}" height="{{ exhibition.height }}" alt="{{ exhibition.alt }}" loading="lazy" decoding="async">
-      <figcaption>{{ exhibition.title }}</figcaption>
+      <img src="{{ url_for(exhibition.image) | escape }}" width="{{ exhibition.width }}" height="{{ exhibition.height }}" alt="{{ exhibition.alt | escape }}" data-photo-alt-en="{{ exhibition.alt_en | escape }}" loading="lazy" decoding="async">
+      <figcaption data-photo-en="{{ exhibition.title_en | escape }}">{{ exhibition.title | escape }}</figcaption>
     </figure>
     {% endfor %}
   </div>

@@ -47,17 +47,17 @@ function idReferences($) {
 
 async function check() {
   assert.equal(archive('[data-editorial-index]').length, 1, 'new archive marker exists');
-  assert.equal(archive('.editorial-feature').length, 3);
-  assert.equal(archive('.editorial-category').length, 3);
-  assert.equal(archive('.editorial-explorations,.editorial-feature p').length, 0);
+  assert.equal(archive('.register-selected li').length, 3);
+  assert.equal(archive('.register-categories a').length, 4);
+  assert.equal(archive('.archive-month,.register-selected :is(img,iframe,figure,svg,time,p)').length, 0);
   assert.equal(archive('.archive-excerpt').length, 0, 'full list stays concise');
-  assert.ok(archive('.btc-archive-list li').length > 0);
-  assert.equal(archive('.btc-archive-list li').length, archive('.btc-archive-list .archive-copy[lang]').length, 'original article content retains its language');
-  assert.equal(archive('.editorial-selected iframe').length, 0, 'index does not preload full article labs');
+  assert.ok(archive('.register-year li').length > 0);
+  assert.equal(archive('.register-year li').length, archive('.register-year .archive-copy[lang]').length, 'original article content retains its language');
+  assert.equal(archive('script[src*="/archive-art."], [src*="/archive-cover-"]').length, 0, 'register loads no featured media or animation bundle');
   idReferences(archive);
   idReferences(links);
 
-  for (const element of archive('.editorial-feature h3 a,.btc-archive-row').toArray()) {
+  for (const element of archive('.register-selected a,.register-row').toArray()) {
     const href = archive(element).attr('href');
     if (/^https?:/.test(href) && !href.startsWith('https://leecdiang.com/')) continue;
     const {file, hash} = localFile(href);
@@ -66,44 +66,34 @@ async function check() {
       assert.ok(target('[id]').toArray().some(node => target(node).attr('id') === decodeURIComponent(hash)), 'real generated diagram anchor exists: ' + href);
     }
   }
-  const cover = archive('.editorial-photograph img');
-  assert.equal(cover.length, 1);
-  assert.equal(cover.attr('loading'), 'lazy');
-  assert.equal(cover.attr('decoding'), 'async');
-  const candidates = cover.attr('srcset').split(',').map(part => part.trim().split(/\s+/));
-  assert.ok(candidates.length >= 1);
-  const widths = [];
-  let coverBytes = 0;
-  for (const [href, descriptor] of candidates) {
-    const {file} = localFile(href);
-    const metadata = await sharp(file).metadata();
-    assert.equal(metadata.format, 'webp');
-    assert.equal(Number(descriptor.slice(0, -1)), metadata.width, 'srcset descriptor matches encoded width');
-    assert.ok(metadata.width <= 960 && metadata.height <= 960);
-    assert.ok(!metadata.exif && !metadata.xmp && !metadata.iptc, 'viewing copy has no private metadata');
-    widths.push(metadata.width);
-    coverBytes += fs.statSync(file).size;
+  // Independent viewing copies remain available to old pages and other consumers.
+  const assets = path.join(output, 'assets/studio');
+  const covers = fs.readdirSync(assets).filter(name => /^archive-cover-(480|960)\.[a-f0-9]{12}\.webp$/.test(name));
+  for (const width of [480, 960]) {
+    assert.ok(covers.some(name => name.startsWith('archive-cover-' + width + '.')));
   }
-  assert.equal(new Set(widths).size, widths.length);
-  const actual = await sharp(localFile(cover.attr('src')).file).metadata();
-  assert.equal(Number(cover.attr('width')), actual.width);
-  assert.equal(Number(cover.attr('height')), actual.height);
-
+  for (const name of covers) {
+    const metadata = await sharp(path.join(assets, name)).metadata();
+    const width = Number(name.split('-')[2].split('.')[0]);
+    assert.equal(metadata.format, 'webp');
+    assert.ok(metadata.width <= width && metadata.height <= width);
+    assert.ok(!metadata.exif && !metadata.xmp && !metadata.iptc);
+  }
   const bytes = {
     archiveCSS: immutable(archive('[data-studio-archive-style]').attr('href'), 'archive', 'css'),
-    archiveArtJS: immutable(archive('script[src*="/archive-art."]').attr('src'), 'archive-art', 'js'),
+    archiveFilterJS: immutable(archive('script[src*="/archive-filter."]').attr('src'), 'archive-filter', 'js'),
     linksCSS: immutable(links('[data-studio-links-style]').attr('href'), 'links', 'css'),
     monetJS: immutable(links('script[src*="/monet-links."]').attr('src'), 'monet-links', 'js'),
-    coreJS: immutable(archive('script[src*="/core."]').attr('src'), 'core', 'js'), coverBytes
+    coreJS: immutable(archive('script[src*="/core."]').attr('src'), 'core', 'js')
   };
   for (const route of ['index.html', 'about/index.html', 'photography/index.html', '2026/11/25/rdma-four-operations/index.html']) {
     const $ = page(route);
-    assert.equal($('[data-studio-archive-style],script[src*="/archive-art."],[data-studio-links-style],script[src*="/monet-links."]').length, 0, 'page-specific assets do not load on ' + route);
+    assert.equal($('[data-studio-archive-style],script[src*="/archive-filter."],script[src*="/archive-art."],[data-studio-links-style],script[src*="/monet-links."]').length, 0, 'page-specific assets do not load on ' + route);
   }
   for (const route of ['archives/2025/index.html', 'archives/2026/index.html']) {
     const $ = page(route);
-    assert.equal($('.editorial-feature').length, 0, 'dated archives omit main curation');
-    assert.ok($('.btc-archive-list li').length > 0);
+    assert.equal($('.register-selected').length, 0, 'dated archives omit main curation');
+    assert.ok($('.register-year li').length > 0);
     immutable($('[data-studio-archive-style]').attr('href'), 'archive', 'css');
   }
 
@@ -116,7 +106,7 @@ async function check() {
   assert.equal(links('.monet-credit a').attr('href'), 'https://www.artic.edu/artworks/16568/water-lilies');
   assert.equal(links('.monet-tool[data-orrery-open]').length, 1, 'orrery remains reachable');
   assert.equal(links('.monet-tool[href^="mailto:"]').length, 1);
-  console.log(JSON.stringify({passed: true, articles: archive('.btc-archive-list li').length, curated: 3, links: links('.monet-stop').length, bytes}, null, 2));
+  console.log(JSON.stringify({passed: true, articles: archive('.register-year li').length, curated: 3, links: links('.monet-stop').length, bytes}, null, 2));
 }
 
 check().catch(error => { console.error(error); process.exitCode = 1; });

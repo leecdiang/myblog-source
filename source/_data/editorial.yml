@@ -3,12 +3,9 @@ selected:
   - slug: rdma-four-operations
     title: 四种 RDMA 操作
     title_en: Four RDMA operations
-    art: rdma
   - slug: llm-inference-from-token-to-cluster
     title: 大模型推理
     title_en: Inside LLM inference
-    art: inference
   - slug: eight-thousand-miles
     title: 八千里路
     title_en: Eight Thousand Li
-    art: photograph

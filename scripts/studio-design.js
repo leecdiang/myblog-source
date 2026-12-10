@@ -17,10 +17,7 @@ hexo.extend.helper.register('studio_sections', function (posts) {
   if (other) groups.push({id: 'other', label: '其他', count: other});
   return groups.filter(group => group.count);
 });
-hexo.extend.helper.register('studio_editorial_sections', function (posts) {
-  const items = posts.toArray();
-  return sections.map(section => ({...section, count: items.filter(post => sectionFor(post) === section.id).length}));
-});
+hexo.extend.helper.register('studio_editorial_sections', () => sections);
 // Selection is explicit, independently editable, and resolves to real posts.
 // A renamed or unpublished selection must be fixed before publishing.
 hexo.extend.helper.register('studio_editorial', function () {
