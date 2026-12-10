@@ -47,7 +47,7 @@
   {% if page.path === 'links/index.html' %}<link rel="stylesheet" data-studio-links-style href="{{ studio_asset('links') }}">{% endif %}
   {% if page.layout === 'photography' or photoEssay %}
   <link rel="stylesheet" href="{{ studio_asset('photography') }}">
-  {% if photoViewer %}<script defer src="/js/photo-viewer.js"></script>{% endif %}
+  {% if photoViewer %}<script defer src="{{ studio_asset('photo-viewer') }}"></script>{% endif %}
   {% endif %}
   {% set rich_content = is_post() or page.mathjax or (page.content and ('<table' in page.content or '<pre' in page.content or 'class="tabs' in page.content)) %}
   {% if rich_content %}

@@ -131,6 +131,7 @@ hexo.extend.filter.register('before_generate', async () => {
     orrery: ['source/js/studio-orrery-loader.js'],
     'research-art': ['source/js/studio-research-art.js'],
     'archive-filter': ['source/js/studio-archive.js'],
+    'photo-viewer': ['source/js/photo-viewer.js'],
     'archive-art': ['source/js/studio-archive-art.js'],
     'monet-links': ['source/js/monet-links.js']
   };
@@ -163,7 +164,7 @@ hexo.extend.generator.register('studio-assets', () => {
   const compatibility = path.join(root, 'theme-assets/studio-compat');
   if (fs.existsSync(compatibility)) {
     for (const name of fs.readdirSync(compatibility)) {
-      if (/^(?:(?:style|about|photography|archive|links|core|content|math|orrery|research-art|archive-art|archive-filter|monet-links)\.[a-f0-9]{12}\.(?:css|js)|research-data\.[a-f0-9]{12}\.json|research-fallback-(?:refbound|asv)\.[a-f0-9]{12}\.svg|ambient-(?:light|dark)-(?:landscape|portrait)\.[a-f0-9]{12}\.webp|archive-cover-(?:480|960)\.[a-f0-9]{12}\.webp)$/.test(name) && !output.some(asset => asset.path === 'assets/studio/' + name)) {
+      if (/^(?:(?:style|about|photography|archive|links|core|content|math|orrery|research-art|archive-art|archive-filter|photo-viewer|monet-links)\.[a-f0-9]{12}\.(?:css|js)|research-data\.[a-f0-9]{12}\.json|research-fallback-(?:refbound|asv)\.[a-f0-9]{12}\.svg|ambient-(?:light|dark)-(?:landscape|portrait)\.[a-f0-9]{12}\.webp|archive-cover-(?:480|960)\.[a-f0-9]{12}\.webp)$/.test(name) && !output.some(asset => asset.path === 'assets/studio/' + name)) {
         output.push({path: 'assets/studio/' + name, data: () => fs.createReadStream(path.join(compatibility, name))});
       }
     }

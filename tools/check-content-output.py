@@ -43,7 +43,8 @@ for a in images:
     assert int(a['width'])>0 and int(a['height'])>0
 assert len(photo_tags.find('a',**{'class':'photo-original','aria-haspopup':'dialog'}))==43
 assert len(photo_tags.find('dialog',**{'class':'photo-viewer'}))==1
-assert len(photo_tags.find('script',src='/js/photo-viewer.js'))==1
+viewer_scripts=[a['src'] for a in photo_tags.find('script') if re.fullmatch(r'/assets/studio/photo-viewer\.[a-f0-9]{12}\.js', a.get('src',''))]
+assert len(viewer_scripts)==1 and (ROOT/viewer_scripts[0].lstrip('/')).is_file()
 
 for path,language in [('2026/11/04/why-x86-is-a-mess','zh-CN'),('2026/10/14/agent-step-value','en')]:
     tags=Tags((ROOT/path/'index.html').read_text())
