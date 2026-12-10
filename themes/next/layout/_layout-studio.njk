@@ -34,7 +34,7 @@
   <script>try{if(localStorage.getItem('studio-reading-width')==='wide')document.documentElement.setAttribute('data-reading-wide','')}catch(e){}</script>
   {%- endif %}
 
-  <script>(function(){try{var r=document.documentElement,k='studio-route-entry',v=JSON.parse(sessionStorage.getItem(k)||'null');sessionStorage.removeItem(k);if(v&&Date.now()-v.at<8000&&v.path===location.pathname+location.search&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.dataset.routeEnter='';var e=Number(sessionStorage.getItem('studio-halo-epoch'))||Date.now();sessionStorage.setItem('studio-halo-epoch',e);r.style.setProperty('--halo-phase',-((Date.now()-e)%48000)+'ms')}catch(e){}})();</script>
+  <script>(function(){try{var r=document.documentElement,k='studio-route-entry',v=JSON.parse(sessionStorage.getItem(k)||'null');sessionStorage.removeItem(k);if(v&&Date.now()-v.at<8000&&v.path===location.pathname+location.search&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.dataset.routeEnter=(v.edge==='forward'||v.edge==='back')?v.edge:'';var e=Number(sessionStorage.getItem('studio-halo-epoch'))||Date.now();sessionStorage.setItem('studio-halo-epoch',e);r.style.setProperty('--halo-phase',-((Date.now()-e)%48000)+'ms')}catch(e){}})();</script>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
@@ -59,6 +59,7 @@
   {% if page.content and 'mermaid' in page.content %}{%- include '_third-party/tags/mermaid-studio.njk' -%}{% endif %}
   {% if page.content and 'v-chart-viewport' in page.content %}<script defer src="/js/visual-diagrams.js"></script>{% endif %}
   <script defer src="{{ studio_asset('core') }}"></script>
+  {% if page.layout === 'homepage' or page.path === 'about/index.html' %}<script defer src="{{ studio_asset('edge') }}"></script>{% endif %}
   {% if is_archive() %}<script defer src="{{ studio_asset('archive-art') }}"></script>{% endif %}
   {% if page.path === 'about/index.html' %}<script defer src="{{ studio_asset('research-art') }}" data-research-source="{{ studio_asset('research-data') }}"></script>{% endif %}
   {% if page.path === 'links/index.html' or page.path === 'about/index.html' %}<script defer src="{{ studio_asset('orrery') }}"></script>{% endif %}

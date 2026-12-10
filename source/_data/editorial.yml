@@ -3,36 +3,12 @@ selected:
   - slug: rdma-four-operations
     title: 四种 RDMA 操作
     title_en: Four RDMA operations
-    note: 从队列到远端内存。
-    note_en: From work queues to remote memory.
     art: rdma
-    anchor: rdma-operation-path
   - slug: llm-inference-from-token-to-cluster
     title: 大模型推理
     title_en: Inside LLM inference
-    note: 从提示词到下一个 token。
-    note_en: From a prompt to the next token.
     art: inference
   - slug: eight-thousand-miles
     title: 八千里路
     title_en: Eight Thousand Li
-    note: 青甘，两卷胶片。
-    note_en: Qinghai and Gansu, on two rolls of film.
     art: photograph
-
-explorations:
-  - slug: rdma-four-operations
-    title: RDMA 数据路径
-    title_en: The RDMA data path
-    anchor: rdma-operation-path
-    symbol: path
-  - slug: architecture-performance-equations
-    title: Roofline 性能边界
-    title_en: The Roofline
-    anchor: roofline-lab
-    symbol: roofline
-  - slug: code-training-and-reasoning
-    title: 一层里的并行
-    title_en: Parallel, one layer
-    anchor: trace-schedule
-    symbol: parallel

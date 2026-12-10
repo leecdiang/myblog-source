@@ -49,7 +49,7 @@ async function check() {
   assert.equal(archive('[data-editorial-index]').length, 1, 'new archive marker exists');
   assert.equal(archive('.editorial-feature').length, 3);
   assert.equal(archive('.editorial-category').length, 3);
-  assert.equal(archive('.editorial-exploration').length, 3);
+  assert.equal(archive('.editorial-explorations,.editorial-feature p').length, 0);
   assert.equal(archive('.archive-excerpt').length, 0, 'full list stays concise');
   assert.ok(archive('.btc-archive-list li').length > 0);
   assert.equal(archive('.btc-archive-list li').length, archive('.btc-archive-list .archive-copy[lang]').length, 'original article content retains its language');
@@ -57,7 +57,7 @@ async function check() {
   idReferences(archive);
   idReferences(links);
 
-  for (const element of archive('.editorial-feature h3 a,.editorial-exploration,.btc-archive-row').toArray()) {
+  for (const element of archive('.editorial-feature h3 a,.btc-archive-row').toArray()) {
     const href = archive(element).attr('href');
     if (/^https?:/.test(href) && !href.startsWith('https://leecdiang.com/')) continue;
     const {file, hash} = localFile(href);
@@ -116,7 +116,7 @@ async function check() {
   assert.equal(links('.monet-credit a').attr('href'), 'https://www.artic.edu/artworks/16568/water-lilies');
   assert.equal(links('.monet-tool[data-orrery-open]').length, 1, 'orrery remains reachable');
   assert.equal(links('.monet-tool[href^="mailto:"]').length, 1);
-  console.log(JSON.stringify({passed: true, articles: archive('.btc-archive-list li').length, curated: 3, explorations: 3, links: links('.monet-stop').length, bytes}, null, 2));
+  console.log(JSON.stringify({passed: true, articles: archive('.btc-archive-list li').length, curated: 3, links: links('.monet-stop').length, bytes}, null, 2));
 }
 
 check().catch(error => { console.error(error); process.exitCode = 1; });

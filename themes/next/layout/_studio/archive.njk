@@ -6,87 +6,80 @@
   <header class="btc-archive-heading">
     <h1>文章</h1>
     <p><span>{{ page.posts.length }} 篇文章</span>{% if posts.length %}<span aria-hidden="true"> · </span><span translate="no">{% if page.year %}{{ page.year }}{% else %}{{ date(posts[posts.length - 1].date, 'YYYY') }}—{{ date(posts[0].date, 'YYYY') }}{% endif %}</span>{% endif %}</p>
-    <a class="archive-skip" href="#archive-index"><span>完整目录</span>{{ studioIcon.glyph('down') }}</a>
+    <a class="archive-skip" href="#archive-index" data-archive-search hidden><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><span>查找文章</span></a>
   </header>
 
   <nav class="editorial-categories" aria-label="按主题筛选文章">
     {% for section in studio_editorial_sections(page.posts) %}
     <a class="editorial-category" href="?category={{ section.id }}#archive-index" data-archive-section="{{ section.id }}" data-section-label="{{ section.label }}" data-no-transition aria-controls="archive-index">
-      <span class="editorial-category-top"><span class="editorial-number" aria-hidden="true">0{{ loop.index }}</span><span class="editorial-category-count">{{ section.count }}<span class="sr-only"> 篇文章</span></span></span>
-      <span class="editorial-category-name"><span data-copy-en="{{ section.label_en }}">{{ section.label }}</span>{{ studioIcon.glyph('arrow-right') }}</span>
+      <span class="editorial-category-name"><span data-copy-en="{{ section.label_en }}">{{ section.label }}</span></span>
+      <span class="editorial-category-count">{{ section.count }}<span class="sr-only"> 篇文章</span></span>
     </a>
     {% endfor %}
   </nav>
-  <noscript><p class="archive-noscript"><a href="{{ url_for('categories/') }}">所有分类</a></p></noscript>
+  <noscript><p class="archive-noscript"><a href="#archive-index">完整目录</a> · <a href="{{ url_for('categories/') }}">所有分类</a></p></noscript>
 
   {% if not page.year %}
   <section class="editorial-selected" aria-labelledby="selected-heading">
-    <div class="editorial-section-heading"><h2 id="selected-heading">精选</h2><span class="editorial-number" aria-hidden="true">01—{% if editorial.selected.length < 10 %}0{% endif %}{{ editorial.selected.length }}</span></div>
+    <div class="editorial-section-heading"><h2 id="selected-heading">精选</h2></div>
     <div class="editorial-features">
       {% for item in editorial.selected %}
-      <article class="editorial-feature editorial-feature--{{ item.art }}{% if loop.first %} editorial-feature--lead{% endif %}">
+      <article class="editorial-feature editorial-feature--{{ item.art }}">
         {% if item.art === 'photograph' %}
         <a class="editorial-photograph" href="{{ url_for(item.post.path) }}" aria-label="八千里路">
-          <img src="{{ studio_asset('archive-cover-960') }}" srcset="{{ studio_archive_cover().srcset }}" sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 700px) calc(50vw - 30px), (max-width: 1180px) 33vw, 365px" width="{{ studio_archive_cover().width }}" height="{{ studio_archive_cover().height }}" loading="lazy" decoding="async" alt="草原上的牛群，远处是连绵雪山" data-copy-alt-en="Cattle on the grassland below distant snow-covered mountains">
+          <img src="{{ studio_asset('archive-cover-960') }}" srcset="{{ studio_archive_cover().srcset }}" sizes="(max-width: 920px) min(460px, calc(100vw - 40px)), (max-width: 1180px) 30vw, 370px" width="{{ studio_archive_cover().width }}" height="{{ studio_archive_cover().height }}" loading="lazy" decoding="async" alt="草原上的牛群，远处是连绵雪山" data-copy-alt-en="Cattle on the grassland below distant snow-covered mountains">
         </a>
         {% else %}{{ archiveFigures.render(item.art) }}{% endif %}
-        <div class="editorial-feature-copy">
-          <div class="editorial-feature-meta"><span>{{ studio_section_label(item.post) }}</span><time datetime="{{ moment(item.post.date).format() }}" translate="no">{{ date(item.post.date, 'YYYY.MM') }}</time></div>
-          <h3><a href="{{ url_for(item.post.path) }}"><span data-copy-en="{{ item.title_en | escape }}">{{ item.title }}</span>{{ studioIcon.glyph('arrow-right') }}</a></h3>
-          <p data-copy-en="{{ item.note_en | escape }}">{{ item.note }}</p>
-        </div>
+        <h3><a href="{{ url_for(item.post.path) }}"><span data-copy-en="{{ item.title_en | escape }}">{{ item.title }}</span></a></h3>
       </article>
       {% endfor %}
     </div>
   </section>
 
-  <section class="editorial-explorations" aria-labelledby="explorations-heading">
-    <h2 id="explorations-heading">图解</h2>
-    <div class="editorial-exploration-list">
-      {% for item in editorial.explorations %}
-      <a href="{{ url_for(item.href) }}" class="editorial-exploration">
-        <svg viewBox="0 0 52 32" aria-hidden="true" focusable="false">
-          {% if item.symbol === 'path' %}<path d="M5 16H47"/><rect x="4" y="10" width="9" height="12"/><rect x="39" y="10" width="9" height="12"/><circle cx="26" cy="16" r="3" class="exploration-accent"/>
-          {% elif item.symbol === 'roofline' %}<path d="M5 4V27H48"/><path d="M7 25L27 7H46" class="exploration-accent"/><circle cx="27" cy="7" r="2"/>
-          {% else %}<path d="M6 8H46M6 16H46M6 24H46"/><path d="M16 5V27M27 5V27M38 5V27" class="exploration-accent"/>{% endif %}
-        </svg>
-        <span data-copy-en="{{ item.title_en | escape }}">{{ item.title }}</span>{{ studioIcon.glyph('arrow-right') }}
-      </a>
-      {% endfor %}
-    </div>
-  </section>
   {% endif %}
 
   <section class="editorial-archive" id="archive-index" aria-labelledby="archive-index-heading" tabindex="-1">
     <div class="editorial-section-heading editorial-list-heading">
-      <h2 id="archive-index-heading">完整目录</h2>
-      <div class="editorial-search-slot"></div>
+      <h2 id="archive-index-heading" data-copy-en="Index">完整目录</h2>
+      <span class="editorial-total">{{ page.posts.length }} 篇文章</span>
     </div>
+    <div class="editorial-list-tools">
     <nav class="archive-categories" aria-label="按主题筛选文章" hidden>
-      <button type="button" data-section="all" aria-pressed="true">全部 <span>{{ page.posts.length }}</span></button>
-      {% for section in studio_sections(page.posts) %}<button type="button" data-section="{{ section.id }}" aria-pressed="false">{{ section.label }} <span>{{ section.count }}</span></button>{% endfor %}
-      <a href="{{ url_for('categories/') }}">所有分类</a>
+      <button type="button" data-section="all" aria-pressed="true">全部</button>
+      {% for section in studio_sections(page.posts) %}<button type="button" data-section="{{ section.id }}" aria-pressed="false">{{ section.label }}</button>{% endfor %}
     </nav>
+    <div class="editorial-search-slot"></div>
+    </div>
     <div class="editorial-results">
+      {% set month_zh = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'] %}
+      {% set month_en = ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
       {% set current_year = '' %}
+      {% set current_month = '' %}
       {% for post in posts %}
       {% set year = date(post.date, 'YYYY') %}
-      {% if year != current_year %}
+      {% set month = date(post.date, 'MM') %}
+      {% if year != current_year or month != current_month %}
         {% if not loop.first %}</ul></section>{% endif %}
+        {% if year != current_year %}
+          {% if not loop.first %}</section>{% endif %}
+          <section class="btc-archive-year" aria-labelledby="archive-year-{{ year }}">
+            <h3 id="archive-year-{{ year }}"><span class="archive-year-number" translate="no">{{ year }}</span><span class="archive-year-count sr-only" data-site-dynamic>{{ post_count(year) }} 篇</span></h3>
+        {% endif %}
         {% set current_year = year %}
-        <section class="btc-archive-year" aria-labelledby="archive-year-{{ year }}">
-          <h3 id="archive-year-{{ year }}"><span class="archive-year-number" translate="no">{{ year }}</span><span class="archive-year-count" data-site-dynamic>{{ post_count(year) }} 篇</span></h3>
+        {% set current_month = month %}
+        {% set month_index = (month | int) - 1 %}
+        <section class="archive-month" aria-labelledby="archive-month-{{ year }}-{{ month }}">
+          <h4 id="archive-month-{{ year }}-{{ month }}" data-copy-en="{{ month_en[month_index] }}">{{ month_zh[month_index] }}</h4>
           <ul class="btc-archive-list">
       {% endif %}
           <li data-section="{{ studio_section(post) }}" data-search-description="{{ (post.description or '') | escape }}" data-search-tags="{% for tag in post.tags.toArray() %}{{ tag.name | escape }} {% endfor %}">
             <a class="btc-archive-row" href="{{ url_for(post.link or post.path) }}">
-              <time datetime="{{ moment(post.date).format() }}" aria-label="{{ date(post.date, 'YYYY年MM月DD日') }}" translate="no">{{ date(post.date, 'MM.DD') }}</time>
               <span class="archive-copy" lang="{{ post.lang or 'zh-CN' }}"><span class="btc-archive-title">{{ post.title or __('post.untitled') }}{% if post.link %} {{ studioIcon.glyph('external') }}{% endif %}</span></span>
-              <span class="btc-archive-category">{{ studio_section_label(post) }}</span>
-              <span class="archive-row-arrow" aria-hidden="true">{{ studioIcon.glyph('arrow-right') }}</span>
+              <time datetime="{{ moment(post.date).format() }}" aria-label="{{ date(post.date, 'YYYY年MM月DD日') }}" translate="no">{{ date(post.date, 'MM.DD') }}</time>
+              <span class="btc-archive-category sr-only">{{ studio_section_label(post) }}</span>
             </a>
           </li>
-      {% if loop.last %}</ul></section>{% endif %}
+      {% if loop.last %}</ul></section></section>{% endif %}
       {% endfor %}
     </div>
   </section>

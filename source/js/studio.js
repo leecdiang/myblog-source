@@ -141,9 +141,16 @@
       empty.className = 'archive-empty';
       empty.hidden = true;
       empty.innerHTML = '<p>没有匹配文章，可更换关键词或清除筛选。</p><button type="button">清除筛选</button>';
-      document.querySelector('.archive-categories')?.after(empty);
+      (document.querySelector('.editorial-list-tools') || document.querySelector('.archive-categories'))?.after(empty);
       window.StudioLanguage.apply(empty);
       const input = form.querySelector('input');
+      const searchShortcut = document.querySelector('[data-archive-search]');
+      if (searchShortcut) searchShortcut.hidden = false;
+      searchShortcut?.addEventListener('click', event => {
+        if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        input.focus();
+      });
       const reset = form.querySelector('button');
       const output = form.querySelector('output');
       const categoryNav = document.querySelector('.archive-categories');
@@ -172,6 +179,7 @@
       const groups = [...document.querySelectorAll('.btc-archive-year')].map(group => ({
         group, count: group.querySelector('.archive-year-count') || group.querySelector('h2 span'), rows: [...group.querySelectorAll('li')]
       }));
+      const months = [...document.querySelectorAll('.archive-month')].map(month => ({month, rows: [...month.querySelectorAll('li')]}));
       let selected = 'all';
       function readURL() {
         const params = new URLSearchParams(location.search);
@@ -187,6 +195,7 @@
           item.row.hidden = !(terms.every(term => item.search.includes(term)) && (selected === 'all' || item.section === selected));
           if (!item.row.hidden) count++;
         }
+        for (const {month, rows} of months) month.hidden = !rows.some(row => !row.hidden);
         for (const {group, count, rows} of groups) {
           const visible = rows.filter(row => !row.hidden).length;
           group.hidden = !visible;
