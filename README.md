@@ -21,6 +21,8 @@
 
 动画恢复、背景和摄影性能改动的工作记录与继续验收步骤见 [`docs/performance-handoff.md`](docs/performance-handoff.md)。照片导入与响应式发布流程见 [`docs/photo-pipeline.md`](docs/photo-pipeline.md)。About 专属样式现在维护在 `source/css/studio-about.css`，由构建生成独立哈希 CSS，仅 About 加载。
 
+全站字体角色、字号、链接与控件规范见 [Modern Classic](docs/modern-classic.md)。
+
 文章目录与 Monet 友链页的新设计、验证状态及发布交接见 [`docs/editorial-links-handoff.md`](docs/editorial-links-handoff.md)。精选文章维护在 `source/_data/editorial.yml`；构建后运行 `npm run check:editorial`。文章目录、图解和友链的新样式与脚本按页加载，继续沿用现有主题和语言切换。
 
 - OpenClaw 接手说明：[`docs/OPENCLAW-HANDOFF-2026-11-06.md`](docs/OPENCLAW-HANDOFF-2026-11-06.md)。
