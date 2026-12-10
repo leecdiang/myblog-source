@@ -33,14 +33,17 @@ assert re.findall(r'INTERACTIVE MODEL · (\d+)',model)==['01','02','03','04','05
 assert 'm_{L2}' in model and '局部缺失率' in model
 
 photo=(ROOT/'2026/06/06/eight-thousand-miles/index.html').read_text()
-images=Tags(photo).find('img')
+photo_tags=Tags(photo)
+images=photo_tags.find('img')
 images=[a for a in images if 'assets/photos/' in a.get('srcset','')]
 assert len(images)==43
 for a in images:
     assert all(a.get(k) for k in ['src','width','height','alt','srcset','sizes'])
     assert not a.get('data-src')
     assert int(a['width'])>0 and int(a['height'])>0
-assert len(Tags(photo).find('a',**{'class':'photo-original'}))==43
+assert len(photo_tags.find('a',**{'class':'photo-original','aria-haspopup':'dialog'}))==43
+assert len(photo_tags.find('dialog',**{'class':'photo-viewer'}))==1
+assert len(photo_tags.find('script',src='/js/photo-viewer.js'))==1
 
 for path,language in [('2026/11/04/why-x86-is-a-mess','zh-CN'),('2026/10/14/agent-step-value','en')]:
     tags=Tags((ROOT/path/'index.html').read_text())

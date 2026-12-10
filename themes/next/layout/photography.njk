@@ -2,7 +2,6 @@
 {% block title %}{{ page.title | escape }} | LEEcDiang{% endblock %}
 {% block class %}gallery-page{% endblock %}
 {% block content %}
-{% import "_studio/icons.njk" as studioIcon -%}
 
 {% if page.works is defined %}
 <header class="album-heading"><a href="/photography/">摄影主页</a><h1 data-photo-en="{{ page.title_en | escape }}">{{ page.title | escape }}</h1>{% if page.description %}<p data-photo-en="{{ page.description_en | escape }}">{{ page.description | escape }}</p>{% endif %}</header>
@@ -27,11 +26,6 @@
   </ul>
 </nav>
 {% endif %}
-<dialog class="photo-viewer" aria-label="查看大图">
-  <form method="dialog"><button class="viewer-close studio-utility" autofocus>{{ studioIcon.glyph("close") }}返回画廊</button></form>
-  <img alt="">
-  <p></p>
-</dialog>
 {% else %}
 <h1 class="photo-overture" lang="en" translate="no">that inward eye</h1>
 <section class="photographer" aria-labelledby="photographer-name">

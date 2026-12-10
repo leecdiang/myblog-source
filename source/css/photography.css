@@ -113,9 +113,9 @@
 }
 .photo-viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; }
 .photo-viewer::backdrop { background: transparent; }
-.studio-photography:has(.photo-viewer[open]) { overflow: hidden; }
-.studio-photography:has(.photo-viewer[open]) > :is(.studio-header, .studio-footer),
-.gallery-page:has(.photo-viewer[open]) > :not(dialog) { visibility: hidden; }
+.studio-site:has(.photo-viewer[open]) { overflow: hidden; }
+.studio-site:has(.photo-viewer[open]) > :is(.studio-header, .studio-footer),
+.studio-main:has(> .photo-viewer[open]) > :not(dialog) { visibility: hidden; }
 .photo-viewer form { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
 .photo-viewer img { width: 100%; height: 100%; object-fit: contain; }
 .photo-viewer p { text-align: center; font-size: 14px; }

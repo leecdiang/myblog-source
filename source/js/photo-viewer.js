@@ -30,18 +30,18 @@
     return motion;
   }
 
-  document.querySelector('.photo-wall').addEventListener('click', event => {
-    const print = event.target.closest('.photo-print');
+  viewer.parentElement.addEventListener('click', event => {
+    const print = event.target.closest('a.photo-print, a.photo-original');
     if (!print || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
     opener = print;
     closing = false;
     const thumb = print.querySelector('img');
-    const caption = print.closest('figure').querySelector('figcaption');
+    const caption = print.closest('.photo-work')?.querySelector('figcaption');
     image.src = thumb.currentSrc || thumb.src;
     image.alt = thumb.alt;
-    const date = caption.querySelector('time');
-    viewer.querySelector('p').replaceChildren(caption.querySelector('h2').textContent);
+    const date = caption?.querySelector('time');
+    viewer.querySelector('p').replaceChildren(caption?.querySelector('h2')?.textContent || thumb.alt);
     if (date) viewer.querySelector('p').append('　', date.cloneNode(true));
     form.append(themeButton);
     viewer.showModal();
@@ -66,6 +66,9 @@
     else viewer.close();
   }
   form.addEventListener('submit', close);
+  viewer.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.isComposing) close(event);
+  });
   viewer.addEventListener('cancel', close);
   viewer.addEventListener('close', () => {
     if (viewer.open) return;
