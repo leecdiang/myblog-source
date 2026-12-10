@@ -4,12 +4,12 @@
 {% set art_id = id or ('archive-art-' + kind) %}
 <figure class="archive-art archive-art--{{ kind }}" data-archive-art="{{ kind }}">
   {% if kind === 'rdma' %}
-  <svg id="{{ art_id }}" viewBox="0 0 600 228" role="img" aria-labelledby="{{ art_id }}-title" aria-describedby="{{ art_id }}-desc" focusable="false">
+  <svg id="{{ art_id }}" viewBox="16 -10 568 268" role="img" aria-labelledby="{{ art_id }}-title" aria-describedby="{{ art_id }}-desc" focusable="false">
     <title id="{{ art_id }}-title">RDMA WRITE：数据从本地主存经过两张网卡，写入远端主存。</title>
     <desc id="{{ art_id }}-desc">路径示意，省略请求与完成通知；远端应用是否已处理数据不由这条路径表示。动画不按时间比例绘制。</desc>
     <g class="archive-art-label" lang="en" translate="no">
-      <text x="34" y="30" class="archive-art-kicker">RDMA WRITE</text>
-      <text x="34" y="61">HOST A</text><text x="566" y="61" text-anchor="end">HOST B</text>
+      <text x="34" y="23" class="archive-art-kicker">RDMA WRITE</text>
+      <text x="34" y="63">HOST A</text><text x="566" y="63" text-anchor="end">HOST B</text>
     </g>
     <g class="archive-art-rule" aria-hidden="true">
       <path d="M34 72H230M370 72H566"/>
@@ -34,12 +34,11 @@
     <g class="archive-art-label" lang="en" translate="no">
       <text x="190" y="174" text-anchor="middle">RNIC</text>
       <text x="410" y="174" text-anchor="middle">RNIC</text>
-      <text x="300" y="109" text-anchor="middle" class="archive-art-small">NETWORK</text>
+      <text x="300" y="109" text-anchor="middle" class="archive-art-small">NET</text>
       <text x="139" y="144" text-anchor="middle" class="archive-art-small">PCIe</text>
       <text x="461" y="144" text-anchor="middle" class="archive-art-small">PCIe</text>
-      <text x="82" y="174" text-anchor="middle">TX</text>
-      <text x="518" y="174" text-anchor="middle">slot3</text>
-      <text x="300" y="197" text-anchor="middle" class="archive-art-small">4 KiB · A → B</text>
+      <text x="82" y="174" text-anchor="middle">MEM</text>
+      <text x="518" y="174" text-anchor="middle">MEM</text>
     </g>
     <g class="archive-art-packet archive-art-animated" aria-hidden="true"><rect x="-4" y="117" width="8" height="8" rx="1"/></g>
   </svg>
@@ -86,7 +85,7 @@
   </svg>
   {% endif %}
   <figcaption class="archive-art-caption">
-    <span>图解示意</span>
+    <span class="sr-only">图解示意</span>
     <button type="button" class="archive-art-toggle" aria-label="暂停图解动画" title="暂停图解动画" aria-controls="{{ art_id }}" data-art-toggle data-site-dynamic hidden>
       <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
         <path class="archive-art-pause-icon" d="M7 5v10M13 5v10"/>

@@ -18,7 +18,7 @@ function environment({reduced = false, connection, stalledAnimation = false} = {
   const clearTimeout = id => timers.delete(id);
   const register = map => (type, fn) => { if (!map.has(type)) map.set(type, []); map.get(type).push(fn); };
   const main = {
-    getAnimations: () => [],
+    getAnimations() { this.lastEntry = root.dataset.routeEnter; return []; },
     animate(frames, options) {
       let resolve, reject;
       const animation = {frames, options, finished: new Promise((a, b) => { resolve = a; reject = b; }), cancel: () => reject(new Error('cancelled')), finish: () => resolve()};
@@ -46,7 +46,7 @@ function environment({reduced = false, connection, stalledAnimation = false} = {
   });
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../source/js/studio-navigation.js'), 'utf8'), {
     document, location, window: {addEventListener: register(winEvents)}, navigator: {connection},
-    sessionStorage: {setItem: (k, v) => stored.set(k, v), removeItem: k => stored.delete(k)},
+    sessionStorage: {getItem: k => stored.get(k), setItem: (k, v) => stored.set(k, v), removeItem: k => stored.delete(k)},
     matchMedia: () => ({matches: reduced, addEventListener() {}}),
     fetch, URL, AbortController, TextDecoder, setTimeout, clearTimeout, Date
   });
@@ -75,7 +75,7 @@ function environment({reduced = false, connection, stalledAnimation = false} = {
     await flush();
   }
   async function warm(href = '/about/') { event('pointerover', href); await tick(90); await resolve(); }
-  return {event, tick, resolve, warm, requests, links, navigations, animations, document, root, stored, flush};
+  return {main, event, tick, resolve, warm, requests, links, navigations, animations, document, root, stored, flush};
 }
 
 test('cold click remains native and never starts a blocking fetch', async () => {
@@ -115,15 +115,27 @@ test('moving from a link icon to its text preserves the original hover intent', 
   assert.equal(e.requests.length, 1);
 });
 
-test('warm navigation retains the short departure and About gesture state', async () => {
+test('ordinary warm navigation retains the short departure', async () => {
   const e = environment(); await e.warm();
-  e.root.dataset.edgeAbout = '';
   const click = e.event('click');
   assert.equal(click.defaultPrevented, true);
   await e.tick(149); assert.equal(e.navigations.length, 0);
   await e.tick(1); assert.deepEqual(e.navigations, ['https://site.test/about/']);
   assert.equal(JSON.parse(e.stored.get('studio-route-entry')).path, '/about/');
-  assert.ok(e.stored.has('studio-edge-about'));
+  assert.equal(e.stored.has('studio-edge-about'),false);
+});
+
+test('a committed edge hands off immediately with the same forward arrival on cold and warm links', async () => {
+  for (const warm of [false, true]) {
+    const e = environment();
+    if (warm) await e.warm();
+    e.root.dataset.edgeAbout = '';
+    assert.equal(e.event('click').defaultPrevented, false);
+    assert.equal(e.animations.length, 0);
+    const {path, edge} = JSON.parse(e.stored.get('studio-route-entry'));
+    assert.deepEqual({path, edge}, {path:'/about/', edge:'forward'});
+    assert.ok(e.stored.has('studio-edge-about'));
+  }
 });
 
 test('animation completion loss cannot strand a warmed link', async () => {
@@ -240,4 +252,13 @@ test('hidden/pagehide cancels pending work and bfcache restore removes leave sta
   e.event('pagehide', '/', {}, true); e.event('pageshow', '/', {persisted: true}, true); await e.tick(300);
   assert.equal(e.root.hasAttribute('data-route-leaving'), false);
   assert.equal(e.navigations.length, 0);
+});
+
+test('history restoration consumes the mirror arrival once', () => {
+  const e = environment();
+  e.stored.set('studio-route-entry', JSON.stringify({path:'/', at:Date.now(), edge:'back'}));
+  e.event('pageshow', '/', {persisted:true}, true);
+  assert.equal(e.main.lastEntry, 'back');
+  assert.equal(e.stored.has('studio-route-entry'), false);
+  assert.equal(e.root.hasAttribute('data-route-enter'), false);
 });

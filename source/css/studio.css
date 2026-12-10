@@ -628,6 +628,10 @@ body.studio-reading .post-copyright a{overflow-wrap:anywhere;word-break:break-wo
 @view-transition{navigation:none}
 @keyframes studio-content-enter{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
 :root[data-route-enter] .studio-main{animation:studio-content-enter 420ms cubic-bezier(.22,1,.36,1) both}
+@keyframes studio-edge-enter{from{opacity:.48;transform:translate3d(0,var(--edge-entry),0)}to{opacity:1;transform:none}}
+:root[data-route-enter=forward]{--edge-entry:32px}
+:root[data-route-enter=back]{--edge-entry:-32px}
+:root:is([data-route-enter=forward],[data-route-enter=back]) .studio-main{animation:studio-edge-enter 225ms cubic-bezier(.18,.73,.22,1) both}
 :root[data-route-leaving] .studio-main{pointer-events:none}
 :root[data-theme-changing] :is(body,.studio-content-plane,.post-body .v-figure,.archive-search input,.theme-toggle,.language-toggle){transition:background-color 180ms ease,color 160ms ease,border-color 160ms ease}
 :root[data-theme-changing] .post-body :is(.v-ink,.v-sub,.v-muted){transition:fill 160ms ease}

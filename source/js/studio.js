@@ -141,9 +141,16 @@
       empty.className = 'archive-empty';
       empty.hidden = true;
       empty.innerHTML = '<p>没有匹配文章，可更换关键词或清除筛选。</p><button type="button">清除筛选</button>';
-      document.querySelector('.archive-categories')?.after(empty);
+      (document.querySelector('.editorial-list-tools') || document.querySelector('.archive-categories'))?.after(empty);
       window.StudioLanguage.apply(empty);
       const input = form.querySelector('input');
+      const searchShortcut = document.querySelector('[data-archive-search]');
+      if (searchShortcut) searchShortcut.hidden = false;
+      searchShortcut?.addEventListener('click', event => {
+        if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        input.focus();
+      });
       const reset = form.querySelector('button');
       const output = form.querySelector('output');
       const categoryNav = document.querySelector('.archive-categories');

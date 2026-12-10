@@ -131,7 +131,8 @@ hexo.extend.filter.register('before_generate', async () => {
   }
   add('photography', 'css', fs.readFileSync(path.join(root, 'source/css/photography.css'), 'utf8'));
   const bundles = {
-    core: ['source/js/site-language.js', 'source/js/studio-motion.js', 'source/js/studio-navigation.js', 'source/js/studio.js', 'source/js/studio-home-intent.js'],
+    core: ['source/js/site-language.js', 'source/js/studio-motion.js', 'source/js/studio-navigation.js', 'source/js/studio.js'],
+    edge: ['source/js/studio-home-intent.js'],
     content: ['themes/next/source/js/config.js', 'themes/next/source/js/utils.js'],
     orrery: ['source/js/studio-orrery-loader.js'],
     'research-art': ['source/js/studio-research-art.js'],

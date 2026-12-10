@@ -167,6 +167,9 @@ function environment({url = 'https://site.test/archives/', language = 'zh', year
 test('real template resolves three curated articles and diagram links, with distinct year heading levels', () => {
   const $ = cheerio.load(template());
   assert.equal($('.editorial-feature').length, 3);
+  assert.equal($('.editorial-feature--lead,.editorial-feature-meta,.archive-row-arrow,.editorial-number').length, 0);
+  assert.equal($('.btc-archive-list .sr-only.btc-archive-category').length, posts.length);
+  assert.equal($('.editorial-category .studio-glyph,.editorial-feature h3 svg').length, 0);
   assert.equal($('.editorial-category').length, 3);
   assert.equal($('.editorial-exploration').length, 3);
   assert.equal($('.btc-archive-list li').length, posts.length);
@@ -303,4 +306,11 @@ test('English first load has complete UI labels and Chinese original-content lan
   assert.match(e.query('[data-archive-section="technology"] .editorial-category-count').textContent, /articles/);
   assert.doesNotMatch(e.query('[data-archive-section="technology"] .editorial-category-count').textContent, /篇/);
   assert.equal(e.input.getAttribute('placeholder'), 'Search articles');
+});
+
+test('masthead search focuses the single directory input', () => {
+  const e = environment();
+  e.query('[data-archive-search]').click();
+  assert.equal(e.document.activeElement, e.input);
+  assert.equal(e.all('#archive-query').length, 1);
 });
