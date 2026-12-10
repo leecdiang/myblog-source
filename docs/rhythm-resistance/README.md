@@ -22,7 +22,7 @@
 - 全站构建、内容、编辑目录、导航、性能、加载与安全检查通过。导航测试含 46 个确定性手势场景。内容归档 25 篇，2026 年 23 篇，2025 年 2 篇。9 个摄影相册共 125 幅，逐项比对照片顺序、alt、src、srcset 与原发布副本。62 个旧版 studio 哈希资源逐字节保留。
 - Chromium 使用实际本机构建文件，通过 Playwright 的请求拦截返回本地文件。浏览器真实排版、绘制和导航，输入来自 Chromium 滚轮及触屏协议。另在真实光环的 0 和 24 秒相位检查了滚至索引时的浅色与深色阅读面，并将浏览器可视视口缩放至 175%。循环播放、聚焦、全角检索、分类、历史恢复、双向手势和减少动态效果均经过对应测试。
 - 两条录屏均包含轻拉、松手回弹、Home → About 和 About → Home。浅色样本在文档加载上额外加入 250 ms 延迟。深色样本在导航前主动预热。请求拦截会关闭浏览器 HTTP 缓存，因此该对照检验预取状态与网络延迟。原生 HTTP 磁盘缓存、物理触控板和 iPhone 真机手感仍待核验。
-- Safari WebDriver 未能启动，本机 Playwright WebKit 启动超时。沙箱拒绝监听 loopback，直接运行 Hexo 静态服务报 `listen EPERM 127.0.0.1:4000`。可在 Mac 普通终端从候选目录运行 `npm run server -- --static --port 4000`，并用 `curl --noproxy '*' http://127.0.0.1:4000/archives/` 验证。重新生成全站时，将 `STUDIO_PHOTO_ORIGINALS_MANIFEST` 指向既有本机原片清单。
+- Safari WebDriver 未能启动，本机 Playwright WebKit 启动超时。沙箱拒绝监听 loopback，直接运行 Hexo 静态服务报 `listen EPERM 127.0.0.1:4000`。在本机候选工作区双击 `preview.command` 即可预览。手动启动时，从 `stage/site` 运行 `STUDIO_PHOTO_ORIGINALS_MANIFEST="$PWD/../../../performance-20261209/originals/photo-manifest.json" ./node_modules/.bin/hexo server --static --ip 127.0.0.1 --port 4000`。Hexo 的静态服务启动时也会执行相册生成钩子，预览和重新生成均需要同一份原片清单。可用 `curl --noproxy '*' http://127.0.0.1:4000/archives/` 验证。
 
 | 视口 | 主题 / 语言 | 文档宽度 | 索引起点 px | 本次加载 CLS |
 | --- | --- | ---: | ---: | ---: |
