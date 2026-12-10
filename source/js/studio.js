@@ -179,6 +179,7 @@
       const groups = [...document.querySelectorAll('.btc-archive-year')].map(group => ({
         group, count: group.querySelector('.archive-year-count') || group.querySelector('h2 span'), rows: [...group.querySelectorAll('li')]
       }));
+      const months = [...document.querySelectorAll('.archive-month')].map(month => ({month, rows: [...month.querySelectorAll('li')]}));
       let selected = 'all';
       function readURL() {
         const params = new URLSearchParams(location.search);
@@ -194,6 +195,7 @@
           item.row.hidden = !(terms.every(term => item.search.includes(term)) && (selected === 'all' || item.section === selected));
           if (!item.row.hidden) count++;
         }
+        for (const {month, rows} of months) month.hidden = !rows.some(row => !row.hidden);
         for (const {group, count, rows} of groups) {
           const visible = rows.filter(row => !row.hidden).length;
           group.hidden = !visible;

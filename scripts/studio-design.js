@@ -29,10 +29,7 @@ hexo.extend.helper.register('studio_editorial', function () {
   const resolve = item => {
     const post = posts.find(post => post.slug === item.slug);
     if (!post) throw new Error(`Editorial selection does not match a published article: ${item.slug}`);
-    return {...item, post, href: '/' + post.path + (item.anchor ? '#' + item.anchor : '')};
+    return {...item, post};
   };
-  return {
-    selected: (data.selected || []).map(resolve),
-    explorations: (data.explorations || []).map(resolve)
-  };
+  return {selected: (data.selected || []).map(resolve)};
 });

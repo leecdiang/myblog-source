@@ -4,7 +4,7 @@
 {% set art_id = id or ('archive-art-' + kind) %}
 <figure class="archive-art archive-art--{{ kind }}" data-archive-art="{{ kind }}">
   {% if kind === 'rdma' %}
-  <svg id="{{ art_id }}" viewBox="16 -10 568 268" role="img" aria-labelledby="{{ art_id }}-title" aria-describedby="{{ art_id }}-desc" focusable="false">
+  <svg id="{{ art_id }}" viewBox="33 -74 534 356" role="img" aria-labelledby="{{ art_id }}-title" aria-describedby="{{ art_id }}-desc" focusable="false">
     <title id="{{ art_id }}-title">RDMA WRITE：数据从本地主存经过两张网卡，写入远端主存。</title>
     <desc id="{{ art_id }}-desc">路径示意，省略请求与完成通知；远端应用是否已处理数据不由这条路径表示。动画不按时间比例绘制。</desc>
     <g class="archive-art-label" lang="en" translate="no">
@@ -43,7 +43,7 @@
     <g class="archive-art-packet archive-art-animated" aria-hidden="true"><rect x="-4" y="117" width="8" height="8" rx="1"/></g>
   </svg>
   {% elif kind === 'inference' %}
-  <svg id="{{ art_id }}" viewBox="0 0 400 190" role="img" aria-labelledby="{{ art_id }}-title" aria-describedby="{{ art_id }}-desc" focusable="false">
+  <svg id="{{ art_id }}" viewBox="23 -37 363 242" role="img" aria-labelledby="{{ art_id }}-title" aria-describedby="{{ art_id }}-desc" focusable="false">
     <title id="{{ art_id }}-title">自回归推理：预填充处理提示并产生首个输出，随后逐个解码。</title>
     <desc id="{{ art_id }}-desc">蓝色区域包含提示与首个输出 token，后续橙色 token 依次产生。这里只表示依赖关系，不比较各阶段的耗时。</desc>
     <g class="archive-art-label" lang="en" translate="no">

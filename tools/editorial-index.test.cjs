@@ -164,23 +164,19 @@ function environment({url = 'https://site.test/archives/', language = 'zh', year
   };
 }
 
-test('real template resolves three curated articles and diagram links, with distinct year heading levels', () => {
+test('real template resolves three illustrated article links, with distinct year heading levels', () => {
   const $ = cheerio.load(template());
   assert.equal($('.editorial-feature').length, 3);
   assert.equal($('.editorial-feature--lead,.editorial-feature-meta,.archive-row-arrow,.editorial-number').length, 0);
   assert.equal($('.btc-archive-list .sr-only.btc-archive-category').length, posts.length);
   assert.equal($('.editorial-category .studio-glyph,.editorial-feature h3 svg').length, 0);
   assert.equal($('.editorial-category').length, 3);
-  assert.equal($('.editorial-exploration').length, 3);
+  assert.equal($('.editorial-explorations,.editorial-feature p').length, 0);
+  assert.equal($('.editorial-feature h3 a').length, 3);
   assert.equal($('.btc-archive-list li').length, posts.length);
   assert.equal($('.btc-archive-year > h2').length, 0);
   assert.equal($('.btc-archive-year > h3').length, new Set(posts.map(post => post.date.year())).size);
-  for (const link of $('.editorial-exploration').toArray()) {
-    const url = new URL($(link).attr('href'), 'https://site.test');
-    const post = posts.find(post => '/' + post.path === url.pathname);
-    assert.ok(post, 'diagram resolves to a published post');
-    assert.ok(read('source/_posts/' + post.slug + '.md').includes('id="' + url.hash.slice(1) + '"'), 'diagram anchor exists in article source');
-  }
+
 });
 
 test('a missing curated article fails rendering instead of publishing a broken selection', () => {
@@ -275,6 +271,8 @@ test('browser history restores query, selected entrance, counts and empty-year v
   assert.equal(e.query('[data-archive-section="photography"]').getAttribute('aria-current'), 'true');
   const oldYear = e.query('#archive-year-2025').parentElement;
   assert.equal(oldYear.hidden, true);
+  assert.equal(e.query('#archive-month-2026-11').parentElement.hidden, true);
+  assert.equal(e.query('#archive-month-2026-06').parentElement.hidden, false);
   e.pop('/archives/');
   assert.equal(e.visible().length, posts.length);
   assert.equal(oldYear.hidden, false);
