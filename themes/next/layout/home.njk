@@ -79,13 +79,11 @@
 
         <hr class="custom-hr">
 
-        {# ==========================================
-           模块三：Digital Anatomy (数码评测解构) 
-           ========================================== #}
-        <h2 id="digital-anatomy">Digital Anatomy</h2>
+        {# Keep the original fragment for existing /home/#digital-anatomy bookmarks. #}
+        {% set anatomy_name = 'Everyday Anatomy' %}
+        {% set anatomy_cat = site.categories.findOne({name: anatomy_name}) %}
+        <h2 id="digital-anatomy">{{ anatomy_name }}</h2>
         <div class="custom-post-feed">
-          {% set anatomy_cat = site.categories.findOne({name: 'Digital Anatomy'}) %}
-          
           {% if anatomy_cat and anatomy_cat.length > 0 %}
             {% set anatomy_posts = anatomy_cat.posts.sort('date', -1).limit(4).toArray() %}
             <ul class="home-minimal-list">
@@ -102,9 +100,11 @@
         </div>
         
         <div style="text-align: right; margin-top: 15px;">
-          <a href="{{ url_for('/categories/Digital-Anatomy/') }}" class="glass-more-btn">
-            深度解构报告 ➔
-          </a>
+          {% if anatomy_cat and anatomy_cat.length > 0 %}
+            <a href="{{ url_for(anatomy_cat.path) }}" class="glass-more-btn">深度解构报告 ➔</a>
+          {% else %}
+            <a href="{{ url_for('categories/') }}" class="glass-more-btn">按分类浏览文章</a>
+          {% endif %}
         </div>
 
       </div>

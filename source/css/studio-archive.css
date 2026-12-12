@@ -1,4 +1,5 @@
 /* The Register uses one axis for the writing, with controls and dates on its right edge. */
+.studio-main.btc-archive-index { container-type: inline-size; }
 .reading-register {
   max-width: 760px;
   margin-inline: auto;
@@ -7,7 +8,9 @@
 }
 :root[data-color=dark] .reading-register { --reading-plane: rgba(17,24,34,.96); }
 .reading-register.archive-reading-plane::before {
-  inset: -44px max(-64px, calc((100% - 100vw)/2 + 3px)) -40px;
+  /* Keep 3px of the main gutter clear. Only expand into actual spare column space. */
+  inset: -44px -27px -40px;
+  inset-inline: max(-64px, calc((100% - 100cqi)/2 - 27px));
 }
 .reading-register h1 {
   font-size: var(--type-page);
@@ -112,6 +115,7 @@
 .register-empty button { background: transparent; border: 0; color: var(--accent); min-height: 44px; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 .reading-register :is(a, .register-icon):is(:hover, :focus-visible) { color: var(--accent); text-decoration: none; }
 @media (max-width: 700px) {
+  .reading-register.archive-reading-plane::before { inset-inline: -19px; }
   .register-tools { grid-template-columns: minmax(0, 1fr) var(--utility-target); }
   .register-search-toggle { grid-column: 2; }
   #register-search { grid-area: 2 / 1 / 3 / -1; }
@@ -121,6 +125,7 @@
 }
 @media (max-width: 380px) {
   .studio-main.btc-archive-index { padding-inline: 16px; }
+  .reading-register.archive-reading-plane::before { inset-inline: -13px; }
   .register-categories { gap: 0 8px; }
   :root[lang=en] .register-categories a { font-size: 13px; }
 }
