@@ -57,6 +57,19 @@ async function check() {
   idReferences(archive);
   idReferences(links);
 
+  const home = page('home/index.html');
+  const anatomy = home('#digital-anatomy');
+  assert.equal(anatomy.length, 1, 'old bookmarks still resolve on /home/');
+  const feed = anatomy.next('.custom-post-feed');
+  const categoryHref = feed.next().find('a.glass-more-btn').attr('href');
+  assert.equal(categoryHref, '/categories/Everyday-Anatomy/');
+  const category = cheerio.load(fs.readFileSync(localFile(categoryHref).file, 'utf8'));
+  assert.equal(anatomy.text().trim(), category('.cat-list-title').text().trim());
+  const latest = category('a.cat-list-item').slice(0, 4).map((_, el) => category(el).attr('href')).get();
+  assert.ok(latest.length > 0, 'the legacy home feed has articles to show');
+  assert.deepEqual(feed.find('a.post-link').map((_, el) => home(el).attr('href')).get(), latest);
+  for (const href of latest) localFile(href);
+
   for (const element of archive('.register-selected a,.register-row').toArray()) {
     const href = archive(element).attr('href');
     if (/^https?:/.test(href) && !href.startsWith('https://leecdiang.com/')) continue;
@@ -94,7 +107,7 @@ async function check() {
     const $ = page(route);
     assert.equal($('.register-selected').length, 0, 'dated archives omit main curation');
     assert.ok($('.register-year li').length > 0);
-    immutable($('[data-studio-archive-style]').attr('href'), 'archive', 'css');
+    assert.equal($('[data-studio-archive-style]').attr('href'), archive('[data-studio-archive-style]').attr('href'), 'all archives share the verified stylesheet');
   }
 
   assert.equal(links('.monet-caption h1').text(), 'Water Lilies');
