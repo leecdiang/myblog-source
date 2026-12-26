@@ -1,6 +1,14 @@
 /* UI translations only. Article content, titles, excerpts and TOC headings are excluded. */
 (() => {
   const pairs = [
+    ['我是李点，电子科技大学微电子专业在读。',"I'm Chengzhan Li. I study microelectronics at UESTC."],
+    ['照片选集','Selected photographs'],['上一张照片','Previous photograph'],['下一张照片','Next photograph'],
+    ['查看完整照片','View full photograph'],['关闭照片','Close photograph'],['订阅文章','Subscribe to posts'],
+    ['布拉格地铁','Prague Metro'],['巴黎，巴士底站','Bastille, Paris'],['北京地铁','Beijing Subway'],
+    ['柏树山垭口','Baishu Pass'],['小时候','Childhood'],
+    ['银色列车停靠在布拉格的站台，红色腰线从车窗下延伸。','A silver train at a Prague platform, a red stripe running below its windows.'],
+    ['橙色座椅旁坐着一位乘客，行人从镜头前经过。','A passerby crosses in front of a passenger sitting by a row of orange seats.'],
+    ['一名乘客走过地铁站，灯带和立柱向远处延伸。','A passenger walks along a subway platform between receding rows of lights and pillars.'],
     ['回到主页','Back to homepage'],
     ["摄影主页", "Photography home"],
     ["青甘", "Qinghai and Gansu"],
@@ -61,7 +69,7 @@
     ['跳到正文','Skip to content'],['LEEcDiang 首页','LEEcDiang home'],['主导航','Main navigation'],['首页入口','Homepage navigation'],
     ['你好，我是',"Hi, I’m"],['在电子科技大学学习微电子，','I study microelectronics at UESTC,'],['也用照片和文字，记录生活。','and document life through photos and writing.'],
     ['暖色餐厅里的童年照片，坐在餐桌前看向镜头','A childhood photograph at a restaurant table'],
-    ['访客位置','Visitor locations'],['查看访客位置统计（在新窗口打开）','View visitor statistics (opens in a new tab)'],['访客来源的世界地图','World map of visitor locations'],
+    ['访客位置','Visitors'],['查看访客位置统计（在新窗口打开）','View visitor statistics (opens in a new tab)'],['访客来源的世界地图','World map of visitor locations'],
     ['关于','About'],['文章','Writing'],['文章列表','Articles'],['摄影','Photography'],['摄影画廊','Photo galleries'],['链接','Links'],['邮箱 ↗','Email ↗'],['邮箱','Email'],
     ['分类','Categories'],['标签','Tags'],['标签','tags'],['全部','All'],['技术与研究','Technology & research'],['日常与实践','Everyday & practice'],['影像与旅行','Photography & travel'],['其他','Other'],
     ['硅与电路','Silicon & Circuits'],['日常剖面','Everyday Anatomy'],['影像叙事','Visual Narrative'],['AI 基础设施','AI Infrastructure'],['AI 研究','AI Research'],['计算机体系结构','Computer architecture'],

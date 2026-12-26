@@ -72,7 +72,14 @@ hexo.extend.filter.register('before_generate', async () => {
   if (css.errors.length) throw new Error(css.errors.join('\n'));
   add('style', 'css', css.styles);
   add('photography', 'css', fs.readFileSync(path.join(root, 'source/css/photography.css'), 'utf8'));
+  // Share the masthead and typography. The cover needs no article CSS or embedded wallpapers.
+  const clock = fs.readFileSync(path.join(root, 'source/css/clock.css'), 'utf8');
+  for (const sheet of ['cover', 'press']) {
+    const layer = fs.readFileSync(path.join(root, 'source/css', sheet + '.css'), 'utf8');
+    add(sheet, 'css', clock + '\n' + layer);
+  }
   const bundles = {
+    slides: ['source/js/cover-photos.js'],
     core: ['source/js/site-language.js', 'source/js/studio-motion.js', 'source/js/studio-navigation.js', 'source/js/studio.js'],
     content: ['themes/next/source/js/config.js', 'themes/next/source/js/utils.js'],
     orrery: ['source/js/studio-orrery-loader.js']
@@ -92,7 +99,7 @@ hexo.extend.filter.register('server_middleware', app => {
   if (hexo.env.args.static || hexo.env.args.s) return;
   app.use((req, res, next) => {
     const pathname = req.url.split('?')[0];
-    const match = /^\/assets\/studio\/(style|photography)\.[a-f0-9]{12}\.css$/.exec(pathname);
+    const match = /^\/assets\/studio\/(style|photography|cover|press)\.[a-f0-9]{12}\.css$/.exec(pathname);
     if (!['GET', 'HEAD'].includes(req.method) || !match) return next();
     const current = manifest[match[1]];
     if (!current || current === pathname) return next();
@@ -106,7 +113,7 @@ hexo.extend.generator.register('studio-assets', () => {
   const compatibility = path.join(root, 'theme-assets/studio-compat');
   if (fs.existsSync(compatibility)) {
     for (const name of fs.readdirSync(compatibility)) {
-      if (/^(?:style|photography|core|content|math|orrery)\.[a-f0-9]{12}\.(?:css|js)$/.test(name) && !output.some(asset => asset.path === 'assets/studio/' + name)) {
+      if (/^(?:style|photography|cover|press|slides|core|content|math|orrery)\.[a-f0-9]{12}\.(?:css|js)$/.test(name) && !output.some(asset => asset.path === 'assets/studio/' + name)) {
         output.push({path: 'assets/studio/' + name, data: () => fs.createReadStream(path.join(compatibility, name))});
       }
     }

@@ -1,0 +1,220 @@
+/* One entry, one photograph, one recent article. */
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+.clock-index {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--clock-sans);
+  color: var(--heading);
+  -webkit-font-smoothing: antialiased;
+}
+h1, p, figure { margin: 0 }
+a { color: inherit; text-decoration: none }
+a, button { touch-action: manipulation }
+button {
+  display: grid;
+  place-items: center;
+  color: inherit;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.sr-only { position: absolute; margin: -1px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.skip-link { position: fixed; top: -110px; left: 16px; z-index: 10; padding: 12px; background: var(--paper) }
+.skip-link:focus { top: 8px }
+.clock-index .clock-head { min-height: 108px }
+.clock-index main {
+  width: var(--clock-width);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.cover-spread {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 45% 52%;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 56px 48px;
+}
+.cover-intro { margin-top: -34px }
+#home-name {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  width: 92%;
+}
+#home-name svg { width: 94%; display: block; height: auto; overflow: visible }
+#home-name::after {
+  content: "";
+  width: 2.8%;
+  aspect-ratio: 1;
+  margin-top: 9.65%;
+  margin-left: 1%;
+  transform: skewX(-7deg);
+  background: var(--red);
+}
+.cover-intro p {
+  font: 500 clamp(16px, 1.27vw, 18px)/1.85 var(--clock-serif);
+  margin-block: 25px 31px;
+  text-wrap: pretty;
+  letter-spacing: .015em;
+}
+[data-language=en] .cover-intro p {
+  font-size: clamp(18px, 1.45vw, 21px);
+  line-height: 1.55;
+  letter-spacing: 0;
+  max-width: 94%;
+}
+.cover-intro nav { display: flex; gap: 32px; font: 500 16px/1.5 var(--clock-sans) }
+.cover-intro nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.cover-intro nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 3px;
+  height: 1px;
+  background: currentColor;
+}
+.cover-photos { width: 100%; position: relative }
+.cover-photo, .cover-photo picture, .cover-photo img { display: block; width: 100% }
+.cover-photo { cursor: zoom-in; aspect-ratio: 3/2; background: var(--line) }
+.cover-photo picture, .cover-photo img { height: 100%; object-fit: cover }
+/* Keep the original homepage's 1.31:1 horizontal framing in the 3:2 slot.
+   The mobile file is already cropped and the viewer uses the whole original. */
+@media (min-width: 481px) {
+  .cover-portrait { overflow: hidden }
+  .cover-portrait img { transform-origin: 66% 52%; transform: scale(1.15) }
+}
+.cover-photos figcaption {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  color: var(--muted);
+  height: 44px;
+  margin-right: 135px;
+  font: 12px/1.35 var(--clock-mono);
+}
+.frame-counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font: 12px/1 var(--clock-mono);
+}
+.frame-counter > span { white-space: pre; color: var(--muted) }
+.frame-counter b { font-weight: 500; color: var(--heading) }
+.frame-counter [data-step="-1"] svg { transform: rotate(180deg) }
+.cover-photos > .frame-counter { position: absolute; bottom: 0; right: -12px }
+.cover-photos > .frame-counter svg { width: 21px }
+.cover-news {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  gap: 36px;
+  align-items: center;
+  border-top: 1px solid var(--rule);
+  padding: 25px 0;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.cover-news > span:first-child { font-size: 14px; letter-spacing: .08em; font-weight: 500 }
+.cover-news time { font: 13px/1.5 var(--clock-mono); color: var(--muted) }
+.cover-news .home-latest-title { text-wrap: pretty }
+.clock-index .clock-foot { padding-block: 23px 26px }
+:is(.cover-intro a, .cover-news, .frame-counter button):is(:hover, :focus-visible) { color: var(--link-ink) }
+
+/* The full photograph always uses its own aspect ratio. */
+html:has(.cover-viewer[open]) { overflow: hidden }
+.cover-viewer {
+  position: fixed;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  inset: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  --heading: #f8f5ed;
+  --muted: #c2c1b9;
+  --link-ink: #ff835f;
+  color: var(--heading);
+}
+.cover-viewer::backdrop { background: rgb(15 15 13 / 97%) }
+.cover-viewer[open] { display: grid; justify-items: center; align-items: center; grid-template-rows: 1fr 60px; padding: 52px 4vw 0 }
+.cover-viewer form { position: absolute; top: 8px; right: max(12px, 4vw - 10px) }
+.cover-viewer img { display: block; max-width: 100%; max-height: calc(100svh - 120px); cursor: zoom-out; min-width: 0 }
+.cover-viewer .frame-counter { font-size: 14px; gap: 14px }
+.cover-viewer button:hover { color: var(--link-ink) }
+
+@media (max-height: 825px) and (min-width: 761px), (max-width: 1150px) {
+  .clock-index .clock-head { min-height: 88px }
+  .cover-spread { padding-block: 34px 26px }
+  .cover-news { padding-block: 20px }
+  .clock-index .clock-foot { padding-block: 12px 19px }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  #home-name { width: 97% }
+  .cover-intro p { font-size: clamp(14px, 1.65vw, 16px); margin-block: 20px 18px }
+  .cover-intro nav { gap: 25px; font-size: 15px }
+  .cover-photos figcaption { gap: 10px; font-size: 11px }
+}
+@media (max-width: 760px) {
+  .clock-index .clock-head { min-height: 76px }
+  .cover-spread { grid-template-columns: 100%; gap: 36px; padding-block: clamp(34px,6svh,58px) 25px; align-content: space-evenly }
+  .cover-intro { margin-top: 0 }
+  #home-name { width: min(94%, 444px) }
+  .cover-intro p { font-size: clamp(14px, 3.94vw, 17px); margin-block: 18px 11px; letter-spacing: 0 }
+  [data-language=en] .cover-intro p { font-size: 17px; max-width: 400px }
+  .cover-intro nav { font-size: 15px; gap: 28px }
+  .cover-intro nav a { gap: 7px }
+  .cover-photos figcaption { margin-right: 126px; gap: 12px; font-size: 11.5px }
+  .cover-photos > .frame-counter { gap: 1px }
+  .cover-news { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 20px; padding-block: 20px }
+  .cover-news > span:first-child, .cover-news time { font-size: 12px; color: var(--muted) }
+  .cover-news .home-latest-title { grid-row: 2; grid-column: 1/3; font-size: 16px }
+  .cover-news svg { grid-row: 2; grid-column: 3 }
+  .clock-index .clock-foot { padding-block: 9px 16px }
+}
+@media (max-width: 370px) {
+  .clock-index .clock-head { min-height: 64px }
+  .cover-intro p { font-size: 13px }
+  .cover-intro nav { gap: 19px; font-size: 14px }
+  .cover-photos figcaption { font-size: 11px; gap: 8px }
+  .cover-news { gap: 6px 14px }
+  .cover-news .home-latest-title { font-size: 15px }
+}
+/* A portrait tablet has the height for a full-width print. */
+@media (min-width: 600px) and (max-width: 1100px) and (max-aspect-ratio: 9/10) {
+  :root { --clock-width: min(81%, 68svh, 785px) }
+  .cover-spread { grid-template-columns: 100%; gap: 36px; padding-block: 44px 20px; align-content: space-evenly }
+  .cover-intro { margin: 0 }
+  #home-name { width: min(84%, 499px) }
+  .cover-intro p { font-size: 18px; margin-block: 22px 18px }
+  .cover-intro nav { font-size: 16px; gap: 34px }
+  .cover-photos figcaption { gap: 14px; font-size: 12px }
+}
+@view-transition { navigation: none }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes studio-content-enter {
+    from { opacity: 0; transform: translateY(5px) }
+    to { opacity: 1; transform: none }
+  }
+  :root[data-route-enter] #main-content { animation: studio-content-enter .22s ease-out both }
+  .cover-intro nav svg, .cover-news svg { transition: translate .16s ease }
+  .cover-intro nav a:hover svg { translate: 2px -2px }
+  .cover-news:hover svg { translate: 3px 0 }
+}

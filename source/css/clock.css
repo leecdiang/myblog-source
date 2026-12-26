@@ -1,0 +1,155 @@
+/* Shared ink, typesetting and navigation. */
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/plex-mono-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/plex-mono-500.woff2") format("woff2");
+}
+:root {
+  --clock-width: min(83%, 1140px);
+  --clock-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --clock-serif: "Iowan Old Style", Georgia, "Songti SC", STSong, "Noto Serif CJK SC", SimSun, serif;
+  --clock-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, var(--clock-sans);
+}
+:root, :root[data-color=light] {
+  color-scheme: light;
+  --paper: #f4f2eb;
+  --heading: #1b1b18;
+  --ink: #252620;
+  --muted: #5e5e56;
+  --line: #c9c8bf;
+  --rule: #aeada3;
+  --red: #c8391e;
+  --link-ink: #a53017;
+  --selection-bg: #efc7b8;
+  --selection-ink: #201b17;
+}
+:root[data-color=dark] {
+  color-scheme: dark;
+  --paper: #181917;
+  --heading: #efede5;
+  --ink: #dddcd4;
+  --muted: #aeafa7;
+  --line: #3f403a;
+  --rule: #54554d;
+  --red: #f06541;
+  --link-ink: #ff835f;
+  --selection-bg: #703722;
+  --selection-ink: #fffcf3;
+}
+.clock-site { background: var(--paper); color: var(--ink); margin: 0 }
+.clock-site ::selection { background: var(--selection-bg); color: var(--selection-ink) }
+.clock-site :is(a, button, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--link-ink);
+  outline-offset: 4px;
+}
+.clock-head, .clock-foot {
+  width: var(--clock-width);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: auto;
+  position: relative;
+  font-family: var(--clock-mono);
+  color: var(--heading);
+  flex-shrink: 0;
+}
+.clock-head a, .clock-foot a {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.clock-head { min-height: 102px; gap: 32px; z-index: 2 }
+.clock-brand { gap: 12px; margin-right: auto; font: 500 17px/1 var(--clock-mono); letter-spacing: -.045em }
+.clock-brand svg { width: 38px; height: auto; color: var(--red) }
+.clock-head nav { display: flex; gap: 32px; font: 500 15px/1.5 var(--clock-sans) }
+.clock-head nav a { position: relative }
+.clock-head nav a[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 4px;
+  height: 2px;
+  background: var(--red);
+}
+.clock-tools { display: flex; align-items: center; gap: 0; margin-right: -13px; flex-shrink: 0 }
+:root:not([data-color]) .clock-tools { display: none }
+.clock-tools :is(#language-mode, #color-mode), .clock-tools button.reading-width-toggle, .photo-viewer #color-mode {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  min-height: 44px;
+  color: inherit;
+  cursor: pointer;
+  font: 500 14px/1 var(--clock-mono);
+}
+.clock-tools :is(#language-mode, #color-mode), .photo-viewer #color-mode { display: grid; place-items: center; width: 44px }
+.clock-tools button.reading-width-toggle { margin: 0 10px; font-size: 13px }
+.clock-tools button.reading-width-toggle[aria-pressed=true] { color: var(--link-ink) }
+.clock-head :is(a, button):is(:hover, :focus-visible), .clock-foot a:is(:hover, :focus-visible) {
+  color: var(--link-ink);
+  text-decoration: none;
+}
+.clock-foot {
+  padding-block: 30px;
+  font: 400 12px/1.5 var(--clock-mono);
+  color: var(--muted);
+}
+.clock-foot > div { display: flex; flex-wrap: wrap; gap: 0 26px; align-items: center }
+.visitor-stats { position: relative; justify-content: center }
+.visitor-stats img { display: block; width: 86px; height: auto }
+/* A lazy image needs a layout box even while the text fallback is visible. */
+.visitor-stats:not(.ready) img { position: absolute; right: 0; opacity: 0; pointer-events: none }
+.visitor-stats.ready img { filter: grayscale(1) contrast(1.3); mix-blend-mode: multiply }
+.visitor-stats.ready span { display: none }
+[data-color=dark] .visitor-stats.ready img { filter: grayscale(1) invert(1); mix-blend-mode: screen }
+@media (max-width: 1150px) {
+  :root { --clock-width: 90% }
+  .clock-head { min-height: 88px; gap: 24px }
+  .clock-head nav { gap: 24px }
+  .clock-foot { padding-block: 22px }
+}
+@media (max-width: 760px) {
+  :root { --clock-width: calc(100% - 44px) }
+  .clock-head { min-height: 76px; gap: 16px }
+  .clock-brand { font-size: 15px; gap: 9px }
+  .clock-brand svg { width: 33px }
+  .clock-head nav { font-size: 14px; gap: 20px }
+  .clock-tools :is(#language-mode, #color-mode) { width: 39px; font-size: 13px }
+  .clock-tools { margin-right: -11px }
+  .clock-foot { padding-block: 17px; gap: 12px; flex-wrap: wrap }
+  .clock-foot > div { column-gap: 18px }
+}
+@media (max-width: 590px) {
+  .clock-site:not(.clock-index) .clock-brand span { display: none }
+}
+@media (max-width: 480px) {
+  .clock-foot { font-size: 11.5px }
+  .clock-foot > div { column-gap: clamp(10px, 3.25vw, 15px) }
+  .visitor-stats.ready img { width: 49px }
+  :root[lang=en] .clock-index .clock-foot { flex-direction: column-reverse; align-items: start; gap: 0 }
+  :root[lang=en] .clock-index .clock-foot > div { width: 100%; justify-content: space-between }
+}
+@media (max-width: 370px) {
+  :root { --clock-width: calc(100% - 34px) }
+  .clock-head { min-height: 68px; gap: 8px }
+  .clock-head nav { gap: 14px; font-size: 13px }
+  .clock-head .clock-brand { font-size: 14px }
+  .clock-foot { font-size: 11px }
+  .clock-foot > div { column-gap: 10px }
+}
+@media (max-width: 348px) {
+  .clock-index .clock-foot { flex-direction: column-reverse; align-items: start; gap: 0 }
+  .clock-index .clock-foot > div { width: 100%; justify-content: space-between }
+  .clock-head nav { gap: 11px }
+}

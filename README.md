@@ -1,5 +1,19 @@
 # Beyond the Clock · 博客维护指南
 
+## 备选主题 · Retro Future
+
+`codex/retro-future` 保留 Studio 的双栏首页。首图沿用餐厅里的童年照，往后翻一张是布拉格地铁。照片只在手动切换时更换。
+
+![浅色首页，左侧为 LEEcDiang 字标和导航，右侧为童年照片](docs/retro-future/desktop.png)
+
+[手机首页](docs/retro-future/mobile.png) · [深色首页](docs/retro-future/dark.png) · [封面照片清单](source/_data/home_photos.yml)
+
+照片清单中的第一项就是首图。换顺序时一起移动该项的图片路径、文字和拍摄日期。公共配色和导航在 [clock.css](source/css/clock.css)，首页和内页分别使用 [cover.css](source/css/cover.css) 和 [press.css](source/css/press.css)。
+
+本分支基于源码提交 `a3a6920`，该版本的摄影页有 1 本相册，线上快照有 9 本。采用主题前请先与完整的相册、文章媒体和关于页合并核对。推送这个分支不会部署正式站点。
+
+---
+
 本文档记录当前已验证的流程，更新于 2026-11-08。
 
 

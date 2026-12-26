@@ -1,0 +1,46 @@
+# Photo order, dates and descriptions for the cover. Files match the published albums.
+
+- title: 小时候
+  alt: 暖色餐厅里的童年照片，坐在餐桌前看向镜头
+  portrait: true
+  src: /images/home-portrait-1280.webp
+  srcset: /images/home-portrait-640.webp 640w, /images/home-portrait-1280.webp 1280w, /images/home-portrait-1920.webp 1920w
+  full: /images/home-portrait-1920.webp
+  width: 640
+  height: 425
+
+- title: 布拉格地铁
+  alt: 银色列车停靠在布拉格的站台，红色腰线从车窗下延伸。
+  date: '2025-01'
+  src: /images/cover/02a135fe860f53c9-960.webp
+  srcset: /images/cover/dd98e689e0d3e4ca-640.webp 640w, /images/cover/02a135fe860f53c9-960.webp 960w, /images/cover/9a9bef5e831afc1f-1440.webp 1440w
+  full: /images/cover/dd003b9c68e00ba4-1920.webp
+  width: 960
+  height: 640
+
+- title: 巴黎，巴士底站
+  alt: 橙色座椅旁坐着一位乘客，行人从镜头前经过。
+  date: '2025-01'
+  src: /images/cover/549aa0afae446d0e-960.webp
+  srcset: /images/cover/a68f9913bd67a177-640.webp 640w, /images/cover/549aa0afae446d0e-960.webp 960w, /images/cover/6316eb2367c0ec3a-1440.webp 1440w
+  full: /images/cover/e98533eb9183518f-1920.webp
+  width: 960
+  height: 642
+
+- title: 柏树山垭口
+  alt: 柏树山的盘山路，后视镜里映着举相机的人。
+  date: '2026-05'
+  src: /images/cover/4e90475d7a600e33-960.webp
+  srcset: /images/cover/af0c699af0ffd59f-640.webp 640w, /images/cover/4e90475d7a600e33-960.webp 960w, /images/cover/436110d639c9adf3-1440.webp 1440w
+  full: /images/cover/eab16754e8aa71a9-1920.webp
+  width: 960
+  height: 640
+
+- title: 北京地铁
+  alt: 一名乘客走过地铁站，灯带和立柱向远处延伸。
+  date: '2026-10'
+  src: /images/cover/baeff61e2c56ee2a-960.webp
+  srcset: /images/cover/19b5f3de56860a70-640.webp 640w, /images/cover/baeff61e2c56ee2a-960.webp 960w, /images/cover/f749661bda689ab6-1440.webp 1440w
+  full: /images/cover/35ba29259ded06fc-1920.webp
+  width: 960
+  height: 540

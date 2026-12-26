@@ -1,0 +1,163 @@
+/* The inner leaves retain Studio's measures, diagrams, photographs and reading controls. */
+:root[data-color] {
+  --font-mono: var(--clock-mono);
+  --candle: var(--red);
+  --accent: var(--link-ink);
+  --blue: var(--link-ink);
+  --control-line: var(--line);
+  --tint: color-mix(in srgb, var(--heading) 5%, transparent);
+  --picked: var(--paper);
+  --surface: color-mix(in srgb, var(--paper) 94%, var(--heading));
+  --control-bg: transparent;
+  --control-selected: var(--surface);
+  --control-hover: var(--surface);
+}
+.clock-site .clock-head { border-bottom: 1px solid var(--rule) }
+.clock-site .clock-foot { border-top: 1px solid var(--line) }
+.clock-site:has(.photo-viewer[open]) > :is(.clock-head, .clock-foot) { visibility: hidden }
+:root[data-color] .clock-site.studio-halo > .ambient-halo { opacity: .1 }
+:root[data-color] .clock-site.studio-halo.studio-reading > .ambient-halo { opacity: .04 }
+.clock-site .studio-content-plane::before, .clock-site .archive-reading-plane::before { content: none }
+:root[data-color] .clock-site .studio-content-plane { --muted: #605f59 }
+:root[data-color=dark] .clock-site .studio-content-plane { --muted: #aeafa7 }
+.clock-site .studio-main :is(.register-row, .btc-archive-row, .reading-byline, .photo-work, .album-caption, .cat-list-item) time,
+.clock-site .about-rows time, .clock-site .cat-list-date, .clock-site .btc-archive-year h2 {
+  font-family: var(--clock-mono);
+  font-variant-numeric: tabular-nums;
+}
+.clock-site .reading-register .register-year h2, .clock-site .btc-archive-year h2 {
+  font: 500 clamp(23px, 2.3vw, 28px)/1.4 var(--clock-mono);
+  letter-spacing: -.06em;
+}
+.clock-site .register-selected a {
+  font-family: var(--clock-serif);
+  font-weight: 500;
+}
+.clock-site .btc-archive-heading h1, .clock-site .reading-register h1,
+.clock-site .collection-header, .clock-site .about-byline h1 {
+  letter-spacing: -.045em;
+  font-weight: 650;
+  color: var(--heading);
+}
+.clock-site .reading-register h1::after, .clock-site .btc-archive-heading h1::after {
+  content: "";
+  display: inline-block;
+  width: .16em;
+  height: .16em;
+  margin-left: .13em;
+  background: var(--red);
+  transform: skewX(-7deg);
+  vertical-align: baseline;
+}
+
+/* Article filters are links on a baseline; search stays in the same row on wide screens. */
+.clock-site .studio-main.btc-archive-index:not(:has(.reading-register)) {
+  width: var(--clock-width);
+  max-width: none;
+  padding-inline: 0;
+}
+.clock-site .reading-register .register-categories,
+.clock-site .archive-categories:not([hidden]) {
+  display: flex;
+  width: auto;
+  gap: clamp(16px, 2.2vw, 32px);
+  justify-content: flex-start;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.clock-site .archive-categories > a { font-family: var(--clock-sans) }
+.clock-site .reading-register .register-categories::before,
+.clock-site .register-categories a[aria-current]::before { content: none }
+.clock-site .register-categories a, .clock-site .archive-categories button,
+.clock-site .archive-categories button:is(:hover, [aria-pressed]) {
+  position: relative;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  min-height: 44px;
+  font-size: 14px;
+  background: none;
+  color: var(--muted);
+  box-shadow: none;
+}
+:root[lang] .clock-site .register-categories a[aria-current], .clock-site .archive-categories button[aria-pressed=true] {
+  color: var(--heading);
+  background: none;
+  font-weight: 550;
+}
+.clock-site .register-categories a[aria-current]::after,
+.clock-site .archive-categories button[aria-pressed=true]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 4px;
+  height: 2px;
+  background: var(--red);
+}
+.clock-site .reading-register .register-search-toggle {
+  justify-items: end;
+  background: none;
+  border-radius: 0;
+  color: var(--heading);
+}
+.clock-site .reading-register #archive-query, .clock-site .archive-search #archive-query {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  padding: 8px 0;
+  border-radius: 0;
+  color: var(--heading);
+  box-shadow: none;
+}
+.clock-site #archive-query:focus { border-color: var(--link-ink) }
+.clock-site .btc-archive-list .btc-archive-row::before { background: none }
+.clock-site .btc-archive-row:is(:hover,:focus-visible) .btc-archive-title,
+.clock-site .register-categories a:hover, .clock-site .archive-categories button:hover,
+.clock-site .register-row:hover .archive-copy { color: var(--link-ink) }
+.clock-site .btc-archive-title { font-size: clamp(16px, 1.35vw, 18px) }
+.clock-site .btc-archive-index .btc-archive-row time { font-size: 13px }
+.clock-site .reading-main .reading-byline time, .clock-site .reading-breadcrumb { font-family: var(--clock-mono) }
+.clock-site .reading-toc .toc-scroll a[aria-current=location] {
+  color: var(--heading);
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+}
+:root[data-color=dark] body.clock-site.studio-reading .reading-main .post-body { color: var(--ink) }
+:root[data-color=dark] body.clock-site.studio-reading .reading-main :is(.post-title,.post-title a),
+:root[data-color=dark] body.clock-site.studio-reading .post-body > :is(h1,h2,h3,h4,h5,h6) { color: var(--heading) }
+:root[data-color=dark] body.clock-site.studio-reading :is(.post-meta-container,.post-description,.reading-breadcrumb,.reading-breadcrumb a,.reading-byline,.reading-toc .toc-scroll a) { color: var(--muted) }
+.clock-site .photo-overture {
+  min-height: clamp(7rem, 19svh, 11rem);
+  font: italic 500 clamp(2.5rem, 4.3vw, 4rem)/1.1 var(--clock-serif);
+  letter-spacing: -.055em;
+}
+.clock-site .photo-collection > h2, .clock-site .about-chapter > h2 { font-weight: 550 }
+.clock-site .links-page .monet-plaque .monet-tools, .clock-site .viewer-strip button {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.clock-site .viewer-strip :is(.viewer-count, time) { font-family: var(--clock-mono) }
+.clock-site .viewer-strip button:not([aria-disabled=true]):hover { color: var(--link-ink) }
+.clock-site .paper-study { --thread: var(--red) }
+.clock-site .about-chapter h2::after { background: var(--line) }
+@media (max-width: 760px) {
+  .clock-site .reading-register .register-categories, .clock-site .archive-categories { gap: clamp(13px, 4vw, 23px) }
+  .clock-site .photo-overture { min-height: 7.5rem; font-size: 2.4rem }
+}
+@media (max-width: 700px) {
+  .clock-site .archive-categories:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: start;
+    gap: 1px 12px;
+    padding-top: 10px;
+  }
+  .clock-site .archive-categories > a { grid-column: 1/-1 }
+  .clock-site .archive-categories button[aria-pressed] { text-align: left; font-size: 13px }
+}
+@media (max-width: 410px) {
+  :root[lang=en] .clock-site .reading-register .register-categories { width: 100%; gap: 14px; flex-wrap: wrap }
+  .clock-site .reading-register .register-categories a { font-size: 13px }
+}

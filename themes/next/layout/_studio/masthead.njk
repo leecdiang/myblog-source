@@ -1,0 +1,23 @@
+<header class="clock-head">
+  <a class="clock-brand" href="/" translate="no" aria-label="Beyond the Clock">
+    {% include '_studio/mark.njk' %}
+    <span>Beyond the Clock</span>
+  </a>
+  {% if page.layout !== 'homepage' %}
+  <nav aria-label="主导航">
+    <a href="/photography/"{% if page.layout === 'photography' %} aria-current="page"{% endif %}>摄影</a>
+    <a href="/archives/"{% if is_archive() or is_post() or is_category() or is_tag() or page.path === 'categories/index.html' or page.path === 'tags/index.html' %} aria-current="page"{% endif %}>文章</a>
+    <a href="/about/"{% if page.path === 'about/index.html' %} aria-current="page"{% endif %}>关于</a>
+  </nav>
+  {% endif %}
+  <div class="clock-tools">
+    <button id="language-mode" type="button" lang="en" aria-label="Switch to English" title="Switch to English">EN</button>
+    {% if is_post() %}<button type="button" class="reading-width-toggle" aria-pressed="false" hidden>宽版阅读</button>{% endif %}
+    <button id="color-mode" type="button" aria-label="切换深浅色主题" title="切换深浅色主题">
+      <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M10 2v16A8 8 0 0 1 10 2Z" fill="currentColor"/>
+      </svg>
+    </button>
+  </div>
+</header>
