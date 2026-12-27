@@ -6,8 +6,8 @@ layout: photography
 comments: false
 works:
   - src: /images/photography/albums/album-dc10bfa9/shenquan-2-0d152891-1276-4fe1-ad73-daa330e9331b.webp
-    title: 窗外有海
-    title_en: "Beyond the Glass"
+    title: 靠海一侧
+    title_en: "Seaward Side"
     width: 2400
     height: 1600
     taken: 2020-01
@@ -24,8 +24,8 @@ works:
     alt: ''
     filename: shenquan-3.jpg
   - src: /images/photography/albums/album-dc10bfa9/shenquan-4-7d53f5c2-50db-4eda-9a5d-68fce61133b7.webp
-    title: 长影
-    title_en: "Long Shadows"
+    title: 影子合照
+    title_en: "Group Portrait in Shadow"
     width: 2400
     height: 1600
     taken: 2020-01
@@ -33,8 +33,8 @@ works:
     alt: ''
     filename: shenquan-4.jpg
   - src: /images/photography/albums/album-dc10bfa9/shenquan-7-f086f77e-270a-4702-9e19-dd8ad0a08701.webp
-    title: 天边的五线谱
-    title_en: "A Staff across the Sky"
+    title: 船在陆上
+    title_en: "Boat on Dry Land"
     width: 2400
     height: 1600
     taken: 2020-01
@@ -51,8 +51,8 @@ works:
     alt: ''
     filename: shenquan-11.jpg
   - src: /images/photography/albums/album-dc10bfa9/shenquan-12-cd285953-77df-46d5-8228-5e8c1ec5ce58.webp
-    title: 橘色一排
-    title_en: "A Row of Orange"
+    title: 一盆多少钱
+    title_en: "How Much a Bowl?"
     width: 2400
     height: 1600
     taken: 2026-01
@@ -61,8 +61,8 @@ works:
     filename: shenquan-12.jpg
     cover: true
   - src: /images/photography/albums/album-dc10bfa9/shenquan-13-62c93936-2bf2-483c-8b59-16a9cefbcb8e.webp
-    title: 岸上人家
-    title_en: "Life on the Quay"
+    title: 摊后是海
+    title_en: "The Sea Behind the Stall"
     width: 2400
     height: 1600
     taken: 2026-01
@@ -70,8 +70,8 @@ works:
     alt: ''
     filename: shenquan-13.jpg
   - src: /images/photography/albums/album-dc10bfa9/shenquan-14-cb803747-3831-4278-9609-f7a7043df58a.webp
-    title: 渔火未起
-    title_en: "Before the Lamps"
+    title: 船比岸先亮
+    title_en: "The Boats Light Up First"
     width: 2400
     height: 1600
     taken: 2026-01

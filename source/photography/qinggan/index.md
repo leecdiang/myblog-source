@@ -31,8 +31,8 @@ works:
     note_en: We stayed at the pass until sunset.
     width: 1600
     height: 1066
-  - title: 柏树山垭口上
-    title_en: Rearview mirror
+  - title: 垭口自画像
+    title_en: "Self-Portrait at the Pass"
     src: /2026/06/06/eight-thousand-miles/eight-thousand-miles-20260606-8.jpg
     alt: 柏树山的盘山路，后视镜里映着举相机的人。
     alt_en: A winding mountain road and the photographer in the rearview mirror.
@@ -42,7 +42,7 @@ works:
     width: 1600
     height: 1066
   - title: 光棱塔
-    title_en: Solar tower
+    title_en: "Prism Tower"
     src: /2026/06/04/polaroid-636-northwest/polaroid-636-northwest-20260604-3.jpg
     alt: 宝丽来画面中，光热塔矗立在荒地上。
     alt_en: A solar tower on open ground, photographed on Polaroid film.
@@ -52,7 +52,7 @@ works:
     width: 1080
     height: 1080
   - title: 茶摊
-    title_en: Riverside teahouse
+    title_en: "Riverside Tea Stall"
     src: /2026/06/06/eight-thousand-miles/eight-thousand-miles-20260607-22.jpg
     alt: 黄河边的茶棚里，几个人影面向河岸。
     alt_en: Figures in a tea stall look out over the Yellow River.
