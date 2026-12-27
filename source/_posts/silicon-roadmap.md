@@ -15,7 +15,7 @@ keywords: Intel IBOT, Intel Binary Optimization Tool, Arrow Lake Refresh, 处理
 ---
 
 {% note primary %}
-我最想看的一组数据，是同一颗 270K Plus 跑同一段游戏，开、关 IBOT 各跑一遍。Intel 发布时给的 15% 用了两颗不同的 CPU。
+我最想看的一组数据，是同一颗 270K Plus 跑同一段游戏，开、关 IBOT 各跑几遍。Intel 发布时给的 15% 用了两颗不同的 CPU。
 {% endnote %}
 
 <!-- more -->
@@ -70,7 +70,7 @@ Core Ultra 200S 采用分 Tile 结构，Compute Tile 和 SoC Tile 经 Foveros �
 <div class="v-chart-viewport" tabindex="0" role="region" aria-label="串行与重叠访存的时间示意">
 <svg viewBox="0 0 720 270" role="img" aria-label="同一条链先取 A 再取 A 的后继。两条独立的链可以分别取 A 和 B，两次访存的等待时间部分重叠。"><g class="v-ink" font-size="17"><text x="18" y="34">同一条链</text><text x="18" y="147">两条独立的链</text><text x="596" y="253">时间 →</text></g><g fill="var(--chart-blue)" fill-opacity=".14" stroke="var(--chart-blue)"><rect x="158" y="48" width="242" height="40" rx="5"/><rect x="158" y="128" width="242" height="40" rx="5"/></g><g fill="var(--chart-teal)" fill-opacity=".14" stroke="var(--chart-teal)"><rect x="407" y="48" width="242" height="40" rx="5"/><rect x="215" y="176" width="242" height="40" rx="5"/></g><g class="v-ink" font-size="17" text-anchor="middle"><text x="279" y="74">读 A</text><text x="528" y="74">读 A 的后继</text><text x="279" y="154">读 A</text><text x="336" y="202">读 B</text></g><path d="M400 34V108M158 231H670" stroke="var(--text-muted)" fill="none" stroke-dasharray="5 4"/><text class="v-sub" x="413" y="32" font-size="15">拿到 next</text></svg>
 </div>
-<p class="v-caption">图 1｜假设每次访存一样慢。下图让两次等待重叠，一次访存的延迟没变。这里画的是数据依赖，方框长度不代表实测时间。</p>
+<p class="v-caption">图 1｜假设每次访存一样慢。下半行的两次等待有一段重叠，单次访存的延迟没变。方框长度仅示意。</p>
 </div>
 {% endraw %}
 
@@ -82,7 +82,7 @@ Core Ultra 200S 采用分 Tile 结构，Compute Tile 和 SoC Tile 经 Foveros �
 
 [Intel 的说明](https://www.intel.com/content/www/us/en/support/articles/000102604/processors.html)里，IBOT 的开关在 Intel Application Optimization（APO）的高级模式下。先挑一款在这台机器上能单独切换 IBOT 的游戏。固定游戏版本、内存设置、画质和 APO 的其他选项，关掉帧生成，开、关 IBOT 各重复跑几遍同一段场景。
 
-我想先把原生帧的耗时分布画出来，看看最慢的那批帧有没有变快，再看平均 FPS 和 1% Low。要是慢帧还在原来的位置，就回头看那几帧的 CPU 采样。显示器上多了几张插出来的帧，解释不了主线程为什么卡在这里。
+我想先把原生帧的耗时分布画出来，看看最慢的那批帧有没有变快，再看平均 FPS 和 1% Low。要是慢帧还在原来的位置，就回头看那几帧的 CPU 采样。
 
 ### 编译和工程加载
 

@@ -44,13 +44,13 @@ image_width: wide
 
 勾选 `Mask Device Names` 后，各个来源会分别改成 `AppleHealthPro_Device_01`、`AppleHealthPro_Device_02` 等。时间和数值还在，分享文件前记得检查这几列。
 
-点击 `EXECUTE EXPORT`，CSV 就保存在 ZIP 所在的目录里。
+点击 `EXECUTE EXPORT`，CSV 就保存在 ZIP 所在的目录里。换条件重导前，先把上次的 CSV 移走。同名文件会被覆盖，多出来的旧分卷还会留在原处。
 
 ![导出日志中，日常活动记录拆成两卷，游泳等没有记录的类别被跳过](Apple-Health-Pro-20260503.png)
 
 ### 第三步：查看分类后的文件
 
-比如想查这几个月哪天没记上步数，打开 `3_Daily_Activity.csv` 就够了。文件名里带 `_Part1`、`_Part2` 的，记得把各卷一起算进去。用表格透视或者让模型帮忙整理，都可以把问题说得很具体。
+比如想查这几个月哪天没记上步数，打开 `3_Daily_Activity.csv`。如果日志里说拆成了两卷，就把这次导出的 `_Part1` 和 `_Part2` 一起算。用数据透视表就能查，也可以这样问模型。
 
 > 只看 `type` 为 `HKQuantityTypeIdentifierStepCount` 的记录。按 `sourcename` 分组，取 `startdate` 的前十位作日期，统计每个来源每天有几条记录。对照我选的起止日期，列出各来源缺记录的日子。
 

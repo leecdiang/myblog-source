@@ -254,7 +254,7 @@ B 轮询 CQ 后，从 WC 的 `wr_id` 找到对应的 `RX7`，也能读出实际�
 图 5｜只看 B。实线是 4 KiB 载荷，虚线是接收通知。比较下面两行，数据都进了 slot3，只有最后一行会在 B 的 CQ 里留下一条完成记录。
 {% endvisual_svg %}
 
-看 B 轮询出来的这条 WC。**7 是 B 自己填的，3 是 A 发过来的。** B 用 `wr_id = 7` 认出刚才消耗了哪条接收 WR。再按双方约定从 `imm_data` 读出 3，才知道去哪个槽取数据。<sup class="cite"><a href="#rd-ref-4">[4]</a></sup>
+看 B 轮询出来的这条 WC。**7 是 B 自己填的，3 是 A 发过来的。** B 用 `wr_id = 7` 认出刚才消耗了哪条接收 WR。至于去哪个槽取数据，得看 `imm_data`。假设双方约定按网络字节序传槽号，A 填 `htonl(3)`，B 确认 WC 成功且带有 `IBV_WC_WITH_IMM`，再用 `ntohl` 取回 3。<sup class="cite"><a href="#rd-ref-4">[4]</a></sup>
 
 SEND 和 WRITE_WITH_IMM 都需要 RQ 里有可用的 WQE，否则 B 的 RNIC 可以回复 RNR。普通 WRITE 可以直接写入，但仍得等上层协议允许，A 才能覆盖 B 正在读的槽。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup>
 
@@ -333,7 +333,9 @@ nreqs > 1 || (comm->ar && reqs[0]->send.size > ncclParamIbArThreshold())
 | 4 KiB | 一条 WRITE_WITH_IMM，同时带 4096 B 张量数据和立即数 | 4096 B |
 | 16 KiB | 一条普通 WRITE 搬 16384 B，再接一条零载荷 WRITE_WITH_IMM，串成链一次提交 | 16384 B |
 
-恰好 8 KiB 也走第一行。第二行最后那条 WRITE_WITH_IMM 的载荷长度是零，B 从 `wc->imm_data` 读出的却是 16384。再看 `ncclIbIrecv()` 里那条没有 SGE 的接收 WR，等的就是这次通知。表里只数 A 传张量的 WR，前面 B 发布地址的那条控制 WRITE 两种情形都有。<sup class="cite"><a href="#rd-ref-12">[12]</a></sup><sup class="cite"><a href="#rd-ref-17">[17]</a></sup>
+恰好 8 KiB 也走第一行。第二行最后那条 WRITE_WITH_IMM 的载荷长度是零，B 从 `wc->imm_data` 读出的却是 16384。这版 NCCL 直接[填入发送长度](https://github.com/NVIDIA/nccl/blob/3000e3c797b4b236221188c07aa09c1f3a0170d4/src/transport/net_ib.cc#L1925-L1927)，接收端也[直接读取](https://github.com/NVIDIA/nccl/blob/3000e3c797b4b236221188c07aa09c1f3a0170d4/src/transport/net_ib.cc#L2394)，和前面约定传槽号时的字节序处理不同。
+
+再看 `ncclIbIrecv()` 里那条没有 SGE 的接收 WR，等的就是这次通知。表里只数 A 传张量的 WR，前面 B 发布地址的那条控制 WRITE 两种情形都有。<sup class="cite"><a href="#rd-ref-12">[12]</a></sup><sup class="cite"><a href="#rd-ref-17">[17]</a></sup>
 
 如果张量在 GPU 显存里，而且平台支持 GPUDirect RDMA，图 1 里指向主机 DRAM 的载荷箭头还可以改指向 GPU 显存。RNIC 可以直接走 PCIe 点对点访问这块内存。依赖这批数据的 GPU 内核何时可以启动，还要遵守 CUDA 和通信库的同步要求。<sup class="cite"><a href="#rd-ref-14">[14]</a></sup>
 

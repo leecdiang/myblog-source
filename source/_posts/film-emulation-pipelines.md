@@ -97,7 +97,7 @@ Indigo 默认保存 JPEG 与 DNG。对静态夜景，可以先保留它的 DNG�
 
 ## 4. 同样选了 Portra 400，相纸呢？
 
-SpektraLab 的 macOS 1.3.7 版，初始设置是 Portra 400 配 Supra Endura，还开着自动曝光。我在 11 月 8 日查到的指南里，练习用的也是 Portra 400，配的却是 Portra Endura。光是跟着指南做一遍，相纸就已经换过了。[S90](#film-ref-S90) [S83](#film-ref-S83)
+SpektraLab 的 macOS 1.3.7 版，初始设置是 Portra 400 配 Supra Endura，还开着自动曝光。按 11 月 8 日留下的记录，指南里的练习用的也是 Portra 400，配的却是 Portra Endura。光是跟着指南做一遍，相纸就已经换过了。[S90](#film-ref-S90) [S83](#film-ref-S83)
 
 彩色负片冲出来，还得想办法得到正像。用什么扫描器、怎么反相，或者用什么放大机、什么相纸，都影响最后的颜色。Mastin 参照的是指定胶片和 Frontier 扫描，Dehancer 的负片参考流程里还有光学放相。[S40](#film-ref-S40) [S68](#film-ref-S68) [S73](#film-ref-S73)
 

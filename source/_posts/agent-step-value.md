@@ -14,7 +14,7 @@ tags:
   - Evaluation
   - EMNLP 2026
   - REALM
-description: "We replayed the same steps from 100 PubMed tasks to see how often changing the evaluator reversed a reward’s sign, and how often a retry did the same."
+description: "A step can earn opposite rewards depending on what the evaluator sees. We measured how often that happened in 100 PubMed tasks and compared it with ordinary scoring noise."
 keywords: Agent Step Value, ASV, process rewards, evaluation channels, REALM, EMNLP 2026
 mathjax: true
 ---
@@ -112,11 +112,11 @@ We emphasize gain signs because they survive positive affine recalibration withi
 
 We froze 100 PubMed tasks from one actor workflow. Each task contributed 11 transitions, covering classification, planning, retrieval, drafting, audit, revision, and finalization: 1,100 transitions in total. We kept the states and candidate contracts fixed, and used four cyclic candidate layouts to balance option-label position.
 
-In the first round, 1,004 transitions had complete scores for both endpoints in all four layouts. We then ran two new rounds of scoring, keeping the generated views fixed. For the 975 transitions complete in both new rounds, the gains disagreed in sign **48.3%** of the time across channels and **0.3%** of the time on a retry within the same channel.
+In the first round, 1,004 transitions had complete scores for both endpoints in all four layouts. We then ran two new rounds of scoring, keeping the generated views fixed. For the 975 transitions complete in both new rounds, the direct and generated-view gains disagreed in sign **48.3%** of the time. Repeating the evaluation within a channel gave a disagreement rate of **0.3%**.
 
 | Comparison on the retry cohort | Gain-sign disagreement | 95% trajectory-bootstrap interval |
 | :--- | ---: | :--- |
-| Across channels, averaged over four wave pairings | 48.3% | [45.2%, 51.5%] |
+| Direct vs. generated view, averaged over four wave pairings | 48.3% | [45.2%, 51.5%] |
 | Same-channel retries | 0.3% | [0.1%, 0.6%] |
 | Paired excess | 48.0 percentage points | [44.9, 51.3] |
 
@@ -208,7 +208,7 @@ flowchart TD
 
 </div>
 
-For the 65 retrievals that yielded an artifact, the source-only and quote channels now agreed on the sign of the mean gain. They still differed by 2.441 points.
+For the 65 retrievals that yielded an artifact, the source-only and quote channels now agreed on the sign of the mean gain. Their means still differed by 2.441 margin units.
 
 ## 8. Implications for auditing step rewards
 
