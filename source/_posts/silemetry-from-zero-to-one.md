@@ -47,7 +47,7 @@ if samples.count > maxSamples { samples.removeFirst() }
 
 ## 1. 我想看降频那一刻发生了什么
 
-我的主力机是 M4 MacBook Air。无风扇设计带来了安静、轻薄和较长续航，也使持续负载下的散热主要依赖均热结构、外壳与自然对流。
+我的主力机是 M4 MacBook Air，轻，续航也长。它没有风扇，平时用着安静，持续跑满的时候也只能靠机身被动散热。
 
 浏览网页、处理文档时感觉不太出来，长时间编译、导出视频或者在本地跑模型，开始几分钟和跑了半个小时，速度就可能不一样。我关心的是这几件事。
 
@@ -144,7 +144,7 @@ final class TestCoordinator {
 
 ### 2.4 Rust 遥测核心
 
-`TelemetryCore` 是一个嵌入应用的 Rust crate，内部 vendor 了 macmon 0.8.0。它负责：
+`TelemetryCore` 是一个嵌入应用的 Rust crate，里面用到了 macmon 0.8.0。它负责：
 
 1. 启动后台采样线程；
 2. 按指定间隔读取底层指标；
@@ -152,7 +152,7 @@ final class TestCoordinator {
 4. 给每条样本分配递增序列号；
 5. 通过 FFI 向 Swift 提供等待、读取、停止和销毁接口。
 
-macmon 提供 IOReport 通道枚举与聚合能力，嵌入的 Rust 模块在此基础上管理采样线程、队列和错误处理，再向应用暴露受控接口。
+Rust 负责维护采样队列，Swift 遇到错误还可以通过 FFI 读取详细信息。
 
 ### 2.5 C：CPU 工作负载与每核心利用率
 
@@ -190,14 +190,7 @@ History 的访问模式不同：它需要排序、检索、重命名和快速展
 
 ### 3.1 进程内遥测与 `powermetrics` 的取舍
 
-`powermetrics` 是 macOS 自带的性能采样工具，输出内容很丰富，但直接把它作为应用后端有几个问题：
-
-- 某些采样能力需要更高权限；
-- 外部进程的启动、停止和 stdout 解析较重；
-- 采样节奏和错误恢复不容易精确控制；
-- 用户会看到权限和命令行层面的复杂度。
-
-Silemetry 的目标是单 App、无 sudo，因此采用进程内遥测核心。Swift 只面对结构化样本，不需要解析文本输出，也不用维护一个外部子进程。
+在终端里自己跑 `powermetrics`，看看输出就行。把它接进 App，除了部分指标要提权，还得管子进程什么时候启停、怎么从 stdout 里切出一条完整样本、读到一半进程退出了怎么办。我想在 Swift 里直接等下一条样本，拿到一组数值或者一个错误码。
 
 ### 3.2 macmon 的嵌入与接口封装
 
@@ -231,7 +224,7 @@ pub extern "C" fn tb_telemetry_destroy(handle: *mut TelemetrySampler) {
 }
 ```
 
-Swift 把上一次读到的序列号交给 `wait_next`。有更新的样本就返回最新一条，否则等到有新数据、超时或采样停止。这样既避免了高频空轮询，也能发现中间有没有漏读样本。
+Swift 把上一次读到的序列号交给 `wait_next`。有更新的样本就返回最新一条，否则等到有新数据、超时或采样停止。Swift 不用反复空查。假如两次读取之间 Rust 已经采了好几条，序列号会跳过去，中间几条不会逐条补发。
 
 跨语言结构体里的数值字段用固定宽度类型，哪些指标可用由位掩码标记。
 
@@ -243,10 +236,12 @@ Silemetry 记录的主要指标包括：
 - **CPU / GPU Hottest 温度**：本次采样中最高的有效传感器值；
 - **CPU / GPU 功耗**：用能量计数的差分除以采样时间，得到该区间的平均功率；
 - **P/E Cluster 频率**：当前采样周期内的簇频率；
-- **CPU / GPU 利用率**：0 到 1 的归一化利用率；
+- **CPU 利用率**：0 到 1 的归一化利用率；
 - **每核心利用率**：每个逻辑核心的 busy ratio；
 - **电源状态**：AC、Battery 或 Unknown；
-- **Low Power Mode**：测试期间是否启用及是否发生变化。
+- **Low Power Mode**：每次采样时是否启用，摘要里另比较首尾两次。
+
+[Rust 传回的结构体](https://github.com/leecdiang/Silemetry-mac/blob/v0.2.1/TelemetryCore/src/sampler.rs#L96-L125)里也有 GPU 利用率，但 v0.2.1 的 [Swift 采样代码](https://github.com/leecdiang/Silemetry-mac/blob/v0.2.1/ThermalBench/Services/TelemetryService.swift#L234-L240)只接了 CPU 利用率。这版导出的 JSONL 可以查 GPU 温度和功耗，查不到 GPU 利用率。
 
 ### 3.5 Average 与 Hottest Sensor
 
@@ -277,7 +272,7 @@ if metrics.pcpu_freq_mhz > 0 {
 }
 ```
 
-v0.2.1 用同一份逐项判断的结果填写 `available_mask` 和 `valid_mask`。Swift 读 `available_mask` 对应的位，决定字段是 `Double` 还是 `nil`。
+v0.2.1 用同一份逐项判断的结果填写 `available_mask` 和 `valid_mask`。Swift 读 `available_mask` 对应的位，决定温度字段填读数还是留作 `nil`。
 
 ```text
 底层不可用 → Optional 为 nil → 这项指标跳过该样本 → UI 显示 Not available
@@ -322,7 +317,7 @@ while (!atomic_load(&g_stop_flag)) {
 }
 ```
 
-工作线程不做文件 I/O，也不频繁分配内存。循环里定期更新校验和，给这批乘加结果留一个用途，免得编译器把它们优化掉。
+工作线程不做文件 I/O，也不频繁分配内存。[循环结束时](https://github.com/leecdiang/Silemetry-mac/blob/v0.2.1/WorkloadCore/cpu_workload.c#L68-L87)，每个线程把自己的校验和异或进全局的 `g_checksum`。
 
 线程数可以手动填。填 0 时，[C 代码](https://github.com/leecdiang/Silemetry-mac/blob/v0.2.1/WorkloadCore/cpu_workload.c#L92-L106)按系统报告的在线逻辑 CPU 总数创建线程。选 P 核或 E 核改的是线程调度偏好。
 
@@ -461,7 +456,7 @@ Monitor Only 不启动内部 CPU/GPU worker，只负责连续采样。它适合�
 - 一个路径删文件，另一个路径仍保存文件路径；
 - `.cancelled` 很快又被 `.complete` 覆盖。
 
-现在按钮只设置结束原因，清理和保存都留给 `start()`。下面是[收尾逻辑](https://github.com/leecdiang/Silemetry-mac/blob/v0.2.1/ThermalBench/Services/TestCoordinator.swift#L182-L235)的简写，省略了构造记录时的参数和归档状态更新。
+现在按钮只发出停止或丢弃的请求。`start()` 停掉负载和遥测，尝试写完最后一批样本，再决定要交给界面什么。下面是[这段代码](https://github.com/leecdiang/Silemetry-mac/blob/v0.2.1/ThermalBench/Services/TestCoordinator.swift#L182-L235)的伪代码，省略了设备快照、时间和归档状态等细节。
 
 ```swift
 switch finishReason {
@@ -471,22 +466,27 @@ case .discarded:
 
 case .saveInterrupted:
     let analysis = accumulator.makeAnalysis(config: testConfig)
-    let run = buildRunRecord(analysis: analysis, ...)
+    let run = Self.buildRunRecord(analysis: analysis, ...)
+    run.wasInterrupted = true
     state = .cancelled(run)
 
 case .failedSavePartial:
     if accumulator.sampleCount > 0 {
-        partialRun = buildPartialRun(...)
+        let analysis = accumulator.makeAnalysis(config: testConfig)
+        let run = Self.buildRunRecord(analysis: analysis, ...)
+        run.wasInterrupted = true
+        partialRun = run
     }
     state = .failed(lastTelemetryError ?? "Telemetry read failed")
 
 case nil:
-    let run = buildCompletedRun(...)
+    let analysis = accumulator.makeAnalysis(config: testConfig)
+    let run = Self.buildRunRecord(analysis: analysis, ...)
     state = .complete(run)
 }
 ```
 
-比如 Monitor Only 跑到一半选了 Discard，主任务就删掉这轮的样本目录，进入 `.discarded`。不会有另一个按钮回调在旁边再存一份。
+真正往 SwiftData 里存的是 [TestView](https://github.com/leecdiang/Silemetry-mac/blob/v0.2.1/ThermalBench/Views/TestView.swift#L60-L88)。它收到 `.complete(run)` 或 `.cancelled(run)` 后，先看样本数和时长是不是都大于 0，再调用 `persistRun`。收到 `.discarded`，直接回首页。
 
 ### 5.4 测试开始时间、总时长和样本跨度
 
@@ -498,7 +498,7 @@ case nil:
 
 早期版本在测试结束时才初始化 RunRecord，导致 Results 中的 “Started” 实际接近保存时间。另一个版本用 `lastElapsed - firstElapsed` 作为 duration，漏掉了启动到第一条样本之间的时间。
 
-现在一进 `start()` 就记下 `runStartedAt`。假设第 5 秒才读到第一条，第 65 秒读到最后一条，`duration` 是 65 秒，`sampleSpan` 只有 60 秒。
+现在一进 `start()` 就记下 `runStartedAt`。每条样本的已用时间则在 [Swift 收到读数时](https://github.com/leecdiang/Silemetry-mac/blob/v0.2.1/ThermalBench/Services/TelemetryService.swift#L180-L187)用单调时钟算。假设遥测启动后第 5 秒才读到第一条，第 65 秒读到最后一条，`duration` 是 65 秒，`sampleSpan` 只有 60 秒。
 
 ### 5.5 电源、低电量模式和环境变化
 
@@ -519,14 +519,14 @@ lowPowerModeChanged
 
 ### 5.6 失败后的部分结果保存
 
-偶尔读不到一次，下一条成功就把失败计数清零。v0.2.1 在连续第 11 次读取失败时结束采样。
+偶尔读不到一次，下一条成功就把失败计数清零。v0.2.1 的 `TestCoordinator` 数的是 `readSample()` 报错的次数，连续 11 次才结束采样。
 
 早期失败路径直接 `return`，会绕过尾部缓冲刷盘和统一清理。现在即使连续读取失败，也按下面的顺序收尾。
 
 1. 停止 CPU/GPU 负载和遥测，销毁句柄。
 2. 尝试把最后一批样本写进 JSONL。
 3. 如果已经采到数据，用累加器生成一份带有中断标记的摘要。
-4. 让用户选择保存部分记录还是丢弃。
+4. 有这份摘要才给出 Save Partial Run 和 Discard 两个选项。一条都没采到，就直接报错。
 
 ## 6. 数据模型与完整性管理
 
@@ -621,23 +621,15 @@ struct ArchiveLoadResult {
 }
 ```
 
-加载时将数据库保存的状态与磁盘实际情况交叉核验。比如一份标成 Complete 的记录，后来多复制了一行，行数对不上，打开时就降到 Partial。要是少一行又恰好多一行，两行都能解码，单靠行数就查不出来。
+比如一份标成 Complete 的记录，后来多复制了一行，行数对不上，打开时就降到 Partial。要是漏写一条，又把另一条完整地写了两遍，行数正好对上，每行也都能解码，这项检查就发现不了。
 
 这项检查只用于原来标成 Complete 的文件归档。旧版内嵌数据仍沿用已存的状态。
 
 ### 6.7 文件和数据库的一致性
 
-文件系统操作与 SwiftData 提交无法天然组成原子事务。删除历史记录时，无论先删除文件还是先删除数据库对象，后续步骤失败都可能破坏两者的一致性。
+在 History 里删一条记录，得连它的 JSONL 一起删。先把文件删了，万一 SwiftData 提交失败，History 里就会剩一条点开却没有曲线的记录。
 
-最终使用 staging 思路：
-
-1. 把 Run 目录移动到临时 Trash；
-2. 删除 SwiftData 对象；
-3. 调用 `modelContext.save()`；
-4. 成功后永久删除 Trash；
-5. 失败则 rollback，并把目录恢复到原位置。
-
-重命名失败时同样恢复旧名称。保存失败产生的 pending insert 则显式 rollback，避免后续无关的 `save()` 再次提交该对象，形成“幽灵记录”。
+[删除时](https://github.com/leecdiang/Silemetry-mac/blob/v0.2.1/ThermalBench/Views/SecondaryViews.swift#L620-L634)，我先把这次测试的目录移进应用自己的 `Trash`，再删除 SwiftData 对象，调用 `modelContext.save()`。成功了才清掉暂存的目录。提交失败就回滚，再尝试把目录移回原处。重命名失败也要恢复旧名称，并把错误显示出来。
 
 ### 6.8 History 与 Compare
 
@@ -704,7 +696,9 @@ let gridSize = MTLSize(width: Self.elementCount, height: 1, depth: 1)
 
 ### 7.3 Stop 之后又变成 Complete
 
-Stop 后显示了 `.cancelled`，转眼又被 `.complete` 盖掉。Monitor Only 的 Discard 也可能留下残缺记录。这就是第 5 节把收尾全交回主任务的原因，UI 和采样任务各存一次，谁最后写谁就改掉了结果。
+以前点 Stop，状态先变成 `.cancelled`，转眼又被 `.complete` 盖掉。Monitor Only 的 Discard 也可能留下残缺记录。
+
+现在看 [Monitor Only 的两个按钮](https://github.com/leecdiang/Silemetry-mac/blob/v0.2.1/ThermalBench/Views/TestView.swift#L247-L302)就能看出区别。点 Finish Recording 只设 `untilStoppedFlag`，正常跳出采样循环后走第 5 节的 `case nil`。点 Cancel，再确认 Discard，才走删除样本的分支。
 
 ### 7.4 等待遥测样本时，谁释放了句柄
 
@@ -757,26 +751,19 @@ final class TelemetryHandleBox: @unchecked Sendable {
 
 ### 7.7 SwiftData 保存失败后的幽灵记录
 
-点保存，失败。当前页面没有这条记录，后来一次不相关的 `modelContext.save()` 却又把它存进了 History。更糟的是，对应的 JSONL 可能已经删了。
+保存失败后，当前页面没有这条记录，后来一次不相关的 `modelContext.save()` 却又把它存进了 History。更糟的是，对应的 JSONL 可能已经删了。
 
-第一次 `insert` 的对象还留在 ModelContext 里。为此我把失败后的几条路径都过了一遍。
+第一次 `insert` 的对象还留在 ModelContext 里。现在 [persistRun](https://github.com/leecdiang/Silemetry-mac/blob/v0.2.1/ThermalBench/Views/TestView.swift#L358-L407) 一旦保存失败，马上调用 `rollback()`，界面另用 `pendingRun` 把记录留着，等用户处理。
 
-- 保存失败时显式 rollback；
-- pending run 的 Discard 同时回滚模型和处理样本文件；
-- History 删除使用 staging/restore；
-- 重命名失败恢复旧值；
-- 保存和重命名出错要显示给用户，不能用 `try?` 把报错吞掉。
+点 Retry 就重新 `insert`，再试一次。也可以先用 Export Raw Data 把 JSONL 另存一份。等到点 Discard，数据库早就回滚过了，这时只要删掉样本文件、清空 `pendingRun` 就行。
 
 ### 7.8 JSONL 写盘失败导致摘要与曲线不一致
 
-如果磁盘空间不够，或者写入时遇到权限、I/O 错误，累加器还在继续统计，文件里可能只留下前半段。要让 Compare 知道这件事，得从写入那一步就记下失败。
+假设磁盘满了，`SampleArchive.append` 抛出错误。[flushArchive](https://github.com/leecdiang/Silemetry-mac/blob/v0.2.1/ThermalBench/Services/TestCoordinator.swift#L271-L292) 会把没写成的那批留在缓冲里，记下错误，置位 `archiveUnhealthy`。界面上这时就能看到 `Raw sample archive incomplete`。
 
-- `SampleArchive.append` 改为 `throws`；
-- 只有写入成功才清空 buffer；
-- 写入失败设置 `archiveUnhealthy` 和错误信息；
-- RunRecord 保存 `complete / partial / unavailable`；
-- Results 和 Compare 读取磁盘后再次核验；
-- 用户能看到“摘要完整但原始曲线不完整”的明确提示。
+要是后面的样本也一直往缓冲里塞，磁盘没写成，内存倒越占越多。所以第 6 节的 `record` 继续更新统计量，遇到这个标志就不再追加样本。收尾时还会试着把原来那一批写完，写成功才清空缓冲。
+
+即使最后这次写成了，中间没进缓冲的样本也补不回来。只要这轮出过写入错误，收尾时文件有数据就记 `partial`，没有就记 `unavailable`。这条记录的摘要可以是全程的，Results 和 Compare 画出来的曲线却可能短一截。
 
 ## 8. 构建、测试与发布验证
 
@@ -883,19 +870,17 @@ Compare 还给出过一次 `Comparable with Warnings`。一条是 Monitor Only�
 
 ## 9. 代码审查和实机验收
 
-Silemetry 的开发大量借助了 AI Agent：从 SwiftUI 页面、Rust FFI、测试补全，到多轮代码审查、CI 排障和发布流程。
+做 Silemetry 这一周，我用 AI Agent 写 SwiftUI 页面、接 Rust FFI、补测试，后来查 CI 报错和发版也用到了它。起初忙着加设备识别、GPU 负载、自定义测试、History 和 Compare，后面花在审查上的时间多了起来。
 
-开发前半段主要扩展功能，包括动态设备识别、GPU workload、自定义测试、History 与 Compare。后半段花在审查上的时间多了起来。页面少一块，打开就能看见。峰值一直算低几度，照样能画出一条像模像样的曲线。
-
-审查时，Agent 可以沿着一条记录反复追踪。
+审查时，Agent 可以跟着一条记录一路查下去。
 
 ```text
 采样 → 状态机 → 存储 → Results → History → Compare → 删除
 ```
 
-多轮审查逐步发现了 GPU buffer 越界、双终态、长测试摘要丢失、数据库幽灵记录、FFI use-after-free 和严格并发警告。
+开头丢掉的最高温和 History 里的幽灵记录，都是几轮审查里查出来的。可让它消掉一个 `Sendable` 警告，改完我还得看一眼，闭包里最后拿到的是 box，还是从 box 取出来的裸指针。
 
-但要求它消掉一个 `Sendable` 警告，改完我还得看一眼，闭包里最后拿到的是 box，还是从 box 取出来的裸指针。它也容易盯住正常路径，漏看失败后的资源状态。比如我点 Stop 的时候，最后一批 JSONL 正好没写进去，History 里该留下什么？
+它也容易盯住正常路径，漏看几件事撞到一起的情况。比如我点 Stop 的时候，最后一批 JSONL 正好没写进去，History 里该留下什么？
 
 测量口径得我自己定，传感器和安装包也得拿到真实的 Mac 上验收。
 

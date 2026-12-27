@@ -48,7 +48,7 @@ OpenClaw 的 Gemini 搜索时好时坏。最初我挨个查 API Key、本地代�
 
 wrapper 读的是 `rawRecord.content`，正文却在 `rawRecord.result.content`。重试多少次也补不上漏掉的这一层。
 
-后来在检查正文、提取引用和整理结果之前，先解开 Runtime 返回的这层包装。
+后来我先把 Runtime 返回的这层包装拆开。
 
 ```ts
 const rawData =
@@ -60,7 +60,7 @@ const rawData =
     : rawRecord;
 ```
 
-之后所有内容检测、引用读取和标准化都基于 `rawData`。这段代码只拆了外面的包装。比如 `typeof null` 也是 `"object"`，解出来的内容和引用还要继续检查。
+接下来才从 `rawData` 里检查正文、提取引用、整理结果。这一步省不掉。比如 `typeof null` 也是 `"object"`，刚才那段代码碰到 `result: null` 就会把 `null` 交下来。
 
 修复后还发生过一次回归。清理调试代码时，正则写得太宽，连刚补的解包逻辑也给删了。之后改插件多了三条规矩。
 
@@ -351,7 +351,7 @@ DNS 防污染:关闭
 
 ## 3. 从 OpenClaw 插件到通用搜索运行时
 
-原型里我主要用 Gemini，Tavily 兜底，路由写在插件里，日志写到固定的工作区。换一个 Node.js 项目，还得把 OpenClaw 一起带过去就太麻烦了。
+原型里我主要用 Gemini，Tavily 兜底。路由写在插件里，日志写到固定的工作区，连发请求都得调 OpenClaw 的 Runtime。换个 Node.js 项目，想单独用里面那套重试和切换逻辑就很麻烦。
 
 我把这部分拆出来发到了 npm，可以直接当 Node.js SDK 调，也可以走命令行或 MCP。
 
@@ -405,7 +405,7 @@ DuckDuckGo 走 Instant Answer，适合查百科式的主题摘要，排在最后
 
 ### 3.2 fallback、race 和 aggregate
 
-顺序、并发抢先和并发汇总共用[同一个单次调用函数](https://github.com/leecdiang/reliable-web-search/blob/v0.4.0/src/resilience/fallback-chain.ts)。下面把一个服务和它用的一份凭据合起来叫作一条路由。
+下面把一个服务和它用的一份凭据合起来叫作一条路由。三种策略共用[同一个单次调用函数](https://github.com/leecdiang/reliable-web-search/blob/v0.4.0/src/resilience/fallback-chain.ts)。只有顺序模式会在同一条路由上重试，两个并发模式每条路由都只试一次。
 
 #### `fallback`
 
@@ -432,11 +432,11 @@ B wins
 → abort C
 ```
 
-给每条路由配一个 `AbortController`，B 先回来就给其余请求发取消信号。这里还有个容易忽略的等待。v0.4.0 要等 `Promise.allSettled()` 收齐各条路由的状态，才把结果交回去。如果 A 不理取消信号，B 再快也得等它。
+每条路由有自己的 `AbortController`，都监听同一个 `winnerController`。B 的结果一达标，就通过它通知各路取消。可这时调用方还拿不到 B 的结果。v0.4.0 要等 `Promise.allSettled()` 收齐各条路由的状态才返回。如果 A 不理取消信号，B 再快也得等它。
 
 #### `aggregate`
 
-同时请求，收下各路的 `success` 和 `partial`，再按 `count` 截断。两个 Provider 都给了同一篇文章，它就可能占掉两个名额。这个版本还没做 URL 归一化、跨服务去重、重排和域名多样性控制。
+同时请求，按路由顺序把各家的 `success` 和 `partial` 结果拼起来，再按 `count` 截断。排在最前面的服务如果已经给够了条数，后面的结果就算先到，也一条都看不到。两个 Provider 都给了同一篇文章，它也可能占掉两个名额。这个版本还没做 URL 归一化、跨服务去重、重排和域名多样性控制。
 
 ### 3.3 超时与底层请求取消的传播
 
@@ -493,7 +493,9 @@ v0.4.0 的[分类器](https://github.com/leecdiang/reliable-web-search/blob/v0.4
 
 还有个版本差异。前面原型的策略是限流时优先看 `Retry-After`。v0.4.0 虽然定义了 `retryAfter` 字段，顺序模式里实际用的[退避时间](https://github.com/leecdiang/reliable-web-search/blob/v0.4.0/src/resilience/fallback-chain.ts)却是 `Math.min(2 ** attempt * 200, 5000)` 毫秒。首次调用失败，若还要重试，就等 400 毫秒。
 
-[熔断测试](https://github.com/leecdiang/reliable-web-search/blob/v0.4.0/tests/p0_5-behavioral.test.ts)把 `failureThreshold` 设成 1。模拟服务报一次 500，熔断器就从 `closed` 变成 `open`，后续请求先跳过它。另一条测试把 `recoveryTimeout` 设成 100 ms，等 150 ms 再问能不能发请求，状态就该是 `half_open`，允许试探。成功后才回到 `closed`。
+[熔断测试](https://github.com/leecdiang/reliable-web-search/blob/v0.4.0/tests/p0_5-behavioral.test.ts#L78-L128)把 `failureThreshold` 设成 1。模拟服务报一次 500，熔断器就从 `closed` 变成 `open`。另一条测试把 `recoveryTimeout` 设成 100 ms，等 150 ms 再问能不能发请求，状态就该是 `half_open`，允许试探。成功后才回到 `closed`。
+
+这里得看测试是怎么问的。它用 `breakerRegistry.get('recover')` 取回刚才那个熔断器。给下一次搜索也传同一份非空的自定义配置，[v0.4.0 的注册表](https://github.com/leecdiang/reliable-web-search/blob/v0.4.0/src/resilience/circuit-breaker.ts#L118-L130)反而会新建一个，之前累计的失败次数也就丢了。
 
 ### 3.5 结果契约与 AttemptRecord
 
@@ -543,7 +545,7 @@ interface ReliableSearchResult {
 
 有两处特别容易读错。
 
-- [缓存命中](https://github.com/leecdiang/reliable-web-search/blob/v0.4.0/src/reliable-search.ts)时 `cacheHit: true`，耗时写 0，`attempts` 复用上一次的记录。这次没再发请求。
+- [缓存命中](https://github.com/leecdiang/reliable-web-search/blob/v0.4.0/src/reliable-search.ts#L17-L40)时 `cacheHit: true`，耗时写 0，`attempts` 复用上一次的记录。这次没再发请求。缓存键里没有 `minResults`，也没有执行策略。拿同一句话对比三种策略时，记得给 SDK 传 `cache: { enabled: false }`。
 - 所有路由都用完时，SDK 抛出 `all_exhausted`。[MCP 服务](https://github.com/leecdiang/reliable-web-search/blob/v0.4.0/src/mcp/server.ts)把异常转成 `failed`，返回的 `providerPath` 和 `attempts` 都是空数组。所以看到 `attempts: []`，还得查错误消息，不能就此认定一次也没试。
 
 ### 3.6 把发布包也跑一遍
@@ -577,7 +579,9 @@ duckduckgo
 
 ### 4.1 换凭据，还是换服务
 
-如果 `tavily.default` 限流，下一条恰好还是 Tavily，[顺序执行的代码](https://github.com/leecdiang/reliable-web-search/blob/v0.4.0/src/resilience/fallback-chain.ts)会跳过当前凭据剩下的重试，直接试 `tavily.backup-2`。等走到 `gemini.default`，才算换了搜索服务。
+如果 `tavily.default` 限流，下一条恰好还是 Tavily，[顺序执行的代码](https://github.com/leecdiang/reliable-web-search/blob/v0.4.0/src/resilience/fallback-chain.ts#L290-L305)会跳过当前凭据剩下的重试，走到 `tavily.backup-2`。等走到 `gemini.default`，才算换了搜索服务。
+
+走到备用路由，未必就发出了第二个请求。按默认配置，两把 Key 共用 Tavily 的熔断器。[Tavily 报的 429](https://github.com/leecdiang/reliable-web-search/blob/v0.4.0/src/providers/tavily.ts#L69-L76) 也记一次失败。要是这次刚好碰到熔断阈值，下一条路由会被拦下来，`attempts` 里记的是 `circuit_open`。
 
 | 本次尝试 | v0.4.0 顺序模式的处理 |
 | :-- | :-- |
@@ -630,7 +634,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 ### 4.3 凭据、路由与诊断
 
-下面是单条命令的例子，按需选用。删除凭据也会移除关联路由。v0.4.0 的 [CLI](https://github.com/leecdiang/reliable-web-search/blob/v0.4.0/src/cli.ts) 读 `--label` 和 `--before` 时要拿到字符串，这里用等号传值。
+下面是单条命令的例子，按需选用。确认删除凭据时，关联路由也会一起移除。v0.4.0 的 [CLI](https://github.com/leecdiang/reliable-web-search/blob/v0.4.0/src/cli.ts) 读 `--label` 和 `--before` 时要拿到字符串，这里用等号传值。
 
 ```bash
 rws credentials list
@@ -640,11 +644,13 @@ rws credentials enable tavily.backup
 rws credentials remove tavily.backup
 ```
 
+[`credentials add`](https://github.com/leecdiang/reliable-web-search/blob/v0.4.0/src/config/management.ts#L50-L96) 只保存凭据，不会在 `config.json` 里建一条同名路由。移动路由得用已经配好的路由 ID，比如前面的 `tavily.backup-2`。
+
 ```bash
 rws routes list
-rws routes move tavily.backup --before=gemini.default
-rws routes disable tavily.backup
-rws routes enable tavily.backup
+rws routes move tavily.backup-2 --before=gemini.default
+rws routes disable tavily.backup-2
+rws routes enable tavily.backup-2
 ```
 
 不带 `--live` 的 `doctor` 检查配置、凭据引用、路由和宿主。下面后两条会发真实请求，可能消耗额度。

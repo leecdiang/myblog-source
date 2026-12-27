@@ -19,7 +19,7 @@ toc:
 
 最近用 Gloam 拍照。看了这么多家的公开样片，论成片，我还是更喜欢 Gloam。
 
-先放两张 Halide 的日落。
+说到手机替我做了多少后期，Halide 有一组很直观的对照。
 
 | Apple 默认 SDR 渲染 | Halide 替代渲染 |
 |---|---|
@@ -49,17 +49,17 @@ toc:
 
 *Gloam 官方商店图片，开发者英泽樊。图中展示产品界面与风格，没有配套源 RAW 或胶片冲扫参照。[S08](#film-ref-S08)*
 
-Dazz 的组织方式与之相近，选择范围还包括半格、即影即有、玩具相机和老数码。选择哪台相机，也决定了画面的形式、操作方式，以及拍完以后能做哪些调整：部分相机支持导入照片和保存“底片”再处理，Original 还提供 RAW 与 ProRAW 选项。[S17](#film-ref-S17)
+Dazz 里也有老数码，还有半格、即影即有和玩具相机。换一台相机，操作和画幅会变，拍完能做的事也会变。有些允许导入照片，有些能留着“底片”以后重调，Original 还可以选 RAW 和 ProRAW。[S17](#film-ref-S17)
 
 ![Dazz Original 的不同输入方式](./assets/dazz_official_1_hires.webp)
 
-*Dazz Original 的官方说明图。RAW／ProRAW 功能属于图中展示的模式，各虚拟相机的能力需要分别查看；“HDR Removal”沿用开发者界面用语。[S17](#film-ref-S17)*
+*Dazz Original 的官方说明图。图中的 “HDR Removal” 是开发者给这个选项起的名字。[S17](#film-ref-S17)*
 
-如果打算长用，我会多看几张不同光线下的照片，留意换个镜头肤色会不会跟着跑。拍完还想改，就得看能不能拿到原件。Gloam 的隐私政策提到了本地 RAW/DNG、原片和编辑记录，没细说每种模式怎么融合、怎么加颗粒。[S09](#film-ref-S09)
+要选一台常用的，我还想看看阴天和室内拍出来是什么样，换个镜头肤色会不会变。至于拍完手里还剩下什么，Gloam 的隐私政策提到了本地 RAW/DNG、原片和编辑记录，没细说每种模式怎么融合、怎么加颗粒。[S09](#film-ref-S09)
 
 ## 2. 采集数据与 RAW 显影的边界
 
-JPEG、HEIF 通常已经包含颜色、影调、降噪与锐化处理。重新安排这些步骤，需要获得更早阶段的数据；但 RAW 也并非单一处理状态，必须区分其中保留的信息与已完成的计算。[S01](#film-ref-S01) [S02](#film-ref-S02)
+假如我嫌相机把那片云的边缘锐化得太重，打开 JPEG 或 HEIF，把编辑器里的锐化拉到零，相机做过的那一遍也还在。颜色、明暗和降噪，手机通常也处理过了。拿到 RAW，我能从哪一步重来？[S01](#film-ref-S01) [S02](#film-ref-S02)
 
 | 输入 | 已经发生了什么 | 对后续处理的影响 |
 |---|---|---|
@@ -67,9 +67,9 @@ JPEG、HEIF 通常已经包含颜色、影调、降噪与锐化处理。重新�
 | Apple ProRAW | 已去马赛克，并可包含多帧融合等计算结果 | 可以重新显影，已经发生的融合仍然保留 |
 | JPEG／HEIF 成片 | 颜色、影调和许多细节处理已经写进图像 | 适合继续调色，但难以撤销上游的信息损失 |
 
-**RAW 描述数据与处理方式，DNG 是存放数据的容器。** 看到 `.dng`，还需要确认里面装的是哪一种数据。[S02](#film-ref-S02)
+上面前两种文件的后缀都可以是 `.dng`。DNG 是个容器，里面既能装传感器的 Bayer 采样，也能装已经去过马赛克的 ProRAW。[S02](#film-ref-S02)
 
-No Fusion 把这几种选择交到了用户手里。标准 HEIF 使用 Apple 的成片；RAW 模式保留原件；HEIF+ 则从 RAW 显影，再经过自己的校准和输出。官方说明，兼容机型上的 HEIF+ 默认使用 ProRAW，也可以在支持的机型上选择 Bayer RAW。[S12](#film-ref-S12) [S13](#film-ref-S13)
+在 No Fusion 里，选标准 HEIF 会得到 Apple 处理过的照片，选 RAW 可以保留原件。容易看错的是 HEIF+。名字里只多了一个加号，显影和校准却换成了 No Fusion 自己做。它默认从 ProRAW 开始，机型支持的话，也可以改用 Bayer RAW。[S12](#film-ref-S12) [S13](#film-ref-S13)
 
 所以开头那两组照片能回答的问题不一样。No Fusion 的 HEIF+ 可以连采集方式一起换。Halide 那组日落保留了 ProRAW 里已有的融合结果，只改了后面的显影。在 Halide 拍摄时直接选单帧 Process Zero，又是另一条路。[S23](#film-ref-S23) [S24](#film-ref-S24) [S25](#film-ref-S25)
 
@@ -77,7 +77,7 @@ No Fusion 把这几种选择交到了用户手里。标准 HEIF 使用 Apple 的
 
 ## 3. Indigo：多帧采样的收益与代价
 
-Adobe Project Indigo 会连续取得多张 RAW，尽量保护高光，再把画面对齐、合并。多次采样可以降低噪声，让后续处理减少对强力空间平滑的依赖。开发者希望由此保留细小纹理，同时获得自然的影调。[S03](#film-ref-S03)
+Adobe Project Indigo 拍一组 RAW，曝光时尽量保住高光，再把这一组照片对齐、合并。暗部噪声大，单帧降噪时很容易连相邻的细线一起抹掉。如果每张照片都能拍到这几条线，就可以在同一个位置上多采几次样，少用些空间平滑。[S03](#film-ref-S03)
 
 | 单帧暗光示例 | 手持 32 帧融合示例 |
 |---|---|
@@ -87,21 +87,21 @@ Adobe Project Indigo 会连续取得多张 RAW，尽量保护高光，再把画�
 
 在每帧曝光相同、噪声独立且配准准确的理想条件下，32 帧平均能把噪声标准差降到单帧的约 0.177 倍。代价是更多采样时间；主体运动、噪声相关和对齐误差也会改变收益。完整公式和曲线放在文末技术附录。
 
-至于阴影要不要提这么亮，边缘要不要锐化到这个程度，拍完 32 帧还可以再选。HDR+ 的论文也把这两件事分开讨论。[S07](#film-ref-S07)
+合并之后，钟面暗处的刻度更容易分辨了。至于把钟面提多亮，给刻度加多少锐化，要到显影时才决定。HDR+ 的论文里也把多帧合并和后面的影调处理分开讨论。[S07](#film-ref-S07)
 
-Indigo 默认保存 JPEG 与 DNG。对静态夜景，可以先保留它的 DNG，再到兼容编辑器里调整曝光、白平衡和胶片风格。拍摄产生的噪声与后期选择的胶片颗粒有不同来源，分开处理后，细节与材质便能分别控制。[S04](#film-ref-S04)
+Indigo 默认同时保存 JPEG 和 DNG。拍静态夜景，可以留着 DNG，在兼容的编辑器里调曝光和白平衡。前面合并时尽量压低暗部的噪声，最后再按出图尺寸加胶片颗粒，两步互不妨碍。[S04](#film-ref-S04)
 
-座钟好办，换成走动的人，32 帧里他可能已经走出好一段了。Indigo 的 Photo 模式靠预缓冲做到零快门延迟，合并时仍要处理这段运动。单帧就没有跨帧对齐的麻烦。[S04](#film-ref-S04)
+拍走动的人就多了一件麻烦事。背景对齐了，人却在每一帧的不同位置，直接平均会有重影。Indigo 的 Photo 模式在按快门前就开始缓存画面，能做到零快门延迟。用来合并的这些帧仍然跨了一段时间。拍单帧可以省掉跨帧对齐这一步。[S04](#film-ref-S04)
 
 <div class="v-figure film-chart"><p class="v-scroll-hint">左右滑动查看完整图表；键盘聚焦后可用方向键。</p><div class="v-chart-viewport" tabindex="0" role="region" aria-label="可横向滚动的图表"><svg viewBox="0 0 800 430" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="先确定输入，再讨论胶片风格"><text x="28" y="34" font-size="22" class="v-ink" text-anchor="start">先确定输入，再讨论胶片风格</text><rect x="24" y="70" width="174" height="80" rx="12" fill="var(--surface-card)" stroke="var(--accent)"/><text x="111" y="101" font-size="15" class="v-ink" text-anchor="middle">单帧 Bayer RAW</text><text x="111" y="126" font-size="12" class="v-sub" text-anchor="middle">传感器采样</text><text x="208" y="116" font-size="18" class="v-sub" text-anchor="middle">→</text><rect x="219" y="70" width="174" height="80" rx="12" fill="var(--surface-card)" stroke="var(--accent)"/><text x="306" y="101" font-size="15" class="v-ink" text-anchor="middle">RAW 显影</text><text x="306" y="126" font-size="12" class="v-sub" text-anchor="middle">白平衡 / 去马赛克</text><text x="403" y="116" font-size="18" class="v-sub" text-anchor="middle">→</text><rect x="414" y="70" width="174" height="80" rx="12" fill="var(--surface-card)" stroke="var(--accent)"/><text x="501" y="101" font-size="15" class="v-ink" text-anchor="middle">材质与色彩</text><text x="501" y="126" font-size="12" class="v-sub" text-anchor="middle">曲线 / 颗粒 / 光晕</text><text x="598" y="116" font-size="18" class="v-sub" text-anchor="middle">→</text><rect x="609" y="70" width="174" height="80" rx="12" fill="var(--surface-card)" stroke="var(--accent)"/><text x="696" y="101" font-size="15" class="v-ink" text-anchor="middle">输出</text><text x="696" y="126" font-size="12" class="v-sub" text-anchor="middle">SDR / HDR / 色域</text><rect x="24" y="175" width="174" height="80" rx="12" fill="var(--surface-card)" stroke="#b98245"/><text x="111" y="206" font-size="15" class="v-ink" text-anchor="middle">多帧 RAW 采集</text><text x="111" y="231" font-size="12" class="v-sub" text-anchor="middle">曝光 / 时间采样</text><text x="208" y="221" font-size="18" class="v-sub" text-anchor="middle">→</text><rect x="219" y="175" width="174" height="80" rx="12" fill="var(--surface-card)" stroke="#b98245"/><text x="306" y="206" font-size="15" class="v-ink" text-anchor="middle">融合与显影</text><text x="306" y="231" font-size="12" class="v-sub" text-anchor="middle">ProRAW / Indigo</text><text x="403" y="221" font-size="18" class="v-sub" text-anchor="middle">→</text><rect x="414" y="175" width="174" height="80" rx="12" fill="var(--surface-card)" stroke="#b98245"/><text x="501" y="206" font-size="15" class="v-ink" text-anchor="middle">重新渲染与风格</text><text x="501" y="231" font-size="12" class="v-sub" text-anchor="middle">可与上游组合</text><text x="598" y="221" font-size="18" class="v-sub" text-anchor="middle">→</text><rect x="609" y="175" width="174" height="80" rx="12" fill="var(--surface-card)" stroke="#b98245"/><text x="696" y="206" font-size="15" class="v-ink" text-anchor="middle">输出</text><text x="696" y="231" font-size="12" class="v-sub" text-anchor="middle">JPEG / HEIF</text><rect x="24" y="280" width="174" height="80" rx="12" fill="var(--surface-card)" stroke="#d27372"/><text x="111" y="311" font-size="15" class="v-ink" text-anchor="middle">已渲染照片</text><text x="111" y="336" font-size="12" class="v-sub" text-anchor="middle">JPEG / HEIF / TIFF</text><text x="208" y="326" font-size="18" class="v-sub" text-anchor="middle">→</text><rect x="219" y="280" width="174" height="80" rx="12" fill="var(--surface-card)" stroke="#d27372"/><text x="306" y="311" font-size="15" class="v-ink" text-anchor="middle">输入解释与校正</text><text x="306" y="336" font-size="12" class="v-sub" text-anchor="middle">色彩空间 / 影调</text><text x="403" y="326" font-size="18" class="v-sub" text-anchor="middle">→</text><rect x="414" y="280" width="174" height="80" rx="12" fill="var(--surface-card)" stroke="#d27372"/><text x="501" y="311" font-size="15" class="v-ink" text-anchor="middle">颜色与空间效果</text><text x="501" y="336" font-size="12" class="v-sub" text-anchor="middle">预设 / LUT / 插件</text><text x="598" y="326" font-size="18" class="v-sub" text-anchor="middle">→</text><rect x="609" y="280" width="174" height="80" rx="12" fill="var(--surface-card)" stroke="#d27372"/><text x="696" y="311" font-size="15" class="v-ink" text-anchor="middle">输出</text><text x="696" y="336" font-size="12" class="v-sub" text-anchor="middle">尺寸 / 颗粒 / 压缩</text><text x="28" y="405" font-size="13" class="v-sub" text-anchor="start">原始 / 融合 DNG 在上游保留，风格成片另行导出；DNG 后缀不保证未经处理。</text></svg></div><p class="v-caption">依据各产品文档整理的管线示意。方框表示功能位置，不是画质等级；真实软件可以跨越多个方框。<a href="#film-ref-S01">[S01]</a> <a href="#film-ref-S02">[S02]</a> <a href="#film-ref-S13">[S13]</a> <a href="#film-ref-S54">[S54]</a></p></div>
 
 ## 4. 同样选了 Portra 400，相纸呢？
 
-SpektraLab 的 macOS 1.3.7 版，初始设置是 Portra 400 配 Supra Endura，还开着自动曝光。按 11 月 8 日留下的记录，指南里的练习用的也是 Portra 400，配的却是 Portra Endura。光是跟着指南做一遍，相纸就已经换过了。[S90](#film-ref-S90) [S83](#film-ref-S83)
+SpektraLab 的 macOS 1.3.7 版，初始设置是 Portra 400 配 Supra Endura，还开着自动曝光。11 月 8 日那版指南的练习用的也是 Portra 400，相纸却换成了 Portra Endura。只记下胶卷的名字，过几天照着调，很可能就调不回去了。[S90](#film-ref-S90) [S83](#film-ref-S83)
 
 彩色负片冲出来，还得想办法得到正像。用什么扫描器、怎么反相，或者用什么放大机、什么相纸，都影响最后的颜色。Mastin 参照的是指定胶片和 Frontier 扫描，Dehancer 的负片参考流程里还有光学放相。[S40](#film-ref-S40) [S68](#film-ref-S68) [S73](#film-ref-S73)
 
-技术上可区分实物标定与过程建模。DxO FilmPack 公开说明了实拍、显影、扫描及颜色颗粒拟合；spektrafilm 则将材料响应和处理步骤写入模型，计算光穿过胶片与相纸后的结果。两者的参数含义与验证方式不同。[S45](#film-ref-S45) [S53](#film-ref-S53)
+DxO 做 FilmPack 时实际拍了一批胶片，显影、扫描，再用得到的图像拟合颜色和颗粒。spektrafilm 把负片和相纸分开建模，给定放大机的光源，就能算出有多少光穿过负片，落到相纸上。[S45](#film-ref-S45) [S53](#film-ref-S53)
 
 下面这组 spektrafilm 样片恰好反过来，后两张固定了相纸，换胶片。
 
@@ -109,27 +109,31 @@ SpektraLab 的 macOS 1.3.7 版，初始设置是 Portra 400 配 Supra Endura，�
 |---|---|---|
 | ![同一拍摄内容的基础渲染](./assets/spektrafilm_v010_baseline.jpeg) | ![Portra 400 与 Endura 组合](./assets/spektrafilm_v010_portra400_endura.jpg) | ![Pro 400H 与 Endura 组合](./assets/spektrafilm_v010_pro400h_endura.jpg) |
 
-*Andrea Volpato 于 2025-02-09 发布的 v0.1.0 示例，摄影署名 Signature Edits／@signatureeditsco。左图是另做的 darktable 渲染。模型吃进去的是关闭 sigmoid、降低曝光防止高光剪裁后导出的 16-bit PNG。[S61](#film-ref-S61)*
+*Andrea Volpato 于 2025-02-09 发布的 v0.1.0 示例，摄影署名 Signature Edits／@signatureeditsco。左图是另做的 darktable 渲染。后两张用同一份 16-bit PNG，导出前关掉了 sigmoid，并调低曝光以免剪掉高光。[S61](#film-ref-S61)*
 
 spektrafilm 延续 agx-emulsion，依次模拟胶片层曝光、染料密度、负片透射、相纸曝光，以及观看或扫描。[S53](#film-ref-S53) [S55](#film-ref-S55) [S56](#film-ref-S56) [S57](#film-ref-S57)
 
 这里有两个地方能加一档曝光。在相机里多曝一档，冲出来的负片上，各层的染料密度就会变。在放大机上多曝一档，变的是到达相纸的光量，负片早就冲好了。附录 C2 里放了 Portra 400 和 Portra Endura 各自的光谱灵敏度和密度曲线。
 
-模型同时依赖数据和假设。部分材料数据尚未公开，需要通用数据或拟合补足；普通 RGB 也无法唯一确定原场景光谱。面对 LED、霓虹等特殊光源时，重建方法的差别尤其值得检验。[S53](#film-ref-S53) [S58](#film-ref-S58) [S66](#film-ref-S66)
+这里有个难处。两盏光谱不同的灯，照在相机上可能得到同一组 RGB，照在胶片上却未必一样。遇上 LED、霓虹灯这样的光源，我很想看看从 RGB 估算光谱这一步，最后会把颜色带偏多少。[S53](#film-ref-S53) [S58](#film-ref-S58) [S66](#film-ref-S66)
 
 ## 5. SpektraLab 里的一张 RAW
 
-SpektraLab 把 spektrafilm 模型做成独立编辑应用。macOS 版将计算移植到 C++ 与 Metal，加入原生界面、RAW 导入与编辑流程。以下实现说明以 2026 年 11 月 8 日核查的 macOS 1.3.7 为准；移动版、Windows 版的实现与成熟度在附录另列。[S82](#film-ref-S82) [S84](#film-ref-S84)
+前面那组样片要先从 darktable 导出 PNG。用 SpektraLab 可以直接打开 RAW，选胶片和相纸。下面看的是 2026 年 11 月 8 日查过的 macOS 1.3.7 版，它把 spektrafilm 的计算移植到了 C++ 和 Metal。移动版和 Windows 版另列在附录 A。[S82](#film-ref-S82) [S84](#film-ref-S84)
 
 {% raw %}
 <div class="v-figure"><a href="/images/film-emulation-spektralab/spektralab_official_workspace.png"><img src="/images/film-emulation-spektralab/spektralab_official_workspace.png" width="2560" height="1440" loading="lazy" decoding="async" alt="SpektraLab 工作区，左侧选中 Portra 160 和 Vision 2383，右侧为输入调整"></a><p class="v-caption">截图取自 1.3.7 仓库，画面里选的是 Portra 160 和 Vision 2383。项目没有标明截图时用的版本。<a href="#film-ref-S93">[S93]</a></p></div>
 {% endraw %}
 
-### RAW 输入与显示对照的不同路径
+<span id="RAW-输入与显示对照的不同路径"></span>
 
-macOS 版使用 Apple RAW 解码器生成线性 ProPhoto RGB，关闭若干亮度增强与局部影调映射后进入模型；Original 对照则采用 Apple 默认显示渲染。因此，界面比较的是同一 RAW 的两条处理路径，而非左侧显示图直接作为右侧模型输入。[S86](#film-ref-S86)
+### Original 显示的是哪一张？
 
-这条流程仍然受输入限制。ProRAW 已经融合的信息不会在这里拆回单帧，JPEG 中被剪掉的高光也不会因增加光谱步骤重新出现。进入模型后，选择胶片、负片曝光、相纸与放相配光，才会逐步确定成片；后面的曝光、白平衡和曲线等 Post-Dev 调整，继续参与最终外观。[S02](#film-ref-S02) [S83](#film-ref-S83)
+切到 Original，看到的是 Apple 默认显影的结果。SpektraLab 给胶片模型准备输入时，照样用 Apple 的 RAW 解码器，却关掉了几项亮度增强和局部影调映射，取出线性 ProPhoto RGB。两张图从解码同一份 RAW 开始就有了差别。[S86](#film-ref-S86)
+
+如果打开的是 ProRAW，手机已经合并的几帧在这里也拆不开。换成 JPEG，剪成一片白的云也找不回原来的层次。[S02](#film-ref-S02)
+
+算完负片曝光和放相配光，还有一组 Post-Dev 调整，包括曝光、白平衡和曲线。到这一步再把照片调亮，负片和相纸的曝光都已经算完了。[S83](#film-ref-S83)
 
 {% raw %}
 <div class="v-figure"><a href="/images/film-emulation-spektralab/spektralab_official_halation.png"><img src="/images/film-emulation-spektralab/spektralab_official_halation.png" width="1386" height="1400" loading="lazy" decoding="async" alt="SpektraLab 城市景观的左右对照，天空颗粒和建筑边缘都有变化"></a><p class="v-caption">SpektraLab 官方示例。沿着楼顶看，边缘、天色和颗粒一起变了。缺少原片和配方，没法单独看出光晕加了多少。<a href="#film-ref-S93">[S93]</a></p></div>
@@ -147,27 +151,27 @@ macOS 版使用 Apple RAW 解码器生成线性 ProPhoto RGB，关闭若干亮�
 
 ## 6. 颗粒尺度、空间扩散与处理顺序
 
-颗粒观感取决于底片画幅、放大倍率与观看距离。相同底片放大到不同输出尺寸，颗粒可见性便可能变化，因此不能将其简化为固定强度的噪点层。
+我觉得 Kodak 这张表里最有意思的是两个 37。用 Portra 400 拍，135 底片印到 4×6 英寸，印相颗粒指数（PGI）是 37。换成 120 的 6×6 底片，印到 8×10 英寸才是 37。底片大了，同样印一张 8×10 英寸的照片，放大的倍数就小了。[S65](#film-ref-S65)
 
-Kodak 的 Portra 400 资料给出了印相颗粒指数 PGI：在规定观看条件下，135 底片制作 4×6 英寸印相时为 37，放大到 16×20 英寸时为 89；120 底片达到同样印相尺寸，需要的放大倍率较小，对应指数也较低。[S65](#film-ref-S65)
+再看同一行，135 印到 16×20 英寸，PGI 就到了 89。表里的照片都放在大约 14 英寸远的地方看，换个观看距离，颗粒的观感也会变。
 
 <div class="v-figure film-chart"><p class="v-scroll-hint">左右滑动查看完整图表；键盘聚焦后可用方向键。</p><div class="v-chart-viewport" tabindex="0" role="region" aria-label="可横向滚动的图表"><svg viewBox="0 0 800 420" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Portra 400：画幅、放大与颗粒观感"><text x="28" y="32" font-size="20" class="v-ink" text-anchor="start">Portra 400：画幅、放大与颗粒观感</text><text x="74" y="64" font-size="13" class="v-sub" text-anchor="start">Print Grain Index（感知指标）</text><path d="M74 320.00H754" class="v-grid" fill="none"/><text x="62" y="325.0" font-size="12" class="v-muted" text-anchor="end">0</text><path d="M74 262.50H754" class="v-grid" fill="none"/><text x="62" y="267.5" font-size="12" class="v-muted" text-anchor="end">25</text><path d="M74 205.00H754" class="v-grid" fill="none"/><text x="62" y="210.0" font-size="12" class="v-muted" text-anchor="end">50</text><path d="M74 147.50H754" class="v-grid" fill="none"/><text x="62" y="152.5" font-size="12" class="v-muted" text-anchor="end">75</text><path d="M74 90.00H754" class="v-grid" fill="none"/><text x="62" y="95.0" font-size="12" class="v-muted" text-anchor="end">100</text><text x="74.0" y="343" font-size="13" class="v-sub" text-anchor="middle">4×6</text><text x="414.0" y="343" font-size="13" class="v-sub" text-anchor="middle">8×10</text><text x="754.0" y="343" font-size="13" class="v-sub" text-anchor="middle">16×20</text><text x="414" y="370" font-size="13" class="v-sub" text-anchor="middle">印相尺寸（英寸） · 观看距离 14 英寸</text><path d="M74.00,234.90 L414.00,184.30 L754.00,115.30 " fill="none" stroke="var(--accent)" stroke-width="2.6"/><circle cx="74.00" cy="234.90" r="4" fill="var(--accent)"/><circle cx="414.00" cy="184.30" r="4" fill="var(--accent)"/><circle cx="754.00" cy="115.30" r="4" fill="var(--accent)"/><path d="M80 397h24" stroke="var(--accent)" stroke-width="3"/><text x="110" y="402" font-size="12" class="v-sub" text-anchor="start">135 · 24×36 mm</text><path d="M74.00,262.50 L414.00,234.90 L754.00,184.30 " fill="none" stroke="#b98245" stroke-width="2.6"/><circle cx="74.00" cy="262.50" r="4" fill="#b98245"/><circle cx="414.00" cy="234.90" r="4" fill="#b98245"/><circle cx="754.00" cy="184.30" r="4" fill="#b98245"/><path d="M315 397h24" stroke="#b98245" stroke-width="3"/><text x="345" y="402" font-size="12" class="v-sub" text-anchor="start">120 · 6×6 cm</text></svg></div><p class="v-caption">重绘 Kodak E-4050 的 PGI 表。测量条件包括约 14 英寸观看距离和漫射印相；约 25 是颗粒可见阈值。厂家将约 4 个指数单位作为 90% 观察者的一个可辨差异。图中只连接 135 与 120 的确切值；4×5 的 <code>&lt;25</code> 是范围值，未在图中连线，CSV 保留原值。<a href="#film-ref-S65">[S65]</a></p></div>
 
-数字颗粒需要与裁切和输出尺寸共同设定。大图缩小可能平均掉细颗粒，缩图后再按像素生成则改变纹理尺度。因此，各软件的“颗粒强度 30”不具有可直接比较的材料含义。
+比如我要把一张宽 6000 像素的照片缩到 1500 像素发在这里。先加颗粒再缩图，原来横跨 4 个像素的颗粒，缩完只剩下 1 个像素宽，更细的可能就被平均掉了。先缩图再加同样宽的颗粒，读者看到的还是 4 个像素。光说颗粒强度调到了 30，连这两种情况都分不出来。
 
-除了大小，还要看颗粒怎样随亮度变化、不同颜色通道如何相关、细节是否被纹理吞没。公开研究既有随机几何模型，也有用学习方法加速颗粒生成的路线；这里的学习模型可以只处理材质，不必改写照片中的物体。[S69](#film-ref-S69) [S71](#film-ref-S71)
+比较天空和树影，可以看颗粒怎样随明暗变化，树叶原来的纹理还能看清多少。再拆开三个颜色通道，看各通道里的颗粒有多大相关性。有人用随机几何模型生成颗粒，也有人训练网络来加速这一步。[S69](#film-ref-S69) [S71](#film-ref-S71)
 
-光晕则涉及像素之间的关系。Halation 参考的是光在感光材料及相关结构中返回、扩散后造成的额外曝光；Bloom／Diffusion 常用来描述强光向周围散射的外观。评估它们时，要观察光晕从多亮开始出现、扩散多远，以及小点光源和大面积亮区是否被合理区分。[S28](#film-ref-S28) [S38](#film-ref-S38) [S58](#film-ref-S58)
+拍夜景时我还会看灯的边缘。光穿过感光层又反射回来，周围跟着多曝了一点，这种光晕叫 Halation。Bloom 和 Diffusion 常用来描述强光向周围散开的样子。把远处一点车灯和近处整块发亮的招牌放在一起，便能比较光晕从多亮开始出现，向外扩散多远。[S28](#film-ref-S28) [S38](#film-ref-S38) [S58](#film-ref-S58)
 
-空间扩散与非线性影调处理的次序也影响结果。强光先扩散再压缩，与对已压缩 JPEG 施加柔光未必产生相同边缘；颗粒和缩图、曝光和影调映射同样不能默认交换顺序。
+这里也有先后之分。两盏灯亮度差了几档，存成 JPEG 时可能都剪成了同样的白。此时再加柔光，单看灯芯的像素值，已经分不出哪一盏更亮。要是先算扩散，亮的那盏灯能给周围多贡献一些光。附录 C5 用一条简单的曲线算了另一个例子，看看把曝光调整放在影调映射前后各会得到什么。
 
 <span id="6-到了电脑上，预设、LUT-和插件各接管什么？"></span>
 
 ## 7. 预设、Profile、LUT 与插件的能力边界
 
-先从 Lightroom 里最常见的两个名字说起。**预设保存一组开发设置**，让曝光、曲线、色彩、颗粒或蒙版等参数快速复用；**Profile 参与颜色与明暗的解释**，可以提供更复杂的映射，而不必把常规滑块改成一套固定值。不同文件即使都以 XMP 保存，作用也未必相同。[S34](#film-ref-S34) [S35](#film-ref-S35) [S36](#film-ref-S36)
+在 Lightroom 里套一个预设，曝光滑块可能跟着动了。换一个 Profile，画面明暗也变了，滑块却还在原位。**预设**能记住一组调整，包括曝光、曲线、色彩、颗粒和蒙版。**Profile** 决定一组输入值怎样映射到颜色和明暗。两者都可以存成 XMP。[S34](#film-ref-S34) [S35](#film-ref-S35) [S36](#film-ref-S36)
 
-RNI 主要以 Profile 组织胶片颜色；Mastin 提供围绕特定扫描参照调整曝光、白平衡的预设流程；Cobalt 则先使用相机专属标定数据，再选择目标渲染。这些产品适合把大量照片的编辑留在现有 RAW 宿主里。[S48](#film-ref-S48) [S49](#film-ref-S49) [S50](#film-ref-S50)
+RNI 把胶片颜色做成 Profile。用 Mastin 的预设，还要对着指定的扫描样片调曝光和白平衡。装 Cobalt 时则要先找对自己相机的标定包，才能在这个基础上选想要的颜色。[S48](#film-ref-S48) [S49](#film-ref-S49) [S50](#film-ref-S50)
 
 ### LUT 的颜色映射范围
 
@@ -177,25 +181,25 @@ RNI 主要以 Profile 组织胶片颜色；Mastin 提供围绕特定扫描参照
 
 拿到一张 LUT，光看它是 33³ 还是 65³，分不出里面的颜色是手调的、拍色卡量的，还是用材料模型算的。
 
-### 空间效果的处理要求
+<span id="空间效果的处理要求"></span>
 
-DxO FilmPack、Dehancer 等工具将颜色与颗粒、光晕等处理组织在一起。选择时，除了外观，也要看接收什么输入：例如 FilmPack 的独立程序与 PhotoLab 集成可以处理支持的 RAW，Photoshop／Lightroom Classic 插件入口则是 JPEG 或 TIFF。[S45](#film-ref-S45) [S46](#film-ref-S46) [S40](#film-ref-S40) [S41](#film-ref-S41)
+### 插件拿到的还是 RAW 吗？
 
-Adobe 自己也在扩展这部分能力。Camera Raw 18.6 已加入 Diffusion、Bloom、Halation；一次 Glow 选择一个 Style，蒙版可调整 Amount，其他相关参数仍全局共享。这让许多空间效果可以留在 ACR 内完成。其他 Lightroom 客户端是否支持，要按各自版本确认。[S38](#film-ref-S38) [S39](#film-ref-S39) [S72](#film-ref-S72)
+DxO FilmPack、Dehancer 把调色和颗粒、光晕等处理放在了一起。就拿 FilmPack 来说，单独打开它，或在 PhotoLab 里用它，都能处理它支持的 RAW。从 Photoshop 或 Lightroom Classic 调用插件，传过去的已经是 JPEG 或 TIFF 了。[S45](#film-ref-S45) [S46](#film-ref-S46) [S40](#film-ref-S40) [S41](#film-ref-S41)
 
-手机与桌面之间也有一条实用连接。No Fusion 支持导入 LUT，官方还提供从 Lightroom 调色生成 LUT 的方法。这可以迁移适合写入颜色表的部分；RAW 相机标定、蒙版、颗粒和光晕仍要由对应流程承担。[S15](#film-ref-S15)
+如果只想加一点光晕，用 Camera Raw 18.6 就能做。在 Glow 里从 Diffusion、Bloom 和 Halation 中选一种 Style。要让招牌的光晕弱些，可以用蒙版调 Amount，其他参数仍然整张图共用。[S38](#film-ref-S38) [S39](#film-ref-S39) [S72](#film-ref-S72)
 
-跨软件传递还需统一色彩空间与编码。16-bit TIFF 可能已经完成显影，面向编码 sRGB 的 LUT 也不能直接处理线性 RGB。输入解释不一致时，颜色差异无法可靠归因于目标模型。[S42](#film-ref-S42) [S43](#film-ref-S43) [S54](#film-ref-S54) [S70](#film-ref-S70)
+按 No Fusion 的官方教程，可以在 Lightroom 里调好颜色，做成 LUT，导回手机拍照用。上面给招牌画的蒙版、光晕和颗粒都带不回去，相机的 RAW 标定也得另做。[S15](#film-ref-S15)
+
+还得看做表时用的色彩空间和编码。给 sRGB 编码值做的表，直接拿线性 RGB 去查，连中灰都会查到别处。只看 16-bit TIFF 这几个字，也不知道照片用的哪种编码。[S42](#film-ref-S42) [S43](#film-ref-S43) [S54](#film-ref-S54) [S70](#film-ref-S70)
 
 <span id="7-回到拍摄：先找出自己想改变的那一步"></span>
 
 ## 8. 回到 Gloam
 
-要拿 Gloam 和 SpektraLab 处理同一张照片，得从 Gloam 拍起。两边能做的事差得挺远。SpektraLab 连相纸都能换，Gloam 则要我先挑一台虚拟相机，没法随便从相册导一张进去试。[S08](#film-ref-S08) [S09](#film-ref-S09) [S82](#film-ref-S82)
+要让 Gloam 和 SpektraLab 各调一遍同一张照片，得先用 Gloam 拍。它没法随便从相册导一张照片进去试。[S08](#film-ref-S08) [S09](#film-ref-S09) [S82](#film-ref-S82)
 
-我想挑一张喜欢的 Gloam 成片，看看 SpektraLab 用默认设置会给出什么，再给自己一点时间调一版。
-
-第一步就有个问题。拍完以后，我能从 Gloam 导出这张照片对应的原片，而且 SpektraLab 正好读得进去吗？
+下次碰到一张自己喜欢的 Gloam 成片，我想试试能不能导出对应的原片，在 SpektraLab 里打开。能打开的话，就先用默认的 Portra 400 和 Supra Endura 出一张，再给自己一点时间慢慢调一张。三张摆在一起，看看我还会不会选 Gloam。
 
 ---
 

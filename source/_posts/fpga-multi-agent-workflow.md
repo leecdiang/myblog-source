@@ -32,12 +32,12 @@ mathjax: false
 
 加一项新功能，我一般先在这里和它商量软硬件怎么分工，哪些模块能接着用，接口要不要改。同样的功能往往有好几种做法，选哪一种，还得看这块 FPGA 剩多少资源，时序有多紧。我定下方案和验收条件，再和主 Agent 一起把工作分给两边。
 
-假如这次改了接口，我会特意叮嘱一句，“复位后的第一笔数据得单独测一下。”这句话发给 EDA 端就行。至于板上能不能看出这笔数据对不对，我得先问问测试端。
+比如要改接口，我会跟 EDA 端说“复位后的第一笔数据得单独测一下”。换到测试机那边，我得先问清楚，软件能读到这笔数据吗？
 
 {% raw %}
 <div class="v-figure"><a href="/images/fpga-multi-agent-workflow/workflow.zh-CN.png" target="_blank" rel="noopener"><img src="/images/fpga-multi-agent-workflow/workflow.zh-CN.png" alt="工程师确定需求和验收条件，主 Agent 协调设计和测试两端。RTL 实现经仿真、回归、编译和时序检查后交付上板，工程师分项验收并归档。" loading="lazy"></a><p class="v-caption">图 1｜<a href="https://leecdiang.com/fpga-multi-agent-workflow/#workflow-zh">FPGA 研发的三方协作流程</a>。点击图片查看原图。</p></div>
 <details><summary>三个 Agent 的分工表</summary>
-<div class="v-figure"><a href="/images/fpga-multi-agent-workflow/roles.zh-CN.png" target="_blank" rel="noopener"><img src="/images/fpga-multi-agent-workflow/roles.zh-CN.png" alt="主 Agent 组织实验，EDA 端负责设计、验证和编译，测试端负责板上功能、性能和稳定性测试。每项工作都附有相应的记录要求。" loading="lazy"></a><p class="v-caption">图 2｜<a href="https://leecdiang.com/fpga-multi-agent-workflow/#roles-zh">三个 Agent 的分工</a>。中间是给各个会话的问题，右边是要带回来的记录。</p></div>
+<div class="v-figure"><a href="/images/fpga-multi-agent-workflow/roles.zh-CN.png" target="_blank" rel="noopener"><img src="/images/fpga-multi-agent-workflow/roles.zh-CN.png" alt="主 Agent 组织实验，EDA 端负责设计、验证和编译，测试端负责板上功能、性能和稳定性测试。每项工作都附有相应的记录要求。" loading="lazy"></a><p class="v-caption">图 2｜<a href="https://leecdiang.com/fpga-multi-agent-workflow/#roles-zh">三个 Agent 的分工</a>。看定向验证那一行。要是第一笔就错了，我得知道检查器在哪一拍读到了什么，按约定又该是多少。</p></div>
 </details>
 {% endraw %}
 
@@ -86,7 +86,7 @@ EDA 这边，接口定好就可以分头写 RTL 和 testbench（测试平台）�
 </div>
 {% endraw %}
 
-定向验证和全量回归用的可能是同一个仿真器，我还是把它们分开了。拿前面那笔数据来说，定向仿真通过了，我想知道检查器有没有在复位解除后真的比过第一笔数据。回归全过了，我会先去翻用例清单。要是新加的那条压根没进清单，跑一晚上也能全绿。
+定向验证和全量回归用的可能是同一个仿真器，我还是把它们分开了。定向仿真通过了，我会去看检查器有没有漏掉复位解除后的第一笔数据。回归全过了，我会先翻用例清单。要是新加的那条没进清单，跑一晚上也能全绿。
 
 测试端只用一个 `munic400-test`，里面分了六种用法。无论测什么，开头都得认准机器、板卡、镜像和驱动，换一次环境就要重新核对。这段我只想维护一份。
 

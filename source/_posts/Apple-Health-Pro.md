@@ -21,7 +21,7 @@ image_width: wide
 ---
 
 {% note primary %}
-有用户的 `导出.xml` 超过了 13 GB。碰上一个 XML 里不该出现的字符 `\x0b`，总不能为了删掉这一个字节，先把十几 GB 全读进内存。
+有用户的 `导出.xml` 超过了 13 GB。文件里偶尔混进一个垂直制表符 `\x0b`，XML 解析器读到这里就停了。为了删掉这一个字节，得先把十几 GB 全读进内存吗？
 {% endnote %}
 
 <!-- more -->
@@ -42,7 +42,7 @@ image_width: wide
 
 在 `IDENTIFIED SOURCES` 勾选要保留的设备或 App，在 `Date range` 选起止日期。v8.6.0 按记录开始时间的日期筛选，首尾两天都算。
 
-勾选 `Mask Device Names` 后，各个来源会分别改成 `AppleHealthPro_Device_01`、`AppleHealthPro_Device_02` 等。时间和数值还在，分享文件前记得检查这几列。
+勾选 `Mask Device Names` 后，各个来源会分别改成 `AppleHealthPro_Device_01`、`AppleHealthPro_Device_02` 等。程序[在筛选之后才给来源编号](https://github.com/leecdiang/Apple-Health-Pro/blob/v8.6.0/health_app.py#L160-L175)，换个日期范围重新导出，两个文件里的 `Device_01` 可能指向不同设备。时间和数值仍然保留，分享前记得检查这几列。
 
 点击 `EXECUTE EXPORT`，CSV 就保存在 ZIP 所在的目录里。换条件重导前，先把上次的 CSV 移走。同名文件会被覆盖，多出来的旧分卷还会留在原处。
 
@@ -50,13 +50,17 @@ image_width: wide
 
 ### 第三步：查看分类后的文件
 
-比如想查这几个月哪天没记上步数，打开 `3_Daily_Activity.csv`。如果日志里说拆成了两卷，就把这次导出的 `_Part1` 和 `_Part2` 一起算。用数据透视表就能查，也可以这样问模型。
+比如想查这几个月哪天没记上步数，打开 `3_Daily_Activity.csv`。如果日志里说拆成了两卷，就把这次导出的 `3_Daily_Activity_Part1.csv` 和 `3_Daily_Activity_Part2.csv` 合起来看。用数据透视表就能查，也可以这样问模型。
 
 > 只看 `type` 为 `HKQuantityTypeIdentifierStepCount` 的记录。按 `sourcename` 分组，取 `startdate` 的前十位作日期，统计每个来源每天有几条记录。对照我选的起止日期，列出各来源缺记录的日子。
 
 一天没有记录，跟有一条记录写着 0 步，是两回事。如果从某一天起所有来源一起断了，先核对原始导出。[v8.6.0 的解析循环](https://github.com/leecdiang/Apple-Health-Pro/blob/v8.6.0/health_app.py#L95-L136)遇到 `ParseError` 会停下来，已经读到的那部分却仍然能导出。
 
-[v8.6.0 的分类代码](https://github.com/leecdiang/Apple-Health-Pro/blob/v8.6.0/health_app.py#L178-L219)逐组匹配 `type` 里的关键词。比如 `RunningPower` 里的 `running` 也能命中第 11 组。各组有重叠，不能把 15 个文件的行数加起来当原始记录数。没有匹配的组不生成文件。
+再打开第 11 组的 `11_Workouts_Training.csv`，同一列 `value` 里既可能有运动时长，也可能有跑步功率。
+
+先看[这三列是怎么填的](https://github.com/leecdiang/Apple-Health-Pro/blob/v8.6.0/health_app.py#L103-L124)。遇到 `Workout`，`type` 取自 `workoutActivityType`，`value` 和 `unit` 存的是运动时长和时长单位。遇到普通的 `Record`，三列就照抄原来的类型、数值和单位。
+
+[分类代码](https://github.com/leecdiang/Apple-Health-Pro/blob/v8.6.0/health_app.py#L178-L219)按关键词逐组匹配，`RunningPower` 既命中第 8 组的 `runningpower`，又命中第 11 组的 `running`。所以算时长得先挑出相应的运动记录，统一单位。统计总记录数时，直接把各文件的行数相加又会重复计算。没有匹配记录的组不生成文件。
 
 | 序号 | 分类 | 文件名（未分卷） | 匹配示例 |
 | :----: | :--------------------------------- | :--------------------------- | :------------------------------- |
@@ -78,7 +82,7 @@ image_width: wide
 
 ## 十几 GB 的 XML 怎么读
 
-XML 偶尔会混进一个垂直制表符（`\x0b`）。最省事的写法是 `f.read().replace(b'\x0b', b'')`，可等到 `replace` 有机会动手，整个文件已经在内存里了。
+直接写 `f.read().replace(b'\x0b', b'')`，Python 会先执行 `f.read()`，把解压后的整个 XML 读进内存，接着才开始替换。
 
 我在 [v8.4.0](https://github.com/leecdiang/Apple-Health-Pro/blob/v8.4.0/health_app.py) 里给压缩包里的文件流套了一层 `CleanStream`。`iterparse` 要读多少，就清理多少。下面是它的 `read` 方法。
 
@@ -105,7 +109,9 @@ def read(self, size=-1):
 
 每读完一条有来源的 `Record` 或 `Workout`，程序都会往 `attribute_list` 里添一个字典。等解析结束，再把这份列表转成 pandas 的 DataFrame。
 
-三千万条记录里，心率的值会变，`type`、`unit` 和来源名却来来回回就那么几种。我用 `sys.intern()` 让相同的字符串共用一份，解析完再调一次 `gc.collect()`。列表还引用着的那些字典，调多少次垃圾回收也收不走。
+三千万条记录里，心率的值会变，`type`、`unit` 和来源名却有大量重复。我用 `sys.intern()` 让相同的字符串共用一份。
+
+解析完我还调了一次 `gc.collect()`。这时 `attribute_list` 仍然引用着每一条记录的字典，垃圾回收释放不了它们。构造 DataFrame 时，新表和旧列表会同时占用内存。
 
 ![活动监视器里 HealthPro 占用 6.33 GB 内存](Apple-Health-Pro-20260407.png)
 

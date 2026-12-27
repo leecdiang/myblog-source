@@ -14,7 +14,7 @@ tags:
 image_width: narrow
 ---
 
-这一路每天都要开车。数码相机也带了，实在没气力拍了再选、再修。
+这一路每天都要开车。数码相机也带了，实在没气力再去拍照、选片、修图。
 
 ![](polaroid-636-northwest-20260604.png)
 ![](polaroid-636-northwest-20260604-1.png)

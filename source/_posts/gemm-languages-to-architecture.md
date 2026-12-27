@@ -8,11 +8,11 @@ mathjax: true
 etoc: true
 toc:
   max_depth: 2
-description: "同一个 C 文件里，Clang 把两个 j 循环向量化了，偏偏跳过了 k 循环。再看看 NumPy 的一行 A @ B，乘加又交给了谁？"
+description: "同一个 C 文件里，Clang 把两个 j 循环向量化了，跳过了 k 循环。换成 NumPy 的一行 A @ B，乘加又交给了谁？"
 ---
 
 {% note primary %}
-一行有 1024 个双精度数，内层循环换个变量，读 B 的步长就从 8192 字节变成了 8 字节。可原来只写一次的 C，怎么又得反复读写了？
+矩阵每行有 1024 个双精度数。把内层循环从 k 换成 j，读 B 的步长就从 8192 字节变成了 8 字节。再看 C，原来每个元素算完才写一次，现在得反复更新一整行。
 {% endnote %}
 
 <!-- more -->
@@ -91,7 +91,7 @@ B[k,0] → B[k,1] → B[k,2] → B[k,3] → ...
 
 连续访问有利于硬件预取，也更容易满足编译器生成 SIMD 指令所需的规则访问条件。
 
-代价也在这儿。`i-j-k` 用一个 `sum` 累加到底，最后给 C 写一次。`i-k-j` 先清零，再把 C 的同一行反复读出来更新。要是这一行在缓存里待不住，就可能多跑好几趟主存。换成按列存放的 Fortran 数组，连续的方向也跟着换了。
+`i-j-k` 的内层只更新一个 `sum`，`i-k-j` 则要先清零 C，每换一个 k 就把 C 的当前行更新一遍。N = 1024 时，这一行有 8 KiB。前后两次更新之间，B 的数据也在往缓存里进，C 要是被挤出去，就得重新读。换成按列存放的 Fortran 数组，连续的方向也跟着换了。
 
 ### 3. 编译器改了哪一层
 
@@ -113,7 +113,9 @@ cc -O3 -march=native -std=c11 -D_POSIX_C_SOURCE=200809L \
 | 第 39 行，`matmul_ikj` | j | 向量宽度 2，交错数 4 |
 | 第 53 行，`matmul_blocked` | j | 向量宽度 2，交错数 4 |
 
-第 28 行每次都要用上一次的 `sum`。第 39 行相邻两次迭代更新的是 C 的两列，可以并排算。这次 Clang 把两个双精度数编成一组，再交错处理四组。换一层循环，访存步长变了，执行乘加的指令也跟着变了。
+第 39 行相邻两次迭代更新的是 C 的两列，可以并排算。这次 Clang 把两个双精度数编成一组，再交错处理四组。
+
+第 28 行每次都要用上一次的 `sum`。这种把一串数加到一起的操作叫归约。LLVM 在 AArch64 上也能生成[保持浮点加法顺序的向量归约](https://llvm.org/docs/Vectorizers.html#reductions)。这次报告给的理由是成本模型估计不划算。
 
 同一次复核还跑了 N = 37、128、512，每种实现预热后各计 9 次。脚本用 `i-j-k` 作参照，另两版最后一次输出的最大绝对误差都为 0。分块版每块边长是 32，N = 37 时还能检查最后 5 行和 5 列有没有算漏。当时机器上有其他重负载，耗时波动很大，这里只列编译和数值检查结果。
 
@@ -218,7 +220,7 @@ for name, fn, repeat in [
           f"max_ms={max(samples_ms):.3f}, median_gflops={gflops:.3f}")
 ```
 
-下载包里的 `scripts/benchmark_python.py` 默认两边各计 5 次，具体参数见[随包说明](/2026/11/03/gemm-languages-to-architecture/reproduce/README.md)。要限制 BLAS 线程数，可以按后端设置环境变量。
+下载包里的 `scripts/benchmark_python.py` 默认两边各计 5 次，具体参数见[随包说明](/2026/11/03/gemm-languages-to-architecture/reproduce/README.md)。下面改成各计 9 次，并给几种常见的 BLAS 后端设置线程数上限。
 
 ```bash
 OPENBLAS_NUM_THREADS=1 \
@@ -246,9 +248,9 @@ Python 循环、NumPy 和 C 最后会走到哪段机器码？用 BLAS 做通用�
 | Julia | 运行时 JIT 编译与类型特化 | 类型稳定性、编译热身、循环优化 |
 | Java | JVM 执行与热点 JIT 编译 | 预热、数组布局、边界检查、向量化 |
 
-Python 和 C 若调用同一版本 OpenBLAS，并保持输入布局、线程和调用条件一致，可能进入相同机器码内核。对足够大的矩阵，入口调用成本相对于计算时间的占比可以很低。
+假如 NumPy 的 `A @ B` 比开头那段 C 快，我会先把 C 的三重循环也换成一次 BLAS 调用。两边要是链接同一版 OpenBLAS，布局、线程数和调用参数也一样，就有可能跑到同一段机器码。矩阵足够大时，入口处的调用开销只占总耗时的很小一部分。
 
-反过来，同样是 C，前面两个循环生成的指令已经不同了。继续改程序，我想先解决 `i-k-j` 留下的那个问题。能不能在刚更新过的 C 被挤出缓存以前，多用几次？
+要是接着优化手写的 C 循环，我想先解决 `i-k-j` 留下的那个问题。能不能趁 C 还在缓存里，多用几次？
 
 ## 四、Blocking：围绕存储层次组织数据复用
 
@@ -295,11 +297,7 @@ $$</div>{% endraw %}
 
 ### 2. 寄存器级 Micro-kernel
 
-高性能 BLAS 还会进一步组织寄存器级复用。
-
-Packing 将 A、B 的部分数据转换为适合微内核读取的连续布局，Micro-kernel 则将小规模 C 子块保留在寄存器中累加。
-
-微内核可以抽象为：
+高性能 BLAS 的外层循环安排哪些块留在缓存里。再往里，Packing 把 A、B 的一部分重新排成连续的数据，方便微内核（Micro-kernel）读取。下面这段伪代码里，留在寄存器里反复更新的只有 C 的一小块。
 
 ```text
 Load A panel
@@ -409,17 +407,11 @@ sum = fma(a1, b1, sum);
 sum = fma(a2, b2, sum);
 ```
 
-每次更新依赖前次结果，形成串行数据依赖。
-
-即使存在多个 FMA 单元，可发射操作的数量也可能受依赖链延迟限制。
-
-多个独立累加器能够提供并行就绪操作，使不同 FMA 同时处于执行流水线中。
+第二条 FMA 的第三个操作数是第一条的结果。旁边就算空着一个 FMA 单元，也得等 `sum` 算出来。所以 GEMM 微内核常常同时算 C 的几列，给每列单独留一个累加器。等第一列结果的工夫，就能算第二列。
 
 {% raw %}
 <div class="v-figure v-chart-scroll"><p class="v-scroll-hint">左右滑动查看完整图表；键盘聚焦后可用方向键。</p><div class="v-chart-viewport" tabindex="0" role="region" aria-label="串行 FMA 依赖链与独立累加器"><svg role="img" aria-label="串行 FMA 依赖链与独立累加器" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 721.08 353.556" xmlns="http://www.w3.org/2000/svg" version="1.1">    <defs>     </defs>  <g id="fig03_fma_ilp-figure_1">   <g id="fig03_fma_ilp-patch_1">    <path d="M 0 353.556  L 721.08 353.556  L 721.08 0  L 0 0  z " style="fill: var(--surface-card)"/>   </g>   <g id="fig03_fma_ilp-axes_1">    <g id="fig03_fma_ilp-patch_2">     <path d="M 56.43 145.4544  L 112.23 145.4544  Q 118.368 145.4544 118.368 139.356  L 118.368 109.4184  Q 118.368 103.32 112.23 103.32  L 56.43 103.32  Q 50.292 103.32 50.292 109.4184  L 50.292 139.356  Q 50.292 145.4544 56.43 145.4544  z " clip-path="url(#fig03_fma_ilp-pe88b1c46f4)" style="fill: color-mix(in srgb, var(--chart-amber) 18%, var(--surface-card)); stroke: var(--chart-amber); stroke-width: 1.4; stroke-linejoin: miter"/>    </g>    <g id="fig03_fma_ilp-patch_3">     <path d="M 128.97 145.4544  L 184.77 145.4544  Q 190.908 145.4544 190.908 139.356  L 190.908 109.4184  Q 190.908 103.32 184.77 103.32  L 128.97 103.32  Q 122.832 103.32 122.832 109.4184  L 122.832 139.356  Q 122.832 145.4544 128.97 145.4544  z " clip-path="url(#fig03_fma_ilp-pe88b1c46f4)" style="fill: color-mix(in srgb, var(--chart-amber) 18%, var(--surface-card)); stroke: var(--chart-amber); stroke-width: 1.4; stroke-linejoin: miter"/>    </g>    <g id="fig03_fma_ilp-patch_4">     <path d="M 201.51 145.4544  L 257.31 145.4544  Q 263.448 145.4544 263.448 139.356  L 263.448 109.4184  Q 263.448 103.32 257.31 103.32  L 201.51 103.32  Q 195.372 103.32 195.372 109.4184  L 195.372 139.356  Q 195.372 145.4544 201.51 145.4544  z " clip-path="url(#fig03_fma_ilp-pe88b1c46f4)" style="fill: color-mix(in srgb, var(--chart-amber) 18%, var(--surface-card)); stroke: var(--chart-amber); stroke-width: 1.4; stroke-linejoin: miter"/>    </g>    <g id="fig03_fma_ilp-patch_5">     <path d="M 274.05 145.4544  L 329.85 145.4544  Q 335.988 145.4544 335.988 139.356  L 335.988 109.4184  Q 335.988 103.32 329.85 103.32  L 274.05 103.32  Q 267.912 103.32 267.912 109.4184  L 267.912 139.356  Q 267.912 145.4544 274.05 145.4544  z " clip-path="url(#fig03_fma_ilp-pe88b1c46f4)" style="fill: color-mix(in srgb, var(--chart-amber) 18%, var(--surface-card)); stroke: var(--chart-amber); stroke-width: 1.4; stroke-linejoin: miter"/>    </g>    <g id="fig03_fma_ilp-patch_6">     <path d="M 391.23 129.9312  L 452.61 129.9312  Q 457.632 129.9312 457.632 124.9416  L 457.632 99.4392  Q 457.632 94.4496 452.61 94.4496  L 391.23 94.4496  Q 386.208 94.4496 386.208 99.4392  L 386.208 124.9416  Q 386.208 129.9312 391.23 129.9312  z " clip-path="url(#fig03_fma_ilp-pe88b1c46f4)" style="fill: color-mix(in srgb, var(--chart-blue) 18%, var(--surface-card)); stroke: var(--chart-blue); stroke-width: 1.2; stroke-linejoin: miter"/>    </g>    <g id="fig03_fma_ilp-patch_7">     <path d="M 478.278 129.9312  L 539.658 129.9312  Q 544.68 129.9312 544.68 124.9416  L 544.68 99.4392  Q 544.68 94.4496 539.658 94.4496  L 478.278 94.4496  Q 473.256 94.4496 473.256 99.4392  L 473.256 124.9416  Q 473.256 129.9312 478.278 129.9312  z " clip-path="url(#fig03_fma_ilp-pe88b1c46f4)" style="fill: color-mix(in srgb, var(--chart-blue) 18%, var(--surface-card)); stroke: var(--chart-blue); stroke-width: 1.2; stroke-linejoin: miter"/>    </g>    <g id="fig03_fma_ilp-patch_8">     <path d="M 565.326 129.9312  L 626.706 129.9312  Q 631.728 129.9312 631.728 124.9416  L 631.728 99.4392  Q 631.728 94.4496 626.706 94.4496  L 565.326 94.4496  Q 560.304 94.4496 560.304 99.4392  L 560.304 124.9416  Q 560.304 129.9312 565.326 129.9312  z " clip-path="url(#fig03_fma_ilp-pe88b1c46f4)" style="fill: color-mix(in srgb, var(--chart-blue) 18%, var(--surface-card)); stroke: var(--chart-blue); stroke-width: 1.2; stroke-linejoin: miter"/>    </g>    <g id="fig03_fma_ilp-patch_9">     <path d="M 391.23 179.8272  L 452.61 179.8272  Q 457.632 179.8272 457.632 174.8376  L 457.632 149.3352  Q 457.632 144.3456 452.61 144.3456  L 391.23 144.3456  Q 386.208 144.3456 386.208 149.3352  L 386.208 174.8376  Q 386.208 179.8272 391.23 179.8272  z " clip-path="url(#fig03_fma_ilp-pe88b1c46f4)" style="fill: color-mix(in srgb, var(--chart-teal) 18%, var(--surface-card)); stroke: var(--chart-teal); stroke-width: 1.2; stroke-linejoin: miter"/>    </g>    <g id="fig03_fma_ilp-patch_10">     <path d="M 478.278 179.8272  L 539.658 179.8272  Q 544.68 179.8272 544.68 174.8376  L 544.68 149.3352  Q 544.68 144.3456 539.658 144.3456  L 478.278 144.3456  Q 473.256 144.3456 473.256 149.3352  L 473.256 174.8376  Q 473.256 179.8272 478.278 179.8272  z " clip-path="url(#fig03_fma_ilp-pe88b1c46f4)" style="fill: color-mix(in srgb, var(--chart-teal) 18%, var(--surface-card)); stroke: var(--chart-teal); stroke-width: 1.2; stroke-linejoin: miter"/>    </g>    <g id="fig03_fma_ilp-patch_11">     <path d="M 565.326 179.8272  L 626.706 179.8272  Q 631.728 179.8272 631.728 174.8376  L 631.728 149.3352  Q 631.728 144.3456 626.706 144.3456  L 565.326 144.3456  Q 560.304 144.3456 560.304 149.3352  L 560.304 174.8376  Q 560.304 179.8272 565.326 179.8272  z " clip-path="url(#fig03_fma_ilp-pe88b1c46f4)" style="fill: color-mix(in srgb, var(--chart-teal) 18%, var(--surface-card)); stroke: var(--chart-teal); stroke-width: 1.2; stroke-linejoin: miter"/>    </g>    <g id="fig03_fma_ilp-patch_12">     <path d="M 391.23 229.7232  L 452.61 229.7232  Q 457.632 229.7232 457.632 224.7336  L 457.632 199.2312  Q 457.632 194.2416 452.61 194.2416  L 391.23 194.2416  Q 386.208 194.2416 386.208 199.2312  L 386.208 224.7336  Q 386.208 229.7232 391.23 229.7232  z " clip-path="url(#fig03_fma_ilp-pe88b1c46f4)" style="fill: color-mix(in srgb, var(--chart-blue) 18%, var(--surface-card)); stroke: var(--text-muted); stroke-width: 1.2; stroke-linejoin: miter"/>    </g>    <g id="fig03_fma_ilp-patch_13">     <path d="M 478.278 229.7232  L 539.658 229.7232  Q 544.68 229.7232 544.68 224.7336  L 544.68 199.2312  Q 544.68 194.2416 539.658 194.2416  L 478.278 194.2416  Q 473.256 194.2416 473.256 199.2312  L 473.256 224.7336  Q 473.256 229.7232 478.278 229.7232  z " clip-path="url(#fig03_fma_ilp-pe88b1c46f4)" style="fill: color-mix(in srgb, var(--chart-blue) 18%, var(--surface-card)); stroke: var(--text-muted); stroke-width: 1.2; stroke-linejoin: miter"/>    </g>    <g id="fig03_fma_ilp-patch_14">     <path d="M 565.326 229.7232  L 626.706 229.7232  Q 631.728 229.7232 631.728 224.7336  L 631.728 199.2312  Q 631.728 194.2416 626.706 194.2416  L 565.326 194.2416  Q 560.304 194.2416 560.304 199.2312  L 560.304 224.7336  Q 560.304 229.7232 565.326 229.7232  z " clip-path="url(#fig03_fma_ilp-pe88b1c46f4)" style="fill: color-mix(in srgb, var(--chart-blue) 18%, var(--surface-card)); stroke: var(--text-muted); stroke-width: 1.2; stroke-linejoin: miter"/>    </g>    <g id="fig03_fma_ilp-text_1">     <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-primary)" x="31.32" y="36.792" transform="rotate(-0 31.32 36.792)">05  FMA DEPENDENCY / INSTRUCTION-LEVEL PARALLELISM</text>    </g>    <g id="fig03_fma_ilp-text_2">     <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--chart-amber)" x="34.11" y="67.284" transform="rotate(-0 34.11 67.284)">Serial accumulation</text>    </g>    <g id="fig03_fma_ilp-text_3">     <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--chart-teal)" x="371.7" y="67.284" transform="rotate(-0 371.7 67.284)">Independent accumulators</text>    </g>    <g id="fig03_fma_ilp-text_4">     <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="84.33" y="127.284544" transform="rotate(-0 84.33 127.284544)">FMA 1</text>    </g>    <g id="fig03_fma_ilp-text_5">     <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="156.87" y="127.284544" transform="rotate(-0 156.87 127.284544)">FMA 2</text>    </g>    <g id="fig03_fma_ilp-patch_15">     <path d="M 113.671727 124.3872  Q 117.531988 124.3872 119.156182 124.3872  " style="fill: none; stroke: var(--chart-amber); stroke-width: 2; stroke-linecap: round"/>     <path d="M 115.156182 122.3872  L 119.156182 124.3872  L 115.156182 126.3872  " style="fill: none; stroke: var(--chart-amber); stroke-width: 2; stroke-linecap: round"/>    </g>    <g id="fig03_fma_ilp-text_6">     <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="229.41" y="127.284544" transform="rotate(-0 229.41 127.284544)">FMA 3</text>    </g>    <g id="fig03_fma_ilp-patch_16">     <path d="M 186.211727 124.3872  Q 190.071988 124.3872 191.696182 124.3872  " style="fill: none; stroke: var(--chart-amber); stroke-width: 2; stroke-linecap: round"/>     <path d="M 187.696182 122.3872  L 191.696182 124.3872  L 187.696182 126.3872  " style="fill: none; stroke: var(--chart-amber); stroke-width: 2; stroke-linecap: round"/>    </g>    <g id="fig03_fma_ilp-text_7">     <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="301.95" y="127.284544" transform="rotate(-0 301.95 127.284544)">FMA 4</text>    </g>    <g id="fig03_fma_ilp-patch_17">     <path d="M 258.751727 124.3872  Q 262.611988 124.3872 264.236182 124.3872  " style="fill: none; stroke: var(--chart-amber); stroke-width: 2; stroke-linecap: round"/>     <path d="M 260.236182 122.3872  L 264.236182 124.3872  L 260.236182 126.3872  " style="fill: none; stroke: var(--chart-amber); stroke-width: 2; stroke-linecap: round"/>    </g>    <g id="fig03_fma_ilp-text_8">     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-secondary)" x="56.43" y="171.5112" transform="rotate(-0 56.43 171.5112)">Single register update:</text>    </g>    <g id="fig03_fma_ilp-text_9">     <text style="font-size: 10px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; text-anchor: start; fill: var(--text-primary)" x="56.43" y="195.9048" transform="rotate(-0 56.43 195.9048)">acc = fma(a[k], b[k], acc)</text>    </g>    <g id="fig03_fma_ilp-text_10">     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="421.92" y="114.949775" transform="rotate(-0 421.92 114.949775)">FMA 1</text>    </g>    <g id="fig03_fma_ilp-text_11">     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="508.968" y="114.949775" transform="rotate(-0 508.968 114.949775)">FMA 2</text>    </g>    <g id="fig03_fma_ilp-patch_18">     <path d="M 459.629275 112.1904  Q 465.163382 112.1904 469.132242 112.1904  " style="fill: none; stroke: var(--chart-blue); stroke-width: 1.4; stroke-linecap: round"/>     <path d="M 465.132242 110.1904  L 469.132242 112.1904  L 465.132242 114.1904  " style="fill: none; stroke: var(--chart-blue); stroke-width: 1.4; stroke-linecap: round"/>    </g>    <g id="fig03_fma_ilp-text_12">     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="596.016" y="114.949775" transform="rotate(-0 596.016 114.949775)">FMA 3</text>    </g>    <g id="fig03_fma_ilp-patch_19">     <path d="M 546.677275 112.1904  Q 552.211382 112.1904 556.180242 112.1904  " style="fill: none; stroke: var(--chart-blue); stroke-width: 1.4; stroke-linecap: round"/>     <path d="M 552.180242 110.1904  L 556.180242 112.1904  L 552.180242 114.1904  " style="fill: none; stroke: var(--chart-blue); stroke-width: 1.4; stroke-linecap: round"/>    </g>    <g id="fig03_fma_ilp-text_13">     <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--chart-blue)" x="367.236" y="112.1904" transform="rotate(-0 367.236 112.1904)">R0</text>    </g>    <g id="fig03_fma_ilp-text_14">     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="421.92" y="164.845775" transform="rotate(-0 421.92 164.845775)">FMA 1</text>    </g>    <g id="fig03_fma_ilp-text_15">     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="508.968" y="164.845775" transform="rotate(-0 508.968 164.845775)">FMA 2</text>    </g>    <g id="fig03_fma_ilp-patch_20">     <path d="M 459.629275 162.0864  Q 465.163382 162.0864 469.132242 162.0864  " style="fill: none; stroke: var(--chart-teal); stroke-width: 1.4; stroke-linecap: round"/>     <path d="M 465.132242 160.0864  L 469.132242 162.0864  L 465.132242 164.0864  " style="fill: none; stroke: var(--chart-teal); stroke-width: 1.4; stroke-linecap: round"/>    </g>    <g id="fig03_fma_ilp-text_16">     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="596.016" y="164.845775" transform="rotate(-0 596.016 164.845775)">FMA 3</text>    </g>    <g id="fig03_fma_ilp-patch_21">     <path d="M 546.677275 162.0864  Q 552.211382 162.0864 556.180242 162.0864  " style="fill: none; stroke: var(--chart-teal); stroke-width: 1.4; stroke-linecap: round"/>     <path d="M 552.180242 160.0864  L 556.180242 162.0864  L 552.180242 164.0864  " style="fill: none; stroke: var(--chart-teal); stroke-width: 1.4; stroke-linecap: round"/>    </g>    <g id="fig03_fma_ilp-text_17">     <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--chart-teal)" x="367.236" y="162.0864" transform="rotate(-0 367.236 162.0864)">R1</text>    </g>    <g id="fig03_fma_ilp-text_18">     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="421.92" y="214.741775" transform="rotate(-0 421.92 214.741775)">FMA 1</text>    </g>    <g id="fig03_fma_ilp-text_19">     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="508.968" y="214.741775" transform="rotate(-0 508.968 214.741775)">FMA 2</text>    </g>    <g id="fig03_fma_ilp-patch_22">     <path d="M 459.629275 211.9824  Q 465.163382 211.9824 469.132242 211.9824  " style="fill: none; stroke: var(--text-muted); stroke-width: 1.4; stroke-linecap: round"/>     <path d="M 465.132242 209.9824  L 469.132242 211.9824  L 465.132242 213.9824  " style="fill: none; stroke: var(--text-muted); stroke-width: 1.4; stroke-linecap: round"/>    </g>    <g id="fig03_fma_ilp-text_20">     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="596.016" y="214.741775" transform="rotate(-0 596.016 214.741775)">FMA 3</text>    </g>    <g id="fig03_fma_ilp-patch_23">     <path d="M 546.677275 211.9824  Q 552.211382 211.9824 556.180242 211.9824  " style="fill: none; stroke: var(--text-muted); stroke-width: 1.4; stroke-linecap: round"/>     <path d="M 552.180242 209.9824  L 556.180242 211.9824  L 552.180242 213.9824  " style="fill: none; stroke: var(--text-muted); stroke-width: 1.4; stroke-linecap: round"/>    </g>    <g id="fig03_fma_ilp-text_21">     <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-muted)" x="367.236" y="211.9824" transform="rotate(-0 367.236 211.9824)">R2</text>    </g>    <g id="fig03_fma_ilp-text_22">     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-secondary)" x="388.44" y="276.2928" transform="rotate(-0 388.44 276.2928)">Parallel chains can overlap within the execution pipeline.</text>    </g>    <g id="fig03_fma_ilp-text_23">     <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-muted)" x="39.69" y="313.992" transform="rotate(-0 39.69 313.992)">Schematic only: FMA latency and the number of execution units depend on the processor.</text>    </g>   </g>  </g>  <defs>   <clipPath id="fig03_fma_ilp-pe88b1c46f4">    <rect x="20.16" y="20.16" width="680.76" height="313.236"/>   </clipPath>  </defs> </svg> </div><p class="v-caption">图 5. 左边每次更新都要等同一个寄存器。右边三个累加器可以交错更新，实际能重叠多少还要看 FMA 延迟、发射吞吐和寄存器数。</p></div>
 {% endraw %}
-这正是 GEMM Micro-kernel 常常在寄存器中维护多个输出元素的原因之一。
-
 AMD 在一篇 AOCL-BLAS 优化文章中讨论了 FMA 依赖链、指令前端、μOp Cache 和微内核结构的影响 [6]。
 
 ### 3. 缓存容量、命中率与访问代价
@@ -461,7 +453,7 @@ CPU 上的 Blocking 是在软件中安排数据复用。专用加速器则可以
 
 ## 八、性能实验的控制条件与测量误差
 
-下载包里的两份脚本可以各自比较，别拿它们的输出直接排在一起。Python 默认 N = 128，用固定种子的正态随机数。C 默认 N = 256，按下标取模造数。就算把 N 调成一样，输入也不同。
+下载包里的 Python 脚本比较两种写法，默认 N = 128，用固定种子的正态随机数。C 脚本比较三种单线程循环，都没调 BLAS，默认 N = 256，按下标取模造数。就算把 N 调成一样，两份脚本的输入也不同。
 
 C 的输入、输出数组在计时前就分配好了。`i-k-j` 和分块版清零 C 的时间算在内。Python 的两种写法都在计时段里创建输出数组。另做对照时，还要对齐布局、精度和线程数，记下 JIT 首次编译、Packing、CPU/GPU 传输算在哪一段。
 
@@ -479,7 +471,7 @@ GFLOP/s 便于与执行资源吞吐对照，总运行时间则反映任务完成
 
 小矩阵可能由固定调用成本主导，大矩阵则更多受到缓存、带宽和计算吞吐约束。单一 N 下的性能次序，不能直接推广到其他规模。
 
-回到开头的两段 C 代码。要是 `i-k-j` 快了，我会接着编一版禁用循环向量化的程序，检查两份汇编，再用同一组矩阵重测。访问步长和生成的指令这两件事，光拿一个加速比是分不开的。
+回到开头的两段 C 代码。假如 N = 1024 时 `i-k-j` 更快，我会在原来的编译命令里加上 `-fno-vectorize`，关掉 Clang 的循环向量化，再对着两份汇编看内层循环，拿同一组矩阵重测。这时读 B 的步长还是 8192 字节对 8 字节，两版的耗时还差多少？
 
 ---
 

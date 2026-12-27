@@ -35,7 +35,7 @@ A、B 各有一张支持远程直接内存访问（RDMA）的网卡，简称 RNI
 
 图 1 里，A 的程序提交一条发送请求（SEND WR）。verbs provider 把它编码成工作队列项（WQE），放进发送队列（SQ）。CPU 随后通过 MMIO 写门铃，通知 A 的 RNIC 来取。RNIC 先用 DMA 从主存读出 WQE，再按里面的地址和长度取走要发的数据。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-13">[13]</a></sup>
 
-B 的 RNIC 收到 SEND，先按包里的目的编号（QPN）找到队列对（QP），再从接收队列（RQ）取出 B 预投的 WQE。接收地址就写在这里。写入完成后，B 的程序轮询完成队列（CQ），就能拿到这次接收的完成记录（WC）。图中的发送 WR 设置了 `IBV_SEND_SIGNALED`，所以 A 也能从自己的 CQ 得知发送成功。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-4">[4]</a></sup>
+B 的 RNIC 收到 SEND，先按包里的目的 QPN（队列对编号）找到对应的队列对（QP），再从接收队列（RQ）取出 B 预投的 WQE。接收地址就写在这里。写入完成后，B 的程序轮询完成队列（CQ），就能拿到这次接收的完成记录（WC）。图中的发送 WR 设置了 `IBV_SEND_SIGNALED`，所以 A 也能从自己的 CQ 得知这次发送是否成功。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-4">[4]</a></sup>
 
 ### 一条 SEND 在主机里占几块内存
 
@@ -47,7 +47,7 @@ B 的 RNIC 收到 SEND，先按包里的目的编号（QPN）找到队列对（Q
 图 2｜A 端的 SQ 和载荷。上图按比例画出了两段源数据，中间空出的 7 KiB 不会上网。下图的读请求向左走，返回的数据向右走。最下面一行对应整条 SEND 的本地完成。
 {% endvisual_svg %}
 
-提交函数返回时，A 的 RNIC 可能还没读完第二段。如果程序这时覆写缓冲区，发出去的数据就可能变了。A 提交 WR 时可以给它一个 `wr_id`，等轮询 CQ 拿到这条 WR 的成功 WC，再复用两段内存。`wr_id` 留在本端。以 mlx5 为例，provider 会先把它存下来，轮询时再根据硬件返回的信息找回它。<sup class="cite"><a href="#rd-ref-3">[3]</a></sup><sup class="cite"><a href="#rd-ref-4">[4]</a></sup><sup class="cite"><a href="#rd-ref-13">[13]</a></sup>
+图 2 这条 SEND 没有把数据内联进 WQE。提交函数返回时，A 的 RNIC 可能还没读完第二段。如果程序这时覆写缓冲区，发出去的数据就可能变了。A 提交 WR 时可以给它一个 `wr_id`，等轮询 CQ 拿到这条 WR 的成功 WC，再复用两段内存。`wr_id` 留在本端。以 mlx5 为例，provider 会先把它存下来，轮询时再根据硬件返回的信息找回它。<sup class="cite"><a href="#rd-ref-3">[3]</a></sup><sup class="cite"><a href="#rd-ref-4">[4]</a></sup><sup class="cite"><a href="#rd-ref-13">[13]</a></sup>
 
 ## 二、同一对网卡，四种操作
 
@@ -216,17 +216,17 @@ B 的 RNIC 收到 SEND，先按包里的目的编号（QPN）找到队列对（Q
 
 ### SEND 由 B 决定消息落在哪儿
 
-B 先留出一块够大的缓冲区 `RX7`，调用 `ibv_post_recv` 向 RQ 提交一条指向它的 WR。A 在已连接的 QP 上提交 SEND，用本地 SGE 指出从哪儿取数，不必知道 `RX7` 在哪里。A 的 RNIC 从主存读出 4 KiB 发往 B。B 的 RNIC 从 RQ 取下一条 WQE，才知道要把这 4 KiB 写在哪里。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-3">[3]</a></sup>
+B 先留出一块够大的缓冲区 `RX7`，调用 `ibv_post_recv` 向 RQ 提交一条指向它的 WR。比如 B 用一个数组管理接收缓冲区，`RX7` 是下标为 7 的那一块，就可以把这条 WR 的 `wr_id` 设为 7。A 在已连接的 QP 上提交 SEND，用本地 SGE 指出从哪儿取数，不必知道 `RX7` 在哪里。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-3">[3]</a></sup>
 
-B 轮询 CQ 后，从 WC 的 `wr_id` 找到对应的 `RX7`，也能读出实际收到的长度。如果包到了，RQ 里却没有可用的 WQE，B 的 RNIC 可以回复 RNR，A 的 RNIC 按配置重试。即使 A 已经收到 ACK，B 的程序也可能还没来得及轮询 CQ。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-4">[4]</a></sup>
+A 的 RNIC 从主存读出 4 KiB 发往 B。B 的 RNIC 从 RQ 取下一条 WQE，按里面的地址写入。B 轮询 CQ，看到成功 WC 里的 `wr_id = 7`，就能找到 `RX7`，从 `byte_len` 读出实际收到的长度。即使 A 已经收到 ACK，B 的程序也可能还没来得及轮询 CQ。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-4">[4]</a></sup>
 
-把这条 SEND 的路径 MTU（PMTU）设为 1024 B，RNIC 在网络上依次发 First、Middle、Middle、Last 四个包。网线上能数到四个包，B 的应用能从 CQ 里取回几条接收记录？
+把这条 SEND 的路径 MTU（PMTU）设为 1024 B，RNIC 在网络上依次发 First、Middle、Middle、Last 四个包。
 
 {% visual_svg rdma-four-operations/04-send-segments %}
 图 4｜同一条 SEND 可以装进一个包，也可以拆成四个。横向长度代表应用载荷字节数。两行均假设传输成功、无重传，B 预投了足够大的接收缓冲区。图中不计报头和 ACK。
 {% endvisual_svg %}
 
-只有一条。四个包合起来才是一条消息，B 只消耗一条接收 WQE。把 PMTU 改回 4096 B，网络上一个 Only 包就能发完，应用看到的完成数相同。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-9">[9]</a></sup>
+四个包合起来才是一条消息，B 只消耗一条接收 WQE，轮询 CQ 也只拿到一条 WC。把 PMTU 改回 4096 B，网络上一个 Only 包就能发完，应用看到的完成数相同。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-9">[9]</a></sup>
 
 {% raw %}<details><summary>同一笔 4 KiB，换到 PCIe 上会看到多少个事务？</summary>{% endraw %}
 
@@ -251,12 +251,12 @@ B 轮询 CQ 后，从 WC 的 `wr_id` 找到对应的 `RX7`，也能读出实际�
 普通 WRITE 不消耗 B 的接收 WQE，B 轮询 CQ 也收不到这笔写入的 WC。如果 B 还想知道哪一个槽可以读，可以约定用 **WRITE_WITH_IMM**。A 写入的目的地址仍是 `slot3`，同时附上一个 32 位立即数，比如槽号 3。B 为通知预投一条接收 WR，把它的 `wr_id` 设为 7。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-3">[3]</a></sup><sup class="cite"><a href="#rd-ref-4">[4]</a></sup>
 
 {% visual_svg rdma-four-operations/07-receive-placement %}
-图 5｜只看 B。实线是 4 KiB 载荷，虚线是接收通知。比较下面两行，数据都进了 slot3，只有最后一行会在 B 的 CQ 里留下一条完成记录。
+图 5｜B 端的三种接收情况。实线是 4 KiB 载荷，虚线是接收通知。下面两行的数据都进了 slot3，普通 WRITE 没有接收通知，WRITE_WITH_IMM 有。
 {% endvisual_svg %}
 
 看 B 轮询出来的这条 WC。**7 是 B 自己填的，3 是 A 发过来的。** B 用 `wr_id = 7` 认出刚才消耗了哪条接收 WR。至于去哪个槽取数据，得看 `imm_data`。假设双方约定按网络字节序传槽号，A 填 `htonl(3)`，B 确认 WC 成功且带有 `IBV_WC_WITH_IMM`，再用 `ntohl` 取回 3。<sup class="cite"><a href="#rd-ref-4">[4]</a></sup>
 
-SEND 和 WRITE_WITH_IMM 都需要 RQ 里有可用的 WQE，否则 B 的 RNIC 可以回复 RNR。普通 WRITE 可以直接写入，但仍得等上层协议允许，A 才能覆盖 B 正在读的槽。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup>
+SEND 和 WRITE_WITH_IMM 都需要 RQ 里有可用的 WQE。缺了它，B 的 RNIC 可以回复 RNR，A 的 RNIC 按配置重试。普通 WRITE 不用等接收 WQE，但 A 拿到自己的写完成记录时，B 可能还没用完这个槽里的数据。什么时候可以复用 `slot3`，得由上层协议另行约定。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup>
 
 还有一个细节在抓包时能看见。如果 WRITE 跨越多个传输包，远端起始地址、rkey 和总长度在 First 包的 RETH 里。Middle 和普通 Last 不再重发这三个字段。若是带立即数的多包 WRITE，立即数跟在 Last 包里。单包操作则在 Only 包里一次给齐所需字段。<sup class="cite"><a href="#rd-ref-16">[16]</a></sup>
 
@@ -276,7 +276,9 @@ SEND 和 WRITE_WITH_IMM 都需要 RQ 里有可用的 WQE，否则 B 的 RNIC 可
 图 6｜A 和 C 通过 B 的同一张 RNIC 更新一个计数器。左边是先 READ 再 WRITE 的一种交错次序，右边让两个请求都执行 FAA。两次返回的旧值可以直接用作不同的编号。
 {% endvisual_svg %}
 
-另一种经典操作是 **CAS**。A 可以要求“若还是 41，就改成 99”。在演示的命中分支里，B 从 41 变为 99，A 收到 41。再切到未命中分支，这次 A 要求“若为 40，就换成 99”，B 的初值仍为 41，于是它保持 41，A 收到的也是 41。A 把返回的旧值与本次提交的期望值一比，就知道是否发生了替换。两种情况下，A 都能拿到成功的 WC。线上返回的是带旧值的 Atomic ACK，A 的 RNIC 把旧值写进结果缓冲区，A 从 WC 看执行状态，从结果缓冲区读旧值。<sup class="cite"><a href="#rd-ref-16">[16]</a></sup>
+另一种经典操作是 **CAS**。演示里两次都从 41 开始。A 要求“若还是 41，就改成 99”，B 的计数器变为 99。换成“若为 40，就改成 99”，B 的值就保持在 41。
+
+两次 A 都能拿到成功的 WC，收到的 Atomic ACK 也都带着旧值 41。A 的 RNIC 把旧值写进结果缓冲区。程序先看 WC 确认操作正常完成，再把缓冲区里的旧值和自己提交的期望值比较，才知道这次有没有换成 99。<sup class="cite"><a href="#rd-ref-16">[16]</a></sup>
 
 经典 RC 原子操作针对一个 64 位字。能否与 B 的 CPU 或另一张网卡并发地对同一字做原子访问，取决于设备报告的原子能力范围。远端 RNIC 怎样实现这次读改写，verbs 也没有规定必须用某一种 PCIe 事务。<sup class="cite"><a href="#rd-ref-3">[3]</a></sup><sup class="cite"><a href="#rd-ref-10">[10]</a></sup>
 
@@ -300,21 +302,23 @@ SEND 和 WRITE_WITH_IMM 都需要 RQ 里有可用的 WQE，否则 B 的 RNIC 可
 
 ### 网卡保存了什么，队列又放在哪里
 
-选 RecoNIC 示例的 `host_mem` 配置，SQ、RQ 和 CQ 的存储在主机里。那 ERNIC 怎么知道该读哪一项？建 RC QP 时，软件把队列基地址和深度等参数交给硬件，同时配置远端 QPN、PSN、PMTU、重试参数及 PD。它们属于每条连接自己的状态。PG332 描述的 QP Manager 会在不同 SQ 之间仲裁，缓存已经取回的发送 WQE，再交给 WQE Processor 按 PMTU 组包、驱动 DMA。这样，主存里的 SQ 保存着 WQE，卡上也能暂存其中一项的副本。<sup class="cite"><a href="#rd-ref-6">[6]</a></sup><sup class="cite"><a href="#rd-ref-7">[7]</a></sup>
+选 RecoNIC 示例的 `host_mem` 配置，SQ、RQ 和 CQ 都放在主机内存里。建立 RC QP 时，软件把队列基地址和深度等参数交给硬件，同时配置远端 QPN、PSN、PMTU、重试参数及保护域（PD）。它们属于每条连接自己的状态。
 
-进来的 WRITE 还要查另一组信息。目的 QPN 让 ERNIC 找到连接，远端地址、`rkey` 和长度用来检查内存窗口。ERNIC 还要核对 QP 与 MR 是否属于同一保护域（PD），以及 MR 是否允许写入。<sup class="cite"><a href="#rd-ref-2">[2]</a></sup><sup class="cite"><a href="#rd-ref-6">[6]</a></sup>
+以发送队列为例，PG332 描述的 QP Manager 会在不同 SQ 之间仲裁，缓存已经取回的发送 WQE，再交给 WQE Processor 按 PMTU 组包、驱动 DMA。这样，主存里的 SQ 保存着 WQE，卡上也能暂存其中一项的副本。<sup class="cite"><a href="#rd-ref-6">[6]</a></sup><sup class="cite"><a href="#rd-ref-7">[7]</a></sup>
+
+进来的 WRITE 还要查另一组信息。目的 QPN 让 ERNIC 找到连接，远端地址、`rkey` 和长度用来检查内存窗口。ERNIC 还要核对 QP 与 MR 是否属于同一 PD，以及 MR 是否允许写入。<sup class="cite"><a href="#rd-ref-2">[2]</a></sup><sup class="cite"><a href="#rd-ref-6">[6]</a></sup>
 
 比方说 B 注册了 16 KiB，分成四个连续的 4 KiB 槽，`slot3` 占最后 4096 B。把同一条 WRITE 的起点往后挪 64 B，开头还在槽里，最后 64 B 却越过了窗口。这条 4 KiB 的写请求就不合法了。
 
 RecoNIC 随库提供了 SEND/RECV、WRITE 和 READ 的双端示例。翻到 `send_recv.c`，接收端调的是 `rdma_post_receive()`。名字里带着 post，进去却能看到它在轮询 RQ 的生产者索引。索引一动，软件就能找到消息所在的槽。示例再调 `rdma_release_rq_consumed()` 更新消费位置。图 3 的应用走的是另一套接口，调 libibverbs 轮询 CQ，拿到接收 WC。<sup class="cite"><a href="#rd-ref-8">[8]</a></sup>
 
-至于图 6 的取号例子，换成这版 ERNIC 就跑不起来了。PG332 第 7 页写得很清楚，ERNIC v3.1 不支持 Atomic。<sup class="cite"><a href="#rd-ref-6">[6]</a></sup>
+图 6 的取号例子换成这版 ERNIC 就跑不起来了。按 PG332 第 7 页，ERNIC v3.1 不支持 Atomic。<sup class="cite"><a href="#rd-ref-6">[6]</a></sup>
 
 ## 四、NCCL 的一次发送为什么会用 WRITE
 
-跨机 AllGather 完成后，B 的结果缓冲区里应当有一段来自 A 的张量。只看这块张量怎样从 A 传到 B。至于每次传输怎样安排，NCCL 可以交给网络后端。即使上层用的是成对的 `ncclSend` 和 `ncclRecv`，RNIC 也可以用 RDMA WRITE 把这块数据送到位。下面跟的是内置 IB 后端的一个具体分支。<sup class="cite"><a href="#rd-ref-11">[11]</a></sup><sup class="cite"><a href="#rd-ref-12">[12]</a></sup>
+跨机 AllGather 完成后，B 的结果缓冲区里应当有一段来自 A 的张量。假设其中一块由 A 直接发给 B。即使上层用的是成对的 `ncclSend` 和 `ncclRecv`，NCCL 的网络后端也可以让 RNIC 用 RDMA WRITE 搬这块数据。以 NCCL v2.26.5-1 内置的 IB 后端为例，先看接收端。<sup class="cite"><a href="#rd-ref-11">[11]</a></sup><sup class="cite"><a href="#rd-ref-12">[12]</a></sup>
 
-B 先调用 `ncclIbIrecv()`，向 RQ 提交一条接收 WR。它有 `wr_id`，但 `sg_list = NULL`、`num_sge = 0`。这条 WR 留给写入通知使用，因此没有指定用来放张量的缓冲区。真正的落点由接下来的 `ncclIbPostFifo()` 公布。B 把地址、容量和 rkey 写进 A 那边的 FIFO 槽，A 读到它们以后，才知道往哪里写。<sup class="cite"><a href="#rd-ref-12">[12]</a></sup><sup class="cite"><a href="#rd-ref-17">[17]</a></sup>
+B 先调用 `ncclIbIrecv()`，向 RQ 提交一条接收 WR。它有 `wr_id`，但 `sg_list = NULL`、`num_sge = 0`。这条 WR 留给写入通知使用，因此没有指定用来放张量的缓冲区。接下来，`ncclIbPostFifo()` 用一条控制 WRITE，把 B 端缓冲区的地址、容量和 `rkey` 写进 A 那边的 FIFO 槽。A 读到它们以后，才知道往哪里写。<sup class="cite"><a href="#rd-ref-12">[12]</a></sup><sup class="cite"><a href="#rd-ref-17">[17]</a></sup>
 
 {% visual_svg rdma-four-operations/05-nccl-write-imm %}
 图 8｜NCCL v2.26.5-1 内置 IB 后端。固定一条消息、一个 QP，开启自适应路由并保留默认阈值 8192 B。两种大小共用 B 发布缓冲区的步骤，区别从 A 提交数据 WR 时开始。图中省略传输层 ACK。<sup class="cite"><a href="#rd-ref-12">[12]</a></sup><sup class="cite"><a href="#rd-ref-17">[17]</a></sup>
@@ -335,11 +339,11 @@ nreqs > 1 || (comm->ar && reqs[0]->send.size > ncclParamIbArThreshold())
 
 恰好 8 KiB 也走第一行。第二行最后那条 WRITE_WITH_IMM 的载荷长度是零，B 从 `wc->imm_data` 读出的却是 16384。这版 NCCL 直接[填入发送长度](https://github.com/NVIDIA/nccl/blob/3000e3c797b4b236221188c07aa09c1f3a0170d4/src/transport/net_ib.cc#L1925-L1927)，接收端也[直接读取](https://github.com/NVIDIA/nccl/blob/3000e3c797b4b236221188c07aa09c1f3a0170d4/src/transport/net_ib.cc#L2394)，和前面约定传槽号时的字节序处理不同。
 
-再看 `ncclIbIrecv()` 里那条没有 SGE 的接收 WR，等的就是这次通知。表里只数 A 传张量的 WR，前面 B 发布地址的那条控制 WRITE 两种情形都有。<sup class="cite"><a href="#rd-ref-12">[12]</a></sup><sup class="cite"><a href="#rd-ref-17">[17]</a></sup>
+16 KiB 那一行，A 提交了两条 WR，`ncclIbMultiSend()` 只给最后一条设置 `IBV_SEND_SIGNALED`。B 也只收到一次写入通知，消耗的正是 `ncclIbIrecv()` 里那条没有 SGE 的接收 WR。表里只数 A 传张量的 WR，前面 B 发布地址的那条控制 WRITE 两种情形都有。<sup class="cite"><a href="#rd-ref-12">[12]</a></sup><sup class="cite"><a href="#rd-ref-17">[17]</a></sup>
 
 如果张量在 GPU 显存里，而且平台支持 GPUDirect RDMA，图 1 里指向主机 DRAM 的载荷箭头还可以改指向 GPU 显存。RNIC 可以直接走 PCIe 点对点访问这块内存。依赖这批数据的 GPU 内核何时可以启动，还要遵守 CUDA 和通信库的同步要求。<sup class="cite"><a href="#rd-ref-14">[14]</a></sup>
 
-开头那 4 KiB 用 SEND 传，B 把可写地址留在自己的 RQ 里。图 8 里，B 先把地址送到 A，A 用一条带立即数的写就能把张量送到位。B 收到这一块的通知，整个 AllGather 还要等其余分块。至于 A 能不能接着往这个槽里写下一块，得看 B 把上一块用完了没有。
+开头那 4 KiB 用 SEND 传，B 把可写地址留在自己的 RQ 里。图 8 里，B 先把地址送到 A，A 用一条带立即数的写就能把张量送到位。B 收到的通知只对应这一块。其余分块有没有到齐、这个槽能不能接着写下一块，还得由通信库跟踪。
 
 ## 缩写速查
 

@@ -17,19 +17,19 @@ tags:
   - NCCL
   - Scale-Up
   - Scale-Out
-description: "梯度分桶以后，一次 AllReduce 要花多久，和优化器到底等了多久，是两笔账。"
+description: "32 台服务器共用 16 条上行链路，每台发 1 MiB 可能多花 21 µs。训练会慢多少，取决于这段通信能和多少反向计算重叠。"
 keywords: 分布式训练, AI集群通信, 集合通信, 网络拓扑, MFU, 长尾同步, 并行策略,Scale-Up, Scale-Out
 ---
 
 {% note primary %}
-<a href="/series/ai-interconnect/">智算互联 · 上篇</a>　32 台服务器各接一个 400G 端口，一起往机架外发数据，怎么每台只分到 200G？
+<a href="/series/ai-interconnect/">智算互联 · 上篇</a>　一次 AllReduce 多花了 20 µs，优化器未必得多等 20 µs。
 {% endnote %}
 
 <!-- more -->
 
 <details>
 <summary>Abstract · Part 1</summary>
-<p lang="en">Gradient bucketing lets data-parallel training overlap communication with backpropagation. A slower AllReduce can go unnoticed early in the backward pass and delay the optimizer by the full amount at the end. I use a 2:1 oversubscribed leaf switch to work through the timing, then look at how parallelism, collective algorithms and rank placement affect the traffic that crosses the switch.</p>
+<p lang="en">An extra 20 µs spent reducing the first bucket of gradients may have no effect on a training step. The same delay on the last bucket can hold up the optimizer. A rack with twice as much downlink as uplink capacity illustrates why the amount of traffic crossing the rack matters. That traffic depends on the parallelism strategy, the collective algorithm and where the ranks run.</p>
 </details>
 
 <div style="display: flex; justify-content: center; gap: 16px; margin: 32px 0;">
@@ -45,15 +45,15 @@ keywords: 分布式训练, AI集群通信, 集合通信, 网络拓扑, MFU, 长�
 
 ## 一、最后一桶梯度
 
-用 [PyTorch 的 DistributedDataParallel（DDP）](https://docs.pytorch.org/docs/stable/notes/ddp.html) 做数据并行训练，反向传播还没算完，第一桶梯度就可以发出去做 AllReduce 了。假如这次归约慢了 20 µs，后面的计算足够长，下一桶也没耽误，整个训练步可能一微秒都没慢。
+用 [PyTorch 的 DistributedDataParallel（DDP）](https://docs.pytorch.org/docs/stable/notes/ddp.html) 做数据并行训练，各张卡算出自己的梯度，再通过 AllReduce 得到各卡梯度的平均值。DDP 把许多参数的梯度装进一桶。等第一桶里的梯度都算出来，就能开始归约，GPU 接着算后面几桶。
 
-换成最后一桶，反向计算已经结束，优化器只等它。它晚到 20 µs，参数更新就得晚 20 µs。
+假如这次归约慢了 20 µs，后面的计算足够长，下一桶也没耽误，整个训练步可能一微秒都没慢。换成最后一桶，反向计算已经结束，优化器只等它。它晚到 20 µs，参数更新就得晚 20 µs。
 
-这点时间在网络上很容易花掉。假设一台 Leaf 交换机下接 32 台服务器，每个下行端口 400 Gb/s，上行却只有 16 个同速端口。下行合计 12.8 Tb/s，上行只有 6.4 Tb/s，过订阅比为 2:1。32 台机器同时往其他机架发，哪怕路径分得很匀，每台平均也只有 200 Gb/s。
+同一台服务器单独发 1 MiB，和整个机架一起发，时间就可能差这么多。假设一台 Leaf 交换机下接 32 台服务器，每个下行端口 400 Gb/s，上行却只有 16 个同速端口。下行合计 12.8 Tb/s，上行只有 6.4 Tb/s，过订阅比为 2:1。32 台机器同时往其他机架发，均分全部上行带宽，每台只能分到 200 Gb/s。
 
-单看其中一路要发的 1 MiB 数据。按 400 Gb/s 算，发完要 $2^{20}\times 8/(400\times 10^9)$ 秒，约 21 µs。换成 200 Gb/s，要 42 µs。没算包头和排队，光是分带宽就差了 21 µs。
+按 400 Gb/s 算，这台服务器发完 1 MiB 要 $2^{20}\times 8/(400\times 10^9)$ 秒，约 21 µs。换成 200 Gb/s，要 42 µs。没算包头和排队，光是分带宽就差了 21 µs。
 
-一桶梯度要过几趟链路，得看 AllReduce 用什么算法、哪些通信进程分到了不同机架。下文用各进程在通信组里的编号（rank）来指代它们。
+一桶 1 MiB 的梯度要往机架外发多少字节，得看 AllReduce 用什么算法、哪些通信进程分到了不同机架。下文用各进程在通信组里的编号（rank）来指代它们。
 
 ### 1. 单步时间与暴露通信开销
 
@@ -102,13 +102,13 @@ $$
 S(N)=\frac{1}{(1-P)+\frac{P}{N}}
 $$
 
-这里 $P$ 是单卡运行时间中可并行的比例，$N$ 是卡数。换到训练里，固定总工作量，设单卡耗时为 $T_1$。先只考虑可以均摊的计算和扩展后多出来的等待，把通信、同步和负载不均造成的等待分开记：
+这里 $P$ 是单卡运行时间中可并行的比例，$N$ 是卡数。固定总工作量，设单卡耗时为 $T_1$。如果可并行部分能均摊到各卡，串行部分仍要花 $(1-P)T_1$。训练时还会多出一些随卡数变化的等待。
 
 $$
-S(N)=\frac{T_1}{\frac{T_{\mathrm{compute}}}{N}+T_{\mathrm{comm}}(N)+T_{\mathrm{sync}}(N)+T_{\mathrm{imbalance}}(N)}
+S(N)\approx\frac{T_1}{(1-P)T_1+\frac{PT_1}{N}+T_{\mathrm{comm}}(N)+T_{\mathrm{sync}}(N)+T_{\mathrm{imbalance}}(N)}
 $$
 
-$T_{\mathrm{comm}}(N)$ 与 $T_{\mathrm{sync}}(N)$ 可能随规模增长。增加 GPU 在分摊计算的同时，也可能提高集合通信与同步等待的成本。
+最后三项分别记扩展到 $N$ 张卡后，通信、同步和负载不均给关键路径增加的时间。比如有张卡晚交了梯度，其他卡在 AllReduce 里等它，这段时间如果已经记在负载不均里，就别再算一次通信。
 
 这时可以检查扩展效率（Scaling Efficiency）：
 
@@ -120,14 +120,14 @@ $$
 
 ## 二、并行策略与通信模式
 
-同一个训练任务可以同时沿好几个维度切分。[Megatron Core 的并行指南](https://docs.nvidia.com/megatron-core/developer-guide/latest/user-guide/parallelism-guide.html) 给出了这些组合。查时间线时，先看慢的是哪一次通信。
+同一个训练任务可以同时沿好几个维度切分。[Megatron Core 的并行指南](https://docs.nvidia.com/megatron-core/developer-guide/latest/user-guide/parallelism-guide.html) 给出了这些组合。把一次训练里的消息按来源分开看，大小和频率相差很远。
 
 | 并行策略 | 常见通信原语 | 典型位置 | 更敏感的网络指标 | 主要风险 |
 | :------- | :----------- | :------- | :----------------- | :------- |
-| DP / FSDP | AllReduce、ReduceScatter、AllGather | 每个训练 Step | 持续吞吐、二分带宽、尾延迟 | 最慢 Rank、跨机架拥塞 |
+| DP / FSDP | AllReduce、ReduceScatter、AllGather | 梯度分桶、参数组前向与反向 | 持续吞吐、二分带宽、尾延迟 | 最慢 rank、跨机架拥塞 |
 | TP | AllReduce、AllGather、ReduceScatter | 每层或每组算子 | 低时延、中小消息效率 | 通信暴露在关键路径 |
 | PP | P2P Send/Recv | 相邻 Stage | 稳定时延、链路局部性 | Pipeline Bubble |
-| EP / MoE | All-to-All | 每个 MoE Layer | Incast 控制、负载均衡 | 热点专家、长尾 |
+| EP / MoE | All-to-All | 每个 MoE 层 | Incast 控制、负载均衡 | 热点专家、长尾 |
 | CP / SP | AllGather、ReduceScatter、P2P | Attention 与序列切分 | 带宽与时延兼顾 | 长序列状态交换 |
 | Checkpoint | Gather、Storage Write | 周期性 | 存储网络吞吐 | 与训练 Fabric 争用 |
 | 推理 Decode | KV 访问、P2P、小批量 Collective | 每个 Token 或若干 Token | P99 时延、抖动 | 小消息效率与排队 |
@@ -136,7 +136,7 @@ $$
 
 数据并行（Data Parallelism, DP）让不同设备持有相同模型副本，各自处理不同 Mini-batch，然后同步梯度。
 
-梯度分桶后，每一步都会发出一串中、大消息。普通 DP 常用 AllReduce 同步梯度。把参数、梯度或优化器状态分片以后，还会看到 ReduceScatter 和 AllGather。桶很大时，持续带宽和二分带宽很要紧。算到最后几桶，则要盯住最慢的 rank。
+梯度分桶后，每一步都会发出一串中、大消息。普通 DP 常用 AllReduce 同步梯度。完全分片数据并行（FSDP）把模型参数也分开存，计算前用 AllGather 收集参数，反向时用 ReduceScatter 归约和分发梯度。桶很大时，持续带宽和二分带宽很要紧。算到最后几桶，则要盯住最慢的 rank。
 
 ### 2. Tensor Parallelism：层内同步与时延敏感性
 
@@ -162,9 +162,9 @@ PP 的执行效率还受流水线 Bubble 约束。Stage 计算量不均、通信
 
 ### 5. Context Parallelism：序列切分与长上下文通信
 
-上下文并行（Context Parallelism, CP）沿序列长度切分输入。它主要服务于长上下文训练，减轻单卡 Activation 与 Attention 计算的内存压力。
+表里的序列并行（SP）和上下文并行（CP）都沿序列切分激活，但覆盖的算子不同。以 [Megatron Core](https://docs.nvidia.com/megatron/parallelism-guide/context-parallel) 为例，SP 在 LayerNorm、Dropout 等算子上分片保存激活。CP 连 Attention 的输入也切开了。
 
-以 [Megatron Core 的 CP](https://docs.nvidia.com/megatron/parallelism-guide/context-parallel) 为例，每张卡只算自己那段序列的 Query，做 Attention 却还要读别的卡上的 Key 和 Value。前向要收集 KV，反向还要归约并分发 KV 的梯度。CP 能和 TP、PP、DP 组合，序列从数千个 token 拉到数十万时，这笔流量就叠加在原来的通信上。
+每张卡只算自己那段序列的 Query，却还要读别的卡上的 Key 和 Value。前向要收集 KV，反向还要归约并分发 KV 的梯度。长序列的激活可以分摊到多张卡上，代价是卡间多了这部分通信。CP 还能和 TP、PP、DP 组合。
 
 ## 三、集合通信算法与拓扑映射
 
@@ -180,7 +180,7 @@ $$
 2\frac{N-1}{N}M
 $$
 
-接收量也一样。比如八卡环，每张卡输入 1 MiB，就得发 1.75 MiB。把八张卡换个顺序，发送量没变，跨机架的环边却可能多出几条。把每轮的启动时间也算进去，可以看[这组八卡算例](/2026/11/25/llm-training-inference-communication/#Ring-AllReduce-的耗时)。
+接收量也一样。比如八卡环，每张卡输入 1 MiB，就得发 1.75 MiB。假设两个机架各放四张卡，环上先排完一个机架再排另一个，只有两条环边跨机架。要是两个机架的卡交替排，八条环边全要跨机架。每张卡发的字节数没变，两台 Leaf 合计往外发的数据却从 3.5 MiB 增加到 14 MiB。把每轮的启动时间也算进去，可以看[这组八卡算例](/2026/11/25/llm-training-inference-communication/#Ring-AllReduce-的耗时)。
 
 Ring 对大消息通常能较好地利用带宽。rank 越多，轮数越多，小消息的时间可能大半花在启动上。
 
@@ -197,7 +197,7 @@ Ring 对大消息通常能较好地利用带宽。rank 越多，轮数越多，�
 - PCIe 与 CPU/网卡路径；
 - 跨节点 Ethernet 或 InfiniBand Scale-out Fabric。
 
-分层集合通信利用这些带宽与时延差异，先在节点内归约，再由各节点代表执行跨节点归约，最后向节点内广播，从而减少穿越较慢或较拥塞层级的数据量。
+比如一个节点有八张卡，可以先在节点内把八份梯度加起来，每个节点只派一个 rank 参加跨节点归约，最后再向节点内广播。这样八份输入在出节点前就合成了一份。代价是多了本地归约和广播，而且跨节点时，流量可能集中到一张网卡上。
 
 ## 四、Scale-up、Scale-out 与主机互联的边界
 
@@ -257,13 +257,13 @@ Clos、Fat-tree 通过 Leaf 接入服务器，再用 Spine 互联，提供多条
 
 回到开头那台 2:1 的 Leaf。只让一台服务器往外发，400G 端口可以跑满。让 32 台一起发，即使每台都测到过 400G，上行的 6.4 Tb/s 也不够分。如果通信双方都在这台 Leaf 下，则根本用不着抢上行。
 
-再把集群切成大小相等的两半，两半之间最窄的割能通过多少流量，才是二分带宽（Bisection Bandwidth）关心的事。要估算一个训练作业能分到多少，先把 rank 的位置标在拓扑上，再看哪些消息要跨过去。
+如果把集群里的服务器分成数量相等的两组，跨组链路的总带宽会随分法而变。所有等分方法里，取这个总带宽的最小值，就是[二分带宽（Bisection Bandwidth）](https://www.csl.cornell.edu/courses/ece4750/2016f/handouts/ece4750-T06-net-concepts.pdf#page=15)。具体到一个训练作业，还得像前面的八卡环那样，先把 rank 的位置和通信顺序标在拓扑上。
 
 ### 3. Rail-optimized：让并行维度与物理网络对齐
 
 AI 集群常把每台服务器内相同编号的 GPU 或网卡连接到同一条 Rail。这样，跨节点 Collective 可以尽量沿固定 Rail 进行，减少不必要的横向跳转。
 
-Rail 的实际利用取决于训练框架、NCCL 拓扑发现、容器调度、GPU/NIC NUMA 亲和性与物理布线的共同配合。多条物理路径若未与软件映射对齐，仍可能出现局部路径集中。
+图里三台服务器的 GPU 0 都接本机的 NIC 0，出机走 Rail 0。要是作业实际把 GPU 1 的跨机流量也交给了 NIC 0，Rail 1 就可能闲着。查这种问题时，除了物理布线，还要对照容器拿到的设备、GPU 和网卡的 NUMA 亲和性、训练框架分配的 rank，以及 NCCL 发现的拓扑。
 
 {% mermaid %}
 flowchart TB
@@ -321,7 +321,7 @@ $$
 
 假如 1000 个 rank 都要完成这次通信才能进入下一步，999 个已经就绪，最后一个还得等 200 µs。只看各自收齐数据的时刻，平均值只推迟 0.2 µs，整组却得多等 200 µs。
 
-所以我还想看 P99、P99.9，尤其是几条大流同时涌向一个出口，或者刚断了一条链路的时候。故障多久才能被发现？剩下几条路能不能把流量分开？有没有别的作业跟着一起等？
+这一例里，各 rank 完成时间的 P99 反映不出最慢的那一个。我会记下每一步从开始到最后一个 rank 完成用了多久，再看很多步的 P99、P99.9。几条大流同时涌向一个出口、或者刚断了一条链路时，还要看流量多久才能分散到其他路径，有没有别的作业跟着一起等。
 
 ### 4. Line Rate 与应用 Goodput
 
@@ -348,7 +348,7 @@ $$
 | Collective | 单次带宽测试 | 真实模型下 AllReduce / All-to-All 完成时间 |
 | 集群 | GPU 数量 | 作业完成时间、利用率、故障恢复时间 |
 
-要是各个 rank 几乎同时提交，偏偏有一张卡最后才收齐，就沿这条路继续查。它的包是被交换机暂停在了上游，还是丢了一包，正在等重传？
+如果各个 rank 几乎同时提交，偏偏有一张卡最后才收齐，就沿这张卡的收包路径往回找。上游端口可能被交换机叫停了，也可能是中途丢了一个包，网卡还在等重传。
 
 <link rel="stylesheet" href="/css/series-page.css">
 

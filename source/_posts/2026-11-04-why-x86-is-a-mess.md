@@ -19,7 +19,7 @@ mathjax: true
 ---
 
 {% note primary %}
-真要给内存里的一个数加一，x86 的这四个字节，我还挺喜欢。麻烦的是下一条指令。
+给内存里的一个数加一，x86 这四个字节我还挺喜欢。换我来设计译码器，我就没那么喜欢了。
 {% endnote %}
 
 <!-- more -->
@@ -41,7 +41,7 @@ void increment(uint64_t *p) {
 
 这里只比普通的单线程读改写，不要求各架构最后的条件标志相同。上面这条 `add` 没带 `lock`，不能拿来做跨核原子加法。
 
-现在换我来画 CPU 前端。假设取回来一串以 `48` 开头的字节，下一条指令从哪儿开始？
+假设我在画 CPU 前端，想让两个译码器并排干活。64 位模式下，取回来的第一条指令以 `48 83` 开头，第二个译码器该从第几个字节读起？
 
 {% raw %}
 <div class="v-figure v-chart-scroll">
@@ -55,7 +55,7 @@ void increment(uint64_t *p) {
 </div>
 {% endraw %}
 
-`48` 是 REX.W，这里操作数宽 64 位。`83` 是组操作码，知道后面有个 8 位立即数了。但马上就能去拿它吗？
+`48` 是 REX.W，这里操作数宽 64 位。`83` 是组操作码，读到它就知道后面有个 8 位立即数。可它在哪儿？
 
 还得读 `07`。这个 ModR/M 字节拆成二进制是 `00 000 111`。中间的 `000` 选中 ADD，前两位和末三位合起来给出寻址方式 `[rdi]`。这才轮到 `01`，符号扩展到 64 位以后就是要加的数。[S02](#x86-ref-S02)
 
@@ -68,7 +68,7 @@ add QWORD PTR [rsp], 1     ; 48 83 04 24 01
 
 第一条的 `07` 变成了 `47`，ModR/M 高两位从 `00` 变成了 `01`，后面多一个字节存位移 `08`。第二条连位移都没有，怎么也多了一个字节？因为这里 ModR/M 的低三位是 `100`，得再读一个 SIB 字节 `24`，才能知道基址是 RSP，没有索引寄存器。这两条的立即数都挪到了第五个字节。
 
-我想一拍译好几条，偏偏第二条从哪儿开始，还得看第一条里这些字段怎么填。长度预译码、微操作缓存当然都能帮忙。可光是为了弄清楚从哪儿切，就得多设计、多验证这么一套逻辑。这就是我烦 x86 的地方。
+第二个译码器原来从第 5 个字节读起，现在得从第 6 个读起。我要是一拍译四条呢？指令定长的话，知道第一条在哪儿，另外三条的起点也就知道了。x86 可以提前做长度预译码，也可以把译好的微操作缓存起来。光为了把指令切开，就得专门设计、验证一套逻辑。这就是我烦 x86 的地方。
 
 ### 一条指令能省多少空间
 
@@ -120,7 +120,9 @@ AArch64 的 A64 指令一律 4 字节。RISC-V 的基础指令也是 4 字节，
 <div class="v-figure v-chart-scroll"><p class="v-scroll-hint">左右滑动查看完整图表；键盘聚焦后可用方向键。</p><div class="v-chart-viewport" tabindex="0" role="region" aria-label="现有 Intel 64 和 x86S 提案的启动路径"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="现有 Intel 64 和 x86S 提案的启动路径" viewBox="0 0 800 350"><text x="24" y="36" font-size="25" class="v-ink">开机之后，谁还需要旧模式？</text><text x="24" y="68" font-size="15" class="v-sub">同一个目标：让现代 64 位系统开始运行。只画复位与模式切换。</text><text x="24" y="102" font-size="17" class="v-ink">现有 Intel 64</text><rect x="24" y="119" width="190" height="58" rx="8" fill="var(--surface-card)" stroke="var(--chart-amber)"/><text x="36" y="154.0" font-size="17" class="v-ink">8086 式复位状态</text><text x="225" y="154" font-size="24" class="v-sub">→</text><rect x="256" y="119" width="260" height="58" rx="8" fill="var(--surface-card)" stroke="var(--chart-amber)"/><text x="268" y="154.0" font-size="17" class="v-ink">启动代码切换模式</text><text x="527" y="154" font-size="24" class="v-sub">→</text><rect x="558" y="119" width="164" height="58" rx="8" fill="var(--surface-card)" stroke="var(--chart-amber)"/><text x="570" y="154.0" font-size="17" class="v-ink">64 位运行</text><text x="24" y="215" font-size="17" class="v-ink">x86S 提案</text><rect x="24" y="232" width="465" height="58" rx="8" fill="var(--surface-card)" stroke="var(--chart-teal)"/><text x="36" y="267.0" font-size="17" class="v-ink">直接进入 64 位复位状态</text><text x="500" y="267" font-size="24" class="v-sub">→</text><rect x="531" y="232" width="164" height="58" rx="8" fill="var(--surface-card)" stroke="var(--chart-teal)"/><text x="543" y="267.0" font-size="17" class="v-ink">64 位运行</text><text x="24" y="326" font-size="16" class="v-sub">提案仍保留 64 位系统运行 32 位应用的能力。Intel 后来停止推进 x86S。</text></svg></div><p class="v-caption">图 3 · Intel 在 2023 年提出，干脆让处理器一复位就进入 64 位模式。<a href="#x86-ref-S05">[S05]</a></p></div>
 {% endraw %}
 
-Intel 的 x86S 草案打算省掉启动时的几次模式切换，去掉 16 位寻址，保留 64 位系统下运行 32 位应用的兼容子模式。连唤起其他核心的启动中断（SIPI）也得有个 64 位的替代方案。Intel 收到产业伙伴的反馈后，决定不再推进。[S05](#x86-ref-S05)
+Intel 的 x86S 草案打算省掉启动时的几次模式切换，去掉 16 位寻址，保留 64 位系统下运行 32 位应用的兼容子模式。唤起其他核心的启动中断（SIPI）得有个 64 位的替代方案。[S05](#x86-ref-S05)
+
+更别扭的是，已经进了 64 位模式，还得退出来。看 [Linux 6.13 的启动代码](https://github.com/torvalds/linux/blob/v6.13/arch/x86/boot/compressed/head_64.S#L510-L574)。如果要从四级分页切到五级，内核先跳到 32 位兼容模式，关分页，换页表，翻转 `CR4.LA57` 这一位，再开分页，跳回 64 位代码。x86S 原本打算让系统开着分页就能切换。Intel 收到产业伙伴的反馈后，决定不再推进这份提案。[S05](#x86-ref-S05)
 
 {% raw %}
 <div class="v-figure v-chart-scroll">
@@ -148,7 +150,7 @@ Intel 和 AMD 的 2025 财年年报里，研发费用分别是 138 亿和 80.91 
 
 Hirki 等人在 2016 年的 USENIX CoolDC 论文里用了个挺巧的办法。他们关掉 Core i7-4770 的睿频和超线程，把同一个循环展开不同次数。循环小的时候，微操作缓存供得上，译码器可以歇着。一直展开到缓存放不下，译码器又得干活。
 
-他们用 RAPL 读封装能耗，配合性能计数器做线性回归。在超出微操作缓存容量的那组微基准里，估出来的译码器功耗占**封装功耗的 3%–10%**。[S09](#x86-ref-S09)
+算上各个变体，他们一共用了 49 个微基准，每个都跑两种展开倍数。用 RAPL 读封装能耗，配合性能计数器做线性回归。在超出微操作缓存容量的那组实验里，估出来的译码器功耗占**封装功耗的 3%–10%**。[S09](#x86-ref-S09)
 
 {% raw %}
 <div class="v-figure v-chart-scroll">
@@ -162,7 +164,7 @@ Hirki 等人在 2016 年的 USENIX CoolDC 论文里用了个挺巧的办法。�
 </div>
 {% endraw %}
 
-我更想知道，去掉几个旧模式以后，前端哪块逻辑能删，验证矩阵能少跑多少项？这篇论文里两组实验用的都是同一颗 x86 处理器，改的是循环展开次数。
+这组实验改的是循环展开次数，硬件没变。我更想看精简前后的两版设计。拿掉几个旧模式，前端哪块逻辑能删？同样一拍译四条指令，时序能不能宽松一点？回归能少跑多少项？
 
 ## 看看 Mac 换芯时一起换掉了什么
 
@@ -184,15 +186,15 @@ Apple Silicon 的性能和能效确实出色。可 Mac 换芯时，制程、频�
 </div>
 {% endraw %}
 
-AArch64 也在通过 SVE、SME、虚拟化、安全机制和系统寄存器扩展架构规模。RISC-V 的模块化提供定制空间，同时要求软硬件就扩展组合达成一致，因此仍有兼容和配置管理成本。[S18](#x86-ref-S18) [S19](#x86-ref-S19)
+AArch64 也有 SVE、SME、虚拟化、安全机制和一大批系统寄存器要维护。RISC-V 可以按需选扩展，轮到我发一个二进制包，就得先弄清楚目标机器都支持哪些扩展。这也是 RISC-V 要做 Profile 的原因之一。[S18](#x86-ref-S18) [S19](#x86-ref-S19)
 
 要我从头做一颗通用 CPU，我还是倾向于 A64 或 RISC-V。缓存、预测、调度，这些麻烦躲不过，我也愿意花心思做。好不容易有一次重新定接口的机会，为什么还要把 8086 那套启动过程再做一遍？
 
-我希望 Intel、AMD 能在更简洁的接口上竞争缓存、预测和执行资源，也希望 Arm 与 RISC-V 为新设计者保留进入空间。
+我希望 Intel、AMD 能在更简洁的接口上竞争缓存、预测和执行资源，也希望 Arm 与 RISC-V 为新设计者保留进入空间。可谁先删掉一项兼容功能，谁就得先解决旧程序在新机器上怎么跑的问题。
 
 ## 我会不会换掉手里的 x86 机器
 
-这里也有个微妙的选择。要是为了摆脱架构锁定，**全世界统一改用 Arm**，恐怕也谈不上多自由。Arm 的架构与核心 IP 有商业授权模式，RISC-V 的基础 ISA 与标准扩展则是开放、免版税的规范。要拿到一颗好用的核心，EDA、验证 IP 和量产的钱还得花。[S13](#x86-ref-S13) [S17](#x86-ref-S17)
+要是为了摆脱架构锁定，**全世界统一改用 Arm**，恐怕也谈不上多自由。Arm 的架构与核心 IP 有商业授权模式，RISC-V 的基础 ISA 与标准扩展则是开放、免版税的规范。要做出一颗好用的芯片，EDA、验证 IP 和量产的钱还得花。[S13](#x86-ref-S13) [S17](#x86-ref-S17)
 
 我愿意看到更多 RISC-V 方案进场，但不会把一张开放 ISA 规范误当成已经完工的桌面平台。2026 年一项面向实际硬件与软件栈的研究里，受测的 RISC-V ASIC 中表现最好的一款，在嵌入式负载上每周期效率已经有竞争力，和高端处理器比，性能还有明显差距。[S21](#x86-ref-S21)
 
@@ -200,9 +202,9 @@ AArch64 也在通过 SVE、SME、虚拟化、安全机制和系统寄存器扩�
 
 ### 实验室里那台只有 x64 驱动的仪器
 
-把条件放宽一点，假设日常用的软件都有了 Arm64 版。微软的 Prism 能在 Windows on Arm 上翻译运行不少 x86/x64 用户态程序，可碰到内核驱动就得有原生 Arm64 版。游戏反作弊、专业设备驱动都可能卡在这一步。[S14](#x86-ref-S14)
+假设实验室里有台仪器，厂商只给了 x64 驱动。我想把接它的电脑换成 Windows on Arm。微软的 Prism 能翻译运行不少 x86/x64 用户态程序，可碰到内核驱动就得有原生 Arm64 版。游戏反作弊、专业设备驱动都可能卡在这一步。[S14](#x86-ref-S14)
 
-我会把每天要干的活挨个试一遍。比如下面这六件。
+下面列了六件事。前四件假设都有原生软件可用。最后两件，一件要跑 x64 工具，一件要连这台仪器。
 
 {% raw %}
 <div class="v-figure v-chart-scroll"><p class="v-scroll-hint">左右滑动查看完整图表；键盘聚焦后可用方向键。</p><div class="v-chart-viewport" tabindex="0" role="region" aria-label="六项假设任务的迁移依赖"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="六项假设任务的迁移依赖" viewBox="0 0 800 400"><text x="24" y="35" font-size="25" class="v-ink">换到 Windows on Arm：逐项查依赖</text><text x="24" y="66" font-size="15" class="v-sub">假设浏览器、办公软件、播放器和编译器已有 Arm64 版。</text><text x="24" y="109" font-size="17" class="v-sub">场景</text><text x="150" y="109" font-size="17" class="v-sub">手头的任务</text><text x="500" y="109" font-size="17" class="v-sub">迁移条件</text><path d="M24 122 L777 122" stroke="var(--divider)" stroke-width="2"/><text x="24" y="147" font-size="17" class="v-ink">日常</text><text x="150" y="147" font-size="17" class="v-ink">用原生 Arm64 浏览器看网页</text><path d="M486 132 L486 149" stroke="var(--chart-teal)" stroke-width="2"/><text x="500" y="147" font-size="17" class="v-ink">原生应用</text><path d="M24 166 L777 166" stroke="var(--divider)" stroke-width="2"/><text x="24" y="191" font-size="17" class="v-ink">日常</text><text x="150" y="191" font-size="17" class="v-ink">用原生文档软件编辑文档</text><path d="M486 176 L486 193" stroke="var(--chart-teal)" stroke-width="2"/><text x="500" y="191" font-size="17" class="v-ink">原生应用</text><path d="M24 210 L777 210" stroke="var(--divider)" stroke-width="2"/><text x="24" y="235" font-size="17" class="v-ink">日常</text><text x="150" y="235" font-size="17" class="v-ink">用原生播放器看视频</text><path d="M486 220 L486 237" stroke="var(--chart-teal)" stroke-width="2"/><text x="500" y="235" font-size="17" class="v-ink">原生应用</text><path d="M24 254 L777 254" stroke="var(--divider)" stroke-width="2"/><text x="24" y="279" font-size="17" class="v-ink">工程</text><text x="150" y="279" font-size="17" class="v-ink">用原生工具链编译可移植源码</text><path d="M486 264 L486 281" stroke="var(--chart-teal)" stroke-width="2"/><text x="500" y="279" font-size="17" class="v-ink">原生工具链</text><path d="M24 298 L777 298" stroke="var(--divider)" stroke-width="2"/><text x="24" y="323" font-size="17" class="v-ink">工程</text><text x="150" y="323" font-size="17" class="v-ink">运行仅发 x64 版的用户态工具</text><path d="M486 308 L486 325" stroke="var(--chart-amber)" stroke-width="2"/><text x="500" y="323" font-size="17" class="v-ink">可尝试翻译，须验证</text><path d="M24 342 L777 342" stroke="var(--divider)" stroke-width="2"/><text x="24" y="367" font-size="17" class="v-ink">工程</text><text x="150" y="367" font-size="17" class="v-ink">连接仅有 x64 内核驱动的仪器</text><path d="M486 352 L486 369" stroke="var(--chart-red)" stroke-width="2"/><text x="500" y="367" font-size="17" class="v-ink">缺原生驱动，受阻</text></svg></div><p class="v-caption">图 7 · 最后两项都只有 x64 版本，一个在用户态，一个在内核态。<a href="#x86-ref-S14">[S14]</a></p></div>

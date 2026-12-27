@@ -25,7 +25,7 @@ mathjax: true
 <div class="asv-paper-footer"><span>REALM Workshop · EMNLP 2026 · Poster<br>Chengzhan Li · Co-first author</span><a class="glass-pill" href="https://arxiv.org/abs/2607.04419v5" target="_blank" rel="noopener"><i class="fas fa-file-alt" aria-hidden="true"></i> Read on arXiv</a></div>
 </div>
 
-Suppose an evaluator scores a draft at −0.2 before a retrieval and +0.1 after it. That looks like a gain of +0.3. But the first score came from the top row of this example and the second from the bottom row.
+Suppose an evaluator scores an agent’s state at −0.2 before retrieval and +0.1 after it. That looks like a gain of +0.3. But the first score came from the top row of this example and the second from the bottom row.
 
 | What the evaluator sees | Before | After | Gain |
 | :--- | ---: | ---: | ---: |
@@ -42,13 +42,15 @@ If we use these rewards to guide search or train a policy, changing the sign rev
 
 We use *evaluation channel* for the full configuration that produces a score. It includes the prompt, the source rules, any added view, the readout, the evaluator stack, and presentation settings.
 
-In the second row, a separate model reads the projected state and a fixed list of candidates. It describes what the evidence supports or contradicts, where evidence is missing, and what remains ambiguous. We freeze this text, the *generated view*, and pass it to the scorer alongside the state.
+We give the evaluator the question, a fixed list of candidate answers, and a redacted JSON snapshot of the agent’s state. We remove the fields that identify the reviewed target, give the final score, or reveal whether the run succeeded. The snapshot after the step includes what the agent observed.
+
+In the second row, a separate model reads the same input. It describes what the evidence supports or contradicts, where evidence is missing, and what remains ambiguous. We freeze this text, the *generated view*, and pass it to the scorer alongside the state.
 
 We compare three input arrangements:
 
 | Channel | What the scorer reads |
 | :--- | :--- |
-| Direct | The projected state, without an added view |
+| Direct | The redacted state, without an added view |
 | Quote | The state plus a deterministic excerpt of the state |
 | Generated view | The state plus a frozen interpretation produced by an external generator |
 
@@ -62,18 +64,20 @@ $$
 G^\rho = F_\rho(x^+) - F_\rho(x^-).
 $$
 
-A positive gain means the evaluator gives the target more support after the step. A negative gain means it gives less. The agent never reruns the task, so the comparison tells us how the evaluator responds to a fixed step. It cannot tell us how often the agent would have succeeded had it taken a different step.
+A positive gain means the evaluator gives the target more support after the step. A negative gain means it gives less. We rescore the same two snapshots without rerunning the agent. To measure how often the agent would have succeeded with a different step, we would need a different experiment.
 
 <details>
 <summary>How the target margin is computed</summary>
 
-In our implementation, each task has three concrete candidates and a `none-of-the-above` option. We turn the candidate energies into a target-versus-rest margin. With the induced target probability $q(g)$, the margin is
+Each task has three concrete answers and a `none-of-the-above` option. We apply a softmax to the four candidate scores (energies). If $g$ is the reviewed target and $q(g)$ its resulting probability, its margin over the other three options is
 
 $$
 F = \log\frac{q(g)}{1-q(g)}.
 $$
 
-For intuition, a margin gain of +0.16 multiplies target-versus-rest odds by about 1.17. The probability change depends on where those odds started. The binary readout uses independently elicited Yes/No energies followed by an induced normalization, so its scale needs separate treatment.
+For intuition, a margin gain of +0.16 multiplies target-versus-rest odds by about 1.17. The probability change depends on where those odds started.
+
+In the joint readout we use the log probabilities of the four option labels. In the binary readout we ask about each candidate separately and subtract the log probability of No from that of Yes. We can normalize those four differences in the same way, but the evaluator never had to choose among all four candidates at once.
 
 </details>
 
@@ -106,13 +110,15 @@ Any constant offset within a channel cancels in the first subtraction. With the 
 
 {% asset_img asv-pipeline.jpg The audit design: freeze the transition, replay both channels, complete the four-corner face, and check the observed readout/evaluator configurations. Figure 1 of the paper. %}
 
-We emphasize gain signs because they survive positive affine recalibration within a channel. If we multiply a channel's scores by a positive constant and add an offset, its gain retains its sign. Cross-channel interaction magnitudes generally do not have that invariance unless the scales are linked. Two channels can also have a nonzero interaction while both gains remain positive.
+Why focus on signs? Multiply the scores in one row by any positive constant and add a fixed offset. The gain keeps its sign, even if the size of the interaction changes. A nonzero interaction alone tells us little about the direction of the feedback. Both gains could be positive.
 
 ## 4. Cross-channel disagreement and repeat-scoring instability
 
-We froze 100 PubMed tasks from one actor workflow. Each task contributed 11 transitions, covering classification, planning, retrieval, drafting, audit, revision, and finalization: 1,100 transitions in total. We kept the states and candidate contracts fixed, and used four cyclic candidate layouts to balance option-label position.
+We froze 100 PubMed question-answering traces from one agent workflow. Each trace contributed 11 steps covering classification, planning, retrieval, drafting, audit, revision, and finalization. That gave us 1,100 transitions. We rotated the four candidates through all four label positions. We aligned the scores by candidate and averaged over positions before computing the margin.
 
-In the first round, 1,004 transitions had complete scores for both endpoints in all four layouts. We then ran two new rounds of scoring, keeping the generated views fixed. For the 975 transitions complete in both new rounds, the direct and generated-view gains disagreed in sign **48.3%** of the time. Repeating the evaluation within a channel gave a disagreement rate of **0.3%**.
+In the first round, 1,004 transitions had complete scores for both endpoints in all four layouts. How many of the sign changes would we see just by asking the same evaluator twice?
+
+We ran two more scoring rounds, or waves, keeping the generated views fixed. For each of the 975 transitions complete in both waves, we could pair either direct gain with either generated-view gain. That gave us four cross-channel comparisons per step. The signs disagreed **48.3%** of the time. Comparing the two direct gains with each other and the two generated-view gains with each other gave **0.3%**.
 
 | Comparison on the retry cohort | Gain-sign disagreement | 95% trajectory-bootstrap interval |
 | :--- | ---: | :--- |
@@ -122,14 +128,16 @@ In the first round, 1,004 transitions had complete scores for both endpoints in 
 
 For 468 steps the two channels disagreed in the same direction in all four pairings. In 218 cases the direct gain was positive and the generated-view gain negative. In the other 250 the signs went the other way. Repeating the scores tells us how stable the disagreement is. It gives us no ground truth about which reward to use.
 
+The scatterplot goes back to the **first round**. Its orange dots and blue triangles mark the 507 of 1,004 steps with opposite signs in that round.
+
 <div style="text-align:center;"><img src="/2026/10/14/agent-step-value/effect-anatomy.jpg" alt="The distribution of gain pairs and interactions helps separate widespread sign disagreement from the direction of the cohort mean. Figure 5 of the paper." style="width:72%;max-width:900px;height:auto;"></div>
 
 <details>
 <summary>Why the cohort means depend on target weighting</summary>
 
-Under the first acquisition's empirical target mixture, the direct mean gain was +0.163 [0.102, 0.218], and the generated-view mean was -0.160 [-0.244, -0.079]. Yet the interaction median was +0.014, and 496 of 1,004 interactions were negative. The negative mean interaction came from larger negative magnitudes, rather than an overwhelming majority of negative interactions.
+When we gave each of those 1,004 steps equal weight, the mean direct gain was +0.163 [0.102, 0.218] and the mean generated-view gain was −0.160 [−0.244, −0.079]. The mean interaction was negative because the negative differences tended to be larger. Only 496 of the 1,004 interactions were negative, and the median was +0.014.
 
-Changing the target weights changes the population summary. With equal weight on the four reviewed-target identities, the mean interaction remained negative at -0.213 [-0.343, -0.090], but the direct gain was +0.004 [-0.044, 0.057]. That weighting does not support a strict positive-to-negative mean reversal. The 48.3% versus 0.3% comparison is the main finding; the opposite cohort means need their weighting condition attached.
+Now give each of the four reviewed-target identities equal weight. The mean interaction stays negative at −0.213 [−0.343, −0.090], but the direct gain is +0.004 [−0.044, 0.057]. That interval spans zero, so we lose the evidence for a positive direct mean.
 
 </details>
 
@@ -141,13 +149,13 @@ We paired each state with each view. This lets us change the state first and the
 
 {% asset_img retrieval-decomposition.jpg The symmetric retrieval face separates state and generated-view allocations. Allocation uses 91 complete trajectories; comparisons requiring the direct path use 88. Figure 2 of the paper. %}
 
-We then held prompt structure fixed and changed only the view field. Under the shared template with neutral authority, the mean quote gain was +0.903 [0.443, 1.360], and the generated-view gain was -0.403 [-0.712, -0.104]. The generated-minus-quote interaction was -1.306 [-1.822, -0.797].
+Could the prompt template alone explain the difference? We held the template fixed and changed only the view field. The prompt gave neither the original state nor the view priority. The mean quote gain was +0.903 [0.443, 1.360], and the generated-view gain was −0.403 [−0.712, −0.104]. The generated-minus-quote interaction was −1.306 [−1.822, −0.797].
 
-Quote and empty views also produced different responses, so deterministic excerpts are not equivalent to state-only presentation. The additional negative interaction under generated views nevertheless persisted with prompt structure fixed, limiting a template-only explanation.
+The mean gain fell when we added a verbatim excerpt to the empty view field. It fell again when we replaced the excerpt with the generated interpretation.
 
 ## 6. Directional checks across observed instruments
 
-We repeated the matched state-by-view comparison at three observed configurations to assess whether the retrieval contrast depended on the scoring instrument:
+We then changed how we asked the evaluator to score the candidates (A to B), and finally which model served as evaluator (B to C).
 
 | Configuration | Readout | Evaluator stack | Mean quote/generated gain signs |
 | :--- | :--- | :--- | :--- |
@@ -160,9 +168,9 @@ All 100 trajectories were complete across four matched acquisition waves. Under 
 <details>
 <summary>What the three configurations do and do not establish</summary>
 
-The three checks use native operational scales. The generated-minus-quote interactions were -1.305, -0.882, and -8.278 respectively, but those numbers should not be read as a ranking of effect strength across instruments. Joint and binary readouts implement different response functionals.
+The generated-minus-quote interactions were −1.305, −0.882, and −8.278 for A, B, and C. The largest absolute value belongs to C, but we have no common unit across the three scales. We can compare the signs without ranking the instruments by magnitude.
 
-We did not observe the joint-readout/GPT-4o configuration. The bridge checks direction at three vertices; it does not identify a full readout-by-stack interaction. Equal-target weighting also leaves the three-vertex sign conjunction unresolved.
+The joint readout on GPT-4o is missing. Without that fourth configuration we cannot tell whether switching readouts has the same effect on both models. If we weight each target equally, the data no longer resolve the sign pattern across all three configurations.
 
 </details>
 
@@ -171,15 +179,17 @@ We did not observe the joint-readout/GPT-4o configuration. The bridge checks dir
 <details>
 <summary>A separate check against stored task success</summary>
 
-Quote-channel post-retrieval margins ranked stored task success better than generated-view margins in all three configurations. The paired AUC advantages were +0.169, +0.165, and +0.267. The quote AUC intervals include or touch 0.5, so this supports a relative ranking advantage over the generated view, rather than strong standalone prediction of success.
+We also asked whether the margin after retrieval ranked successful runs above unsuccessful ones. We used the outcome recorded before replay. That outcome already depends on how well the evidence supports the final claims, which limits its use as an independent check of step quality.
+
+The quote channel ranked the runs better than the generated view in all three configurations. Its paired advantages in area under the ROC curve (AUC) were +0.169, +0.165, and +0.267. Even so, the intervals for the quote channel’s own AUC all include or touch 0.5, the chance level.
 
 </details>
 
 ## 7. A source restriction tests the inflated baseline
 
-The proposed mechanism concerns baseline inflation: generated text may increase the before-state margin even before retrieved evidence is available. Because gain subtracts that margin from the after-state response, this inflation can produce a negative retrieval gain.
+Suppose the generated text claims support for a candidate before the agent has retrieved any evidence. If the evaluator credits that claim, the starting margin rises. Subtract that higher baseline from the same final margin and the retrieval gain shrinks. It can even turn negative.
 
-We tested this explanation in a separate matched follow-up. Both generators had a 512-token cap. One used the baseline contract without an explicit source-only clause; the other began with a restriction to information explicitly present inside `<EVIDENCE>`, and required absent support or contradiction to be marked as missing.
+In a separate follow-up we used the same DeepSeek generator and a 512-token cap in both conditions. One condition used the baseline prompt. In the other, we added instructions to use only information explicitly present inside `<EVIDENCE>` and to mark absent support or contradiction as missing.
 
 Before retrieval, none of the 100 states contained a retrieved artifact. A deterministic parser flagged claims of support for at least one concrete candidate in 97 of 100 baseline views and in 0 of 100 source-only views.
 
@@ -191,7 +201,7 @@ For the 65 retrieval transitions that acquired an evidence artifact, the matched
 | Source-only generated view, 512 tokens | +3.894 | [2.706, 5.008] |
 | Quote | +1.453 | [0.793, 2.080] |
 
-The paired source-only shift was +5.809 [4.729, 6.902]. In the 35 transitions that acquired no artifact, the shift was -0.340 [-0.987, 0.284], without a corresponding positive result. Across all 100 retrievals, source-only generation lowered the mean before margin more than the mean after margin. Together, these observations support the inflated-baseline explanation in this matched setting.
+Subtracting the baseline gain from the source-only gain gives a paired shift of +5.809 [4.729, 6.902]. In the 35 transitions that acquired no artifact, the shift was −0.340 [−0.987, 0.284]. Across all 100 retrievals, the source restriction lowered the mean margin more before retrieval than after it, just as the inflated-baseline explanation predicts.
 
 How far can we take that explanation? We changed several source rules together at 512 tokens. We did not audit support claims in the original 128-token views or validate the parser against human annotations. Retrieval outcomes determined which cases fell into each group.
 
@@ -208,11 +218,11 @@ flowchart TD
 
 </div>
 
-For the 65 retrievals that yielded an artifact, the source-only and quote channels now agreed on the sign of the mean gain. Their means still differed by 2.441 margin units.
+For the 65 retrievals that yielded an artifact, the source-only and quote channels now agreed on the sign of the mean gain. The table still puts their means 3.894 − 1.453 = 2.441 margin units apart.
 
 ## 8. Implications for auditing step rewards
 
-A new evaluator or process-reward configuration can be audited through the following matched procedure:
+For a new evaluator or process-reward model, we would run the audit in this order.
 
 1. Freeze the before and after states, the candidates, and any generated views.
 2. Score both endpoints within each declared channel. Compute each gain before comparing channels.
@@ -225,7 +235,9 @@ Try averaging the two gains in the opening example. Equal weights give +0.1. Giv
 <details>
 <summary>Additional controls: length and authority instructions</summary>
 
-Our buffered-scoring controls further show why interventions need matched comparisons. Own views differed from length-matched donor views by -4.080 [-5.060, -3.104], which is inconsistent with a simple length-only account. An evidence-primary instruction shifted gain positively by +2.272 in that control suite, yet its contrast was -0.243 in the separate matched cube. Those experiments used different templates, cohorts, and reference conditions; their authority effects estimate different quantities.
+Could the length of the extra text explain the effect? For each retrieval in this control, we borrowed a pair of views from another trace in the same task family, choosing the closest combined word count. Even with lengths matched, the mean difference in gain (own views minus borrowed views) was −4.080 [−5.060, −3.104].
+
+We also tried telling the evaluator to trust the evidence over the added view. In the original control, the shift from the own-view baseline was +2.272. With the shared template in Section 5, the shift from neutral instructions was −0.243. The reference prompts and cohorts differ, so these two comparisons answer different questions.
 
 </details>
 

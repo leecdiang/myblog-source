@@ -29,9 +29,9 @@ toc:
 
 从静止加速到 130 km/h，Honda CB650R 只用了 5.9 秒。Triumph Trident 660 用了 7.1 秒，Yamaha MT-07 用了 7.3 秒。
 
-给本田 80 km/h 的初速，再加速到 130 km/h，反倒要 8.4 秒，比凯旋慢了 1.7 秒。
+要是从 80 km/h 开始加速，同样跑到 130 km/h，这辆本田反倒要 8.4 秒，比凯旋慢了 1.7 秒。
 
-翻到 Dueruote 这份 2021 年同场测试的第二个表头，括号里有几个字，<em>nella marcia più alta</em>。全程挂最高挡，不许降挡。<sup class="cite"><a href="#ref-1">1</a></sup>
+Dueruote 这份 2021 年同场测试里，第二项成绩的表头多了个括号，里面写着 <em>nella marcia più alta</em>，全程挂最高挡。<sup class="cite"><a href="#ref-1">1</a></sup>
 
 <div class="v-figure v-chart-scroll">
 <p class="v-scroll-hint">横向滑动查看完整图表</p>
@@ -267,7 +267,7 @@ toc:
 <p class="v-caption">图 1｜Dueruote 2021 年同场路测。两图的时间轴都从 0 秒起，刻度相同。右图三辆车都固定在各自的最高挡。<a href="#ref-1">[1]</a></p>
 </div>
 
-车速不变，降一挡。发动机转得快了，总减速比也变大了。先拿一组假想的数算算，轮胎和传动效率都不变。
+要是允许降挡，同样的车速下发动机能转得更快，传到后轮的扭矩还会多放大一截。拿一组假想的数算算，轮胎和传动效率都不变。
 
 | 工作状态 | 发动机转速 | 发动机扭矩 | 总减速比，相对值 |
 | --- | ---: | ---: | ---: |
@@ -515,22 +515,22 @@ toc:
  </defs>
 </svg>
 </div>
-<p class="v-caption">图2｜厂商参数，2024年全功率版。左右两图单位不同；63–67 N·m 是各车在各自转速的峰值，不代表同转速输出相同。来源 <a href="#ref-2">[2]</a>–<a href="#ref-5">[5]</a>。</p>
+<p class="v-caption">图 2｜2024 年全功率版厂商参数。各车达到峰值扭矩时的转速见附录第一张表。来源 <a href="#ref-2">[2]</a>–<a href="#ref-5">[5]</a>。</p>
 </div>
 
-单缸将总排量集中在一次做功中，多缸则减小每次做功份额，并增加同一四冲程循环内的做功次数。单次脉动与循环平均输出因此需要分别讨论。
+曲轴转两圈，698 Mono 做一次功，CB650R 做四次。把这两圈里发动机对外做的净功除以转过的角度 $4\pi$，就得到了平均扭矩。
 
-对于四冲程发动机，如果总排量相同、每个工作循环从单位排量得到的有效功也相同，平均扭矩就相同。工程上用“制动平均有效压力”，简称 BMEP，衡量后一个条件。上面四台发动机在各自扭矩峰值处的 BMEP 约为12.0–12.2 bar，确实很接近。<sup class="cite"><a href="#ref-6">6</a></sup>
+换个分母，用这个循环的净功除以总排量，得到制动平均有效压力，简称 BMEP。四台发动机在各自扭矩峰值处的 BMEP 约为 12.0–12.2 bar。排量接近，每升排量能做的功也接近，峰值扭矩自然就差不了多少。<sup class="cite"><a href="#ref-6">6</a></sup>
 
-698 Mono 要到 8,000 rpm 才出 63 N·m，MT-07 在 6,500 rpm 就有 67 N·m。平时只骑到三四千转，得把两条扭矩曲线在那儿截开看。
+可 698 Mono 的 63 N·m 要到 8,000 rpm 才有，MT-07 在 6,500 rpm 就有 67 N·m。平时只骑到三四千转，我更想知道的是这一段的扭矩。Ducati 给了个数，698 在 3,000 rpm 约有峰值扭矩的七成，算下来是 44 N·m 左右。<sup class="cite"><a href="#ref-11">11</a></sup>
 
-功率表示单位时间内的做功。平均扭矩相同时，提高转速即提高功率：
+再看功率。每转做的功相同，转速快一倍，每秒做的功就多一倍。
 
 {% raw %}<div>$$
 P\;(\mathrm{kW})=\frac{2\pi n\;(\mathrm{rpm})\,T\;(\mathrm{N\,m})}{60000}
 $$</div>{% endraw %}
 
-按最大功率及其转速反算，这组车型对应扭矩仍约为 56–59 N·m。功率差异主要表现为扭矩维持到的转速不同：MT-07 的功率峰值为 8,750 rpm，CB650R 为 12,000 rpm。
+用最大功率和对应转速反算，这四辆车的扭矩还在 56–59 N·m 之间。MT-07 在 8,750 rpm 时有 58.9 N·m，输出 54 kW。CB650R 一直转到 12,000 rpm 还有 55.7 N·m，这时就有 70 kW 了。
 
 <span id="6-齿比怎样把高转功率变成推力？"></span>
 
@@ -548,7 +548,7 @@ $$</div>{% endraw %}
 
 ## 4. 单缸尺寸与高转速设计
 
-总排量分配到更多气缸后，单缸尺寸可以减小，设计上更容易采用短行程，降低每转活塞运动距离，为提高转速提供条件。
+曲轴每转一圈，活塞都得跑完一个来回。总排量不变，多分几个缸，单缸排量就小了，行程也可以做得短些。同样的活塞平均速度，短行程的发动机能转得更快。
 
 Ninja 400 和 ZX-4RR 是个直观的例子。两台发动机都标为 399 cc，前者双缸、后者四缸。这里取 2023 年欧规 Ninja 400 和 2024 年欧规 ZX-4RR 的全功率版。<sup class="cite"><a href="#ref-7">7</a>,<a href="#ref-8">8</a></sup>
 
@@ -558,7 +558,7 @@ Ninja 400 和 ZX-4RR 是个直观的例子。两台发动机都标为 399 cc，�
 | 峰值扭矩 | 37 N·m @ 8,000 rpm | 39 N·m @ 13,000 rpm |
 | 峰值功率 | 33.4 kW @ 10,000 rpm | 57 kW @ 14,500 rpm |
 
-ZX-4RR 的最大扭矩只多5.4%，最大功率却多70.7%。它的行程更短，功率峰值转速高了45%，该转速下的平均活塞速度只高约9.4%。
+ZX-4RR 的最大扭矩只多 5.4%，最大功率却多了 70.7%。到了各自的功率峰值，ZX-4RR 每分钟要多转 4,500 圈，每圈活塞往返却少走了 25.4 mm。转速高了 45%，平均活塞速度只从 17.27 m/s 增到 18.90 m/s，高了约 9.4%。
 
 <div class="v-figure v-chart-scroll">
 <p class="v-scroll-hint">横向滑动查看完整图表</p>
@@ -701,9 +701,9 @@ ZX-4RR 的最大扭矩只多5.4%，最大功率却多70.7%。它的行程更短�
 <p class="v-caption">图 3｜欧规 2023 年款 Ninja 400 各项取 100，横条为 2024 年款 ZX-4RR 的相对值。后者用 57 kW，未计 RAM air 增益。<a href="#ref-7">[7]</a><a href="#ref-8">[8]</a></p>
 </div>
 
-短行程只解决部分机械约束。气门面积、配气正时、进排气调谐和机构高转能力还需维持充气，否则增加限转并不保证扭矩保持或功率提高。<sup class="cite"><a href="#ref-10">10</a></sup>
+转得越快，留给气缸进气的时间就越短。气门开多大、什么时候开关，进排气怎么调，配气机构能不能跟上，都影响这一缸能吸进多少空气。高转时扭矩掉得太快，再往上调限转也换不来更多功率。<sup class="cite"><a href="#ref-10">10</a></sup>
 
-大单缸也有很能拉转的。Ducati 698 Mono 的缸径有 116 mm，行程却只有 62.4 mm，配钛进气门和 Desmodromic 配气。它在 9,750 rpm 输出 57 kW，峰值功率比这组 MT-07 高 5.6%。<sup class="cite"><a href="#ref-2">2</a><a href="#ref-11">11</a></sup>
+Ducati 在 698 Mono 这台大单缸上也用了短行程。缸径有 116 mm，行程却只有 62.4 mm，配钛进气门和 Desmodromic 配气。它在 9,750 rpm 输出 57 kW，峰值功率比这组 MT-07 高 5.6%。<sup class="cite"><a href="#ref-2">2</a><a href="#ref-11">11</a></sup>
 
 <div class="v-figure">
 <img src="/2026/11/01/motorcycle-cylinders-displacement-vibration/assets/ducati-piston.jpg" alt="Ducati Superquadro Mono 的活塞与连杆，活塞顶有气门避让凹槽" loading="lazy" decoding="async">
@@ -716,9 +716,9 @@ ZX-4RR 的最大扭矩只多5.4%，最大功率却多70.7%。它的行程更短�
 
 ## 5. 做功时序、油门响应与发动机制动
 
-在4,000 rpm时，四冲程单缸每隔30毫秒做功一次；均匀点火四缸则每隔7.5毫秒就有一次做功。排量相近，分配到每次做功的份额和时间间隔都变了。
+4,000 rpm 时，曲轴转两圈用 30 毫秒。四冲程单缸要等这么久才做一次功，均匀点火的四缸每隔 7.5 毫秒就有一个缸做功。
 
-360°、180° 和 270° 双缸在一个循环内都做两次功。看图 4，每行数到第二根竖线就能看出区别。<sup class="cite"><a href="#ref-17">17</a><a href="#ref-26">26</a></sup>
+图 4 里三种双缸的第一根竖线都在 0 毫秒。第二根呢？360° 双缸正好在中间，前后各隔 15 毫秒。180° 双缸只等 7.5 毫秒，接下来却要等 22.5 毫秒。270° 双缸的两个间隔是 11.25 和 18.75 毫秒。<sup class="cite"><a href="#ref-17">17</a><a href="#ref-26">26</a></sup>
 
 <div class="v-figure v-chart-scroll">
 <p class="v-scroll-hint">横向滑动查看完整图表</p>
@@ -902,11 +902,11 @@ ZX-4RR 的最大扭矩只多5.4%，最大功率却多70.7%。它的行程更短�
 <p class="v-caption">图 4｜4,000 rpm 下的理论时序。竖线标出做功事件，线高不表示扭矩大小。30 ms 处为下一循环起点。构型参照 <a href="#ref-17">[17]</a><a href="#ref-26">[26]</a>。</p>
 </div>
 
-更密集的做功有利于平顺输出，但油门响应还取决于映射、飞轮与传动惯量、间隙和当前挡位。Daytona 660 的骑行模式会调整油门与牵引力控制，说明控制策略也参与这种差异。<sup class="cite"><a href="#ref-12">12</a></sup>
+做功间隔短，输出容易平顺些。可低速跟车，收油再开一点，车会不会突然往前窜？这时还得看油门映射、飞轮和传动系统的惯量、传动间隙，以及挂在哪个挡。就连同一辆 Daytona 660，换个骑行模式，油门响应和牵引力控制也会变。<sup class="cite"><a href="#ref-12">12</a></sup>
 
-所以我想看低转扭矩，会先去找测功曲线。想知道低速收油再给油会不会一窜一窜，图 1 那两趟全力加速都没测这件事。
+我想知道低转时有多大扭矩，可以去翻测功曲线。想知道这点油门好不好控制，图 1 里两趟全力加速都没测到。
 
-发动机制动同样经过整套传动，泵气、摩擦、控制策略、挡位与滑动离合器均会影响反拖。698 配有滑动离合器，不能仅按缸数排列其制动强弱。<sup class="cite"><a href="#ref-2">2</a></sup><sup class="cite"><a href="#ref-23">23</a></sup>
+收油时，换成后轮通过传动系统拖着发动机转。发动机的泵气损失、摩擦和控制策略决定了反拖扭矩，传到后轮还要经过离合器和当前挡位的齿轮。698 Mono 配的滑动离合器，在反拖扭矩过大时会允许一定的滑动。<sup class="cite"><a href="#ref-2">2</a></sup><sup class="cite"><a href="#ref-23">23</a></sup>
 
 <span id="8-轻量化、油耗与保养：高转能力的另一面"></span>
 
@@ -1095,9 +1095,9 @@ ZX-4RR 的最大扭矩只多5.4%，最大功率却多70.7%。它的行程更短�
 
 这 45 kg 的车重差里，还有滑胎车和街车在车架、油箱、座椅和装备上的差别。
 
-油耗亦不随缸数单调变化。这组 2024 年厂商数据中，MT-07 为 4.2 L/100 km，698 为 4.8，Trident 为 4.7，CB650R 为 4.9，单缸并非最低。<sup class="cite"><a href="#ref-2">2</a>,<a href="#ref-3">3</a>,<a href="#ref-4">4</a>,<a href="#ref-5">5</a></sup>
+按这组 2024 年的厂商数据，油耗最低的是双缸的 MT-07，百公里 4.2 L。三缸的 Trident 用 4.7 L，单缸的 698 用 4.8 L，四缸的 CB650R 用 4.9 L。<sup class="cite"><a href="#ref-2">2</a>,<a href="#ref-3">3</a>,<a href="#ref-4">4</a>,<a href="#ref-5">5</a></sup>
 
-单缸少了几套活塞、连杆，保养就能省下多少工时？得拿两辆车的保养单来比。比如调一次气门间隙要拆多少东西、隔多久调一次，数气缸都数不出来。
+单缸少了几套活塞和连杆，保养费能省多少，得拿两辆车的保养单来比。比如调一次气门间隙，要先拆掉多少东西，隔多少公里又得拆一次？
 
 <span id="9-回到振动：结构劣势真实存在，长途结论仍要测整车"></span>
 <span id="10-该怎样把这些取舍用在选车上？"></span>
@@ -1115,7 +1115,7 @@ ZX-4RR 的最大扭矩只多5.4%，最大功率却多70.7%。它的行程更短�
 
 发动机激励经安装点、车架、车把、脚踏和座垫传递，会在不同频率放大或衰减。常规平面曲轴直列四缸也有二阶惯性合力，增加气缸不能消除全部振动来源。<sup class="cite"><a href="#ref-17">17</a>,<a href="#ref-18">18</a></sup>
 
-Adamek 与 Schröter 把测量放到了骑手接触点：27辆摩托、23名骑手，共约2,500 km。图6摘出其中五辆样车的车把结果。<sup class="cite"><a href="#ref-19">19</a></sup>
+Adamek 和 Schröter 在车把、脚踏和座垫上测了振动。23 名骑手，27 辆摩托车，合计骑了约 2,500 km。图 6 摘出其中五辆车的车把读数。<sup class="cite"><a href="#ref-19">19</a></sup>
 
 <div class="v-figure v-chart-scroll">
 <p class="v-scroll-hint">横向滑动查看完整图表</p>
@@ -1351,9 +1351,9 @@ Adamek 与 Schröter 把测量放到了骑手接触点：27辆摩托、23名骑�
 
 要把发动机的影响暂时撇开，可以在同一辆车上换车把支承。Usamah 等人在一辆 70 cc 单缸车上试了四种橡胶支承。3,000–3,600 rpm 巡航时，原车的均值为 8.276 m/s²，方案 D 降到了 4.082 m/s²，少了 50.7%。这里量的是手部 y、z 两个方向，图 6 用了三个方向。<sup class="cite"><a href="#ref-21">21</a></sup>
 
-持续时间也参与振动暴露。按手臂振动关系，加权幅值翻倍，达到相同暴露量的时间缩至四分之一。舒适度仍另受冲击、风压和骑姿影响，职业暴露关系不能直接换算为个人安全骑行分钟数。<sup class="cite"><a href="#ref-24">24</a>,<a href="#ref-25">25</a></sup>
+骑多久也有关系。按手臂振动的职业暴露公式，加权加速度翻倍，达到同一暴露量的时间就缩到四分之一。拿上面方案 D 的数代进去，我算出的时间和论文差了约 17 分钟，算式放在附录里。那组实验只测了两个方向，这个时间不能用来规定个人能安全骑多久。<sup class="cite"><a href="#ref-21">21</a>,<a href="#ref-24">24</a>,<a href="#ref-25">25</a></sup>
 
-<div class="note primary"><p><i class="fa-solid fa-route" aria-hidden="true"></i> 低速时一下一下的做功节奏，喜欢就喜欢。要试长途骑着舒不舒服，我会把车骑到平时巡航的速度，记下挡位和转速，分别留意手、脚和座垫上的振动。</p></div>
+<div class="note primary"><p><i class="fa-solid fa-route" aria-hidden="true"></i> 低速时喜不喜欢单缸一下一下的节奏，起步就能感觉到。要试长途骑着舒不舒服，我会骑到平时巡航的速度，记下挡位和转速，分别留意手、脚和座垫上的振动。风压、路面的冲击和骑姿，表里都看不出来。</p></div>
 
 ---
 
@@ -1577,7 +1577,7 @@ $$</div>{% endraw %}
 
 10. <span class="ref-anchor" id="ref-10"></span>Wai Cheng / MIT OpenCourseWare. *Lecture 8: Intake and exhaust processes*，2017。[讲义PDF](https://ocw.mit.edu/courses/2-61-internal-combustion-engines-spring-2017/6ec38b3fc5493e328115e0a49a565f35_MIT2_61S17_lec8.pdf)。PDF第1页为气门关闭时刻与转速取舍，第4–6页涉及流动损失、惯性充气、调谐、回流等。
 
-11. <span class="ref-anchor" id="ref-11"></span>Ducati. *Superquadro Mono*。[官方发动机技术页](https://www.ducati.com/ww/en/company/innovation/engines/superquadro-mono)。用于钛进气门与 Desmodromic 配气、平衡轴、3,000 rpm的70%扭矩及4,500–10,250 rpm的80%区间。区间百分比与平衡效果属于厂商说明，不是独立人体振动测试。
+11. <span class="ref-anchor" id="ref-11"></span>Ducati. *Superquadro Mono*。[官方发动机技术页](https://www.ducati.com/ww/en/company/innovation/engines/superquadro-mono)及[加拿大站技术说明](https://www.ducati.com/ca/en/company/product-innovation/engines/superquadro-mono)。用于钛进气门与 Desmodromic 配气、平衡轴、3,000 rpm 的 70% 扭矩及 4,500–10,250 rpm 的 80% 区间。区间百分比与平衡效果取自厂商说明，人体振动数据见 [19]–[21]。
 
 12. <span class="ref-anchor" id="ref-12"></span>Triumph Motorcycles. *2024 Daytona 660*。[官方媒体技术包](https://triumph-mediakits.com/en/all-motorcycles/roadsters/2024-daytona-660.html)。定位 Engine and Transmission、Thrilling Sports Performance、Rider-Focused Technology。采用本页70 kW、69 N·m及转速，不混用其他页面69.8 kW的取整口径；发布文字百分比与表值复算差异见原始数据附录。
 
