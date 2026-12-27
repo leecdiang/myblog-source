@@ -95,7 +95,7 @@ d.text(507,425,'P3 可以包含多个 QP：它们会一起受暂停影响',20,AM
 d.save()
 
 # 3. Stop delay timeline and buffer thresholds.
-d=Diagram('fig03_stop_delay','暂停请求发出后，仍需接住在途数据','停止生效不是瞬时事件；headroom 保护的正是这段空窗。',580)
+d=Diagram('fig03_stop_delay','暂停请求发出后，仍需接住在途数据','从触发 XOFF 到最后一批数据抵达，要给接收端留多少空间？',580)
 d.text(185,120,'发送端 A',21,BLUE,'middle',600);d.text(610,120,'接收端 B',21,TEAL,'middle',600)
 d.arrow(185,140,185,390,SUB);d.arrow(610,140,610,390,SUB)
 d.text(65,175,'时间',18,SUB)
@@ -113,7 +113,7 @@ d.rect(160,418,400,54,fill=BLUE,stroke=BLUE,rx=4,opacity=.14)
 d.rect(560,418,230,54,fill=AMBER,stroke=AMBER,rx=4,opacity=.15)
 d.text(360,452,'已占用 / 常规缓冲',19,BLUE,'middle');d.text(675,452,'headroom',20,AMBER,'middle')
 d.line(430,409,430,481,TEAL);d.line(560,409,560,481,RED);d.text(430,510,'XON',18,TEAL,'middle');d.text(560,510,'XOFF',18,RED,'middle');d.text(790,510,'容量边界',18,SUB,'middle')
-d.text(450,550,'阈值与分区仅为逻辑示意；不代表某款交换机的物理内存布局。',17,SUB,'middle')
+d.text(450,550,'缓冲分区示意。占用量降到较低的 XON 阈值时，通知上游恢复发送。',17,SUB,'middle')
 d.save()
 
 # 4. Theoretical headroom curves and CSV.
@@ -173,7 +173,7 @@ d.text(450,547,'PFC 不在这条端到端反馈链里；它可以作为独立的
 d.save()
 
 # 7. Signals comparison.
-d=Diagram('fig07_signals','拥塞控制可以观察不同信号','比较观测路径与实现条件，不给算法排性能名次。',520)
+d=Diagram('fig07_signals','拥塞控制可以观察不同信号','一条流遇到了拥塞，源端从哪里得知？',520)
 cols=[30,170,460,675,870]
 for x,t in zip(cols[:-1],['机制','主要信号','反馈到源端','需要处理的条件']): d.text(x+8,128,t,19,SUB,weight=600)
 rows=[('DCQCN',['ECN / CE 标记'],['接收端 CNP'],['标记与反馈时延'],BLUE),('QCN',['二层拥塞通知'],['拥塞点通知源端'],['域内端点支持'],AMBER),('TIMELY',['RTT 及其变化'],['时延测量反馈'],['测时精度与噪声'],TEAL),('HPCC',['带内遥测 INT'],['更细的负载信息'],['设备与报文支持'],RED)]
@@ -181,7 +181,7 @@ for i,(name,signal,feedback,cost,c) in enumerate(rows):
     y=151+i*81;d.rect(30,y,840,67,stroke=DIV,rx=9)
     d.text(44,y+41,name,20,c,weight=650)
     d.lines(178,y+41,signal,19);d.lines(468,y+41,feedback,19);d.lines(683,y+41,cost,18,SUB)
-d.text(30,504,'更丰富的信息不等于零延迟；采集、传输和执行控制仍然需要时间。',18,SUB)
+d.text(30,504,'从采集信号到发送端调速，队列长度可能又变了。',18,SUB)
 d.save()
 
 # 8. Credit ledger.
@@ -222,7 +222,7 @@ for t,r,label,offx,offy in [(2,400,'2 μs：仍受链路限速',25,53),(4,262.14
 d.save()
 
 # 10. Valid/ready sampling table.
-d=Diagram('fig10_ready_valid','握手发生在同时为高的采样沿','每列为一个时钟上升沿看到的值；不是连续模拟波形。',540)
+d=Diagram('fig10_ready_valid','握手发生在同时为高的采样沿','每列只取时钟上升沿的值。',540)
 start,cw=225,120
 for i in range(5):
     x=start+i*cw
@@ -239,19 +239,19 @@ d.text(513,512,'B 必须保持，直到沿 4 完成握手',20,AMBER,'middle')
 d.save()
 
 # 11. TCP vs receive WQE.
-d=Diagram('fig11_receiver_resources','接收端资源不足，也有不同的含义','TCP 的字节窗口，与 RC RDMA 的接收 WQE，不是同一个资源。',540)
+d=Diagram('fig11_receiver_resources','接收端资源不足，也有不同的含义','左边数窗口里还剩多少字节，右边看接收队列里还有没有 WQE。',540)
 d.rect(30,116,400,378,stroke=BLUE);d.rect(470,116,400,378,stroke=TEAL)
 d.text(230,152,'TCP：两道窗口约束',22,BLUE,'middle',600)
 for y,name,val,w,c in [(197,'rwnd',64,75,BLUE),(272,'cwnd',256,300,TEAL)]:
     d.text(55,y,name,20,INK);d.rect(75,y+15,300,25,rx=3);d.rect(75,y+15,w,25,rx=3,fill=c,stroke=c,opacity=.25);d.text(390,y+35,f'{val}',17,c,'end')
 d.lines(230,365,['单位：KiB','有效窗口 = min(64, 256) = 64','已在途 48，新增余量 16'],18,SUB,'middle',32)
 d.text(670,152,'RC RDMA：接收 WQE',22,TEAL,'middle',600)
-d.box(510,180,320,82,'SEND / WRITE with Immediate',[],TEAL)
+d.box(510,180,320,82,'SEND / WRITE_WITH_IMM',[],TEAL)
 d.arrow(670,270,670,305,TEAL)
 d.rect(535,311,270,62,stroke=AMBER);d.text(670,349,'没有可用 Receive WQE',18,AMBER,'middle')
 d.arrow(670,381,670,410,AMBER)
 d.text(670,444,'RNR NAK → 等待 / 重试',20,TEAL,'middle')
-d.text(670,477,'并不代表交换网络拥塞',18,SUB,'middle')
+d.text(670,477,'先查接收端补充 WQE 的速度',18,SUB,'middle')
 d.save()
 
 # 12. Tokens vs receiver credits + scheduling.

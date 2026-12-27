@@ -243,7 +243,9 @@ $$</div>{% endraw %}
 图 4｜每个 token 只选一个专家。每行是一张来源卡，每列是一张专家卡，格子里的数是分给它的 token 个数。对角线上的 token 就地计算。
 {% endvisual_svg %}
 
-图 4 两边都只有 12 个 token 跨卡，差别藏在第一列。左图每张卡收 3 个远端 token。右图的 0 号卡独自收了 9 个，加上本地 1 个，一共要处理 10 个，其他三张卡各处理 2 个。即使总流量相同，等待这批输出的时间也会受最忙那张卡影响。推广到每个 token 选 $k$ 个专家，$T$ 个 token 共有 $kT$ 次分配。同一个 token 选中的几个专家若在同一目的节点，还可以共用一次跨节点传输。在一些 MoE 推理部署里，各副本独立计算 attention，却共用一组专家。到了专家层，这些副本之间也要传 token。<sup class="cite"><a href="#ref-8">[8]</a></sup><sup class="cite"><a href="#ref-9">[9]</a></sup><sup class="cite"><a href="#ref-11">[11]</a></sup>
+图 4 两边都只有 12 个 token 跨卡，差别藏在第一列。左图每张卡收 3 个远端 token。右图的 0 号卡独自收了 9 个，加上本地 1 个，一共要处理 10 个，其他三张卡各处理 2 个。即使总流量相同，等待这批输出的时间也会受最忙那张卡影响。
+
+每个 token 选 $k$ 个专家，$T$ 个 token 就有 $kT$ 次分配。用不着每次都过一遍网卡。比如同一个 token 选中的两个专家在同一个远端节点，向量可以只跨节点发一份，到了那边再分给两张卡。在一些 MoE 推理部署里，各副本独立计算 attention，却共用一组专家。到了专家层，这些副本之间也要传 token。<sup class="cite"><a href="#ref-8">[8]</a></sup><sup class="cite"><a href="#ref-9">[9]</a></sup><sup class="cite"><a href="#ref-11">[11]</a></sup>
 
 <div id="三、推理要传什么" aria-hidden="true"></div>
 
@@ -260,7 +262,7 @@ $$</div>{% endraw %}
 生成阶段（decode）里，一条序列每步只算一个新位置。假设这一轮同时推进 16 条序列，一次归约便只有 16 行，合 128 KiB。Attention 仍要读各序列的历史 KV 缓存，但输出投影只为本步新算的 16 个位置产生部分和。两次前向都要经过相同的 32 层，各做 $32\times2=64$ 次归约。<sup class="cite"><a href="#ref-5">[5]</a></sup>
 
 {% visual_svg llm-communication/06-tp-inference %}
-图 5｜每次 AllReduce 的单卡输入相差 128 倍，两次前向的层内归约次数都为 64。横轴是输入张量的大小。要换算链路上发送的字节数，还需指定通信算法。
+图 5｜每次 AllReduce 的单卡输入相差 128 倍，两次前向的层内归约次数都为 64。横轴是输入张量的大小。要换算链路上发送的字节数，还需指定通信算法。<a href="reproduce/tp-inference.csv">查看两次前向的数据（CSV）</a>
 {% endvisual_svg %}
 
 <div id="Ring-AllReduce-的耗时" aria-hidden="true"></div>
@@ -270,10 +272,12 @@ $$</div>{% endraw %}
 用八卡 ring AllReduce 估一次。先用 ReduceScatter 让各卡拿到各自负责的和，再用 AllGather 让每张卡拿到全部结果。每个阶段都绕环传 7 轮。每轮都有启动开销，即使消息很短，这 14 轮也要走完。
 
 {% visual_svg llm-communication/02-ring-cost %}
-图 6｜八卡环，每轮启动 2 µs、单向带宽 50 GB/s。单卡输入达到 800 kB（十进制）时，启动和传输各占 28 µs。两轴均为对数刻度，曲线由上式计算。
+图 6｜八卡环共走 14 轮，每轮启动 2 µs、单向带宽 50 GB/s。单卡输入达到 800 kB（十进制）时，启动和传输各占 28 µs。两轴均为对数刻度，耗时公式见下方折叠栏。<a href="reproduce/ring-cost.csv">查看各点的耗时（CSV）</a>
 {% endvisual_svg %}
 
-代入图 5 的两个数。128 KiB 的输入花在传输上的时间约为 4.6 µs，14 轮启动却要 28 µs。输入增到 16 MiB，启动仍是 28 µs，传输耗时增至约 587 µs。DDP 可以把多个梯度攒成一桶，少付几次启动开销。TP 做 decode 时，下一层要读上一层的结果，每生成一步又要依次走过这些层。实际通信库会按消息大小和拓扑选算法，图 6 算的是选用环形算法时的情形。
+代入图 5 的两个数。输入 128 KiB，每轮每张卡发 16 KiB，14 轮发 224 KiB。传这些数据只花约 4.6 µs，启动却要 28 µs。输入增到 16 MiB，启动仍是 28 µs，传输耗时增至约 587 µs。
+
+DDP 可以把多个梯度攒成一桶，少付几次启动开销。TP 做 decode 时，下一层要读上一层的结果，每生成一步又要依次走过这些层。实际通信库会按消息大小和拓扑选算法，图 6 算的是选用环形算法时的情形。
 
 {% raw %}
 <details><summary>展开环形 AllReduce 的耗时公式</summary>
@@ -303,10 +307,12 @@ S_{\mathrm{KV/token}}=2Lh_{\mathrm{KV}}d_hb
 =128\ \mathrm{KiB}.
 $$</div>{% endraw %}
 
-这里恰好也是 128 KiB。图 5 的 128 KiB 来自 16 条序列，是一个 rank 在一层里交给一次归约的激活。这里的 128 KiB 属于**一个提示 token**，把它在 32 层留下的 KV 全部加了起来。提示长到 8192 个 token，整条请求就有 1 GiB 的逻辑缓存。
+又是 128 KiB。图 5 算的是一层里一次 AllReduce 的输入，每张卡上有 16 行，来自 16 条序列。这回只算**一个提示 token**，却把它在 32 层留下的 K 和 V 都加了起来。
+
+提示长到 8192 个 token，整条请求就有 1 GiB 的逻辑缓存。
 
 {% visual_svg llm-communication/07-kv-transfer %}
-图 7｜一条请求的提示 KV 全部通过一条等效链路时，发完有效载荷至少需要多久。横轴每单位为 1024 个提示 token，曲线按标出的十进制 Gb/s 计算。
+图 7｜一条请求的提示 KV 全部通过一条等效链路时，发完有效载荷至少需要多久。横轴每单位为 1024 个提示 token，曲线按标出的十进制 Gb/s 计算。<a href="reproduce/kv-transfer.csv">查看各点的耗时（CSV）</a>
 {% endvisual_svg %}
 
 如果这 1 GiB 全要经过一条 400 Gb/s 链路，跑满线速也要 21.47 ms。实际还要算上准备、排队和接收。若分到两条独立链路并行传，完成时间取决于最后传完的那一份。DistServe 因此也考虑设备放置，在跨机带宽紧张时，可以把负责相同层的两段计算放在同一台机器上。<sup class="cite"><a href="#ref-10">[10]</a></sup>
@@ -339,7 +345,7 @@ $$</div>{% endraw %}
 
 流水线里调用 Send/Recv，框架知道要把哪条消息交给哪个 rank。至于网卡怎么交付这条消息，要看传输后端。在可靠连接上使用 RDMA 的 `SEND` 时，接收方须事先在接收队列挂好缓冲区。若选用普通 `RDMA_WRITE`，发送方凭远端地址和访问密钥（rkey），直接把数据写入对方授权的内存。启用 GPUDirect RDMA 后，这块内存可以是 GPU 显存。工作请求可以由 CPU 提交，也可以像前面的 IBGDA 配置那样由 GPU 提交。<sup class="cite"><a href="#ref-12">[12]</a></sup><sup class="cite"><a href="#ref-13">[13]</a></sup>
 
-回头看图 5 里的 128 KiB。如果参与这次归约的 GPU 全在同一台机器上，GPU 之间走的又是 NVLink，这次归约产生的跨机网卡流量就是零。要和网卡计数器对账，除了每张卡交给 AllReduce 的字节数，还得知道哪些卡参加了归约、它们之间走哪条链路。
+拿图 5 的 128 KiB 去对网卡计数器，先得看哪些卡参加了归约，卡和卡之间又走哪条链路。按图 6 的八卡环，每张卡发了 224 KiB。要是八张卡都在同一台机器上，数据全走 NVLink，这次归约产生的跨机网卡流量就是零。
 
 延伸阅读　[智算互联（上）：训练吞吐与通信瓶颈](/2026/06/28/ai-compute-interconnect-part1-communication-wall/) · [大模型推理的执行机制与性能约束](/2026/11/08/llm-inference-from-token-to-cluster/) · [智算互联（下）：高性能网卡的芯片架构](/2026/06/28/ai-compute-interconnect-part3-smart-nic-chip/)
 

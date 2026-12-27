@@ -14,11 +14,11 @@ etoc: true
 toc:
   max_depth: 2
 mathjax: true
-description: 从一次请求的 prefill 和 decode 出发，解释稠密与 MoE 模型、KV Cache、量化、并发、推理框架、投机解码，以及从 Mac 到多机 GPU 集群的性能差异。
+description: 一条请求要等多久，八条一起跑能快多少，32k 上下文又要搬多少数据？用同一组假设算一遍解码、KV Cache 和跨机传输的开销。
 ---
 
 {% note primary %}
-权重已经给定，推理系统要把新输入变成输出，并安排请求如何使用内存、算力和设备间连接。本文只讨论推理；数值曲线为带有明确假设的公式计算，硬件规格与论文原图另有出处。
+按图 6 的假设算，只跑我这一条请求，每秒能出 137 个 token。凑齐八条一起跑，整台服务器每秒能出 766 个。再看我这条，只剩 96 个了。
 {% endnote %}
 
 <!-- more -->
@@ -38,17 +38,23 @@ description: 从一次请求的 prefill 和 decode 出发，解释稠密与 MoE 
 
 ## 一、推理性能指标
 
-同样叫 tokens per second（TPS），一份跑分写每秒几十个 token，另一份写几千个。它们可能统计了不同的东西：前者是一条回答，后者是整台服务器上几十条回答的总和。模型和显卡的差距，未必有数字看上去那么大。
+合批以后，每一轮要等 10.45 毫秒，原来只等 7.31 毫秒。服务器一轮交出八个 token，轮到我的还是一个。
 
-聊天窗口里的等待可以分开计时。从发送请求到首个 token 出现，是首 token 延迟（time to first token，TTFT）；请求若先排队，这段时间也在其中。开始输出以后，相邻 token 之间的间隔是 token 间延迟（inter-token latency，ITL）。整个回答耗时多久，还取决于输出长度。<sup><a href="#ref-1" aria-label="参考资料 1">[1]</a></sup>
+假设跑一个 80 亿参数的稠密模型，每步只读一遍 4 GB 权重。八条请求能共用这次读取，各自缓存的 2048 个 token 却要分开读。按[第四节的配置](#KV-Cache-占用的估算方法)，每条要读 256 MiB 的 KV Cache，八条加起来就有 2 GiB。光是多读的那七份，以 600 GB/s 的有效带宽算，就多花了约 3.13 毫秒。
 
-假设首 token 用了 0.8 秒，随后每隔 20 毫秒输出一个 token，一共输出 256 个，那么总时间约为：
+想看自己这条请求为什么慢了，可以直接去[图 6 下方调批量](#批处理中的权重复用)，再看[投机解码能省几步](#加速比估算)和[怎么测排队时间](#测试负载设计)。
+
+如果关心显存够不够，沿着这份 KV 算下去，单条缓存长度加到 8192 就占 1 GiB，加到 32768 就占 4 GiB。[换一台机器接着生成](#PD-分离中的-KV-传输成本)，这 4 GiB 还得想办法运过去。
+
+上面算的都是已经开始输出以后的速度。聊天窗口里还有一段等待，从发送请求到首个 token 出现，叫首 token 延迟（time to first token，TTFT），排队的时间也算在内。此后相邻两个 token 之间隔了多久，叫 token 间延迟（inter-token latency，ITL）。<sup><a href="#ref-1" aria-label="参考资料 1">[1]</a></sup>
+
+另举个例子。首 token 用了 0.8 秒，随后每隔 20 毫秒输出一个 token。一共输出 256 个，首个已经算在那 0.8 秒里，往后只等 255 个间隔。
 
 {% raw %}<div>$$
 T_{\mathrm{response}}\approx 0.8+(256-1)\times0.020=5.90\ \mathrm{s}
 $$</div>{% endraw %}
 
-这个算例的后半程约为 50 token/s，若把首 token 等待也算进去，端到端速率约为 43.4 token/s。计时是否包含提示处理、输出量是统计单条回答还是合计所有请求，都必须随跑分一起说明。
+只算后半程是 50 token/s，把首 token 的等待也算进去，端到端速率就成了 256 ÷ 5.90 ≈ 43.4 token/s。同样写着 TPS（tokens per second），计时起点一换，数字就变了。
 
 | 指标 | 回答的问题 | 容易漏掉什么 |
 | --- | --- | --- |
@@ -83,7 +89,7 @@ Prefill，通常译作预填充，处理的是整段已知提示。即使有数�
 
 到了 decode，单条序列每步只增加一个新位置，线性层更接近矩阵乘向量。权重没有变，一次可处理的 token 却少了很多，硬件需要应付的计算形状随之改变。<sup><a href="#ref-5" aria-label="参考资料 5">[5]</a></sup>
 
-生成循环可以简化为下面的机制伪代码。它省略设备调度，函数名不对应具体框架的 API：
+用伪代码写出生成循环，先省略设备调度。
 
 ~~~python
 prompt_ids = tokenizer(chat_template(messages, tools))
@@ -126,14 +132,14 @@ $$</div>{% endraw %}
 即使激活参数相近，MoE 与稠密模型的时延也可能不同。专家矩阵的大小会影响执行效率，路由需要时间，负载可能不均，专家所在 GPU 之间还可能需要通信。
 
 {% visual_svg inference/fig02_moe_coverage %}
-图 2｜MoE 的稀疏性需要说明是“对一个 token”还是“对整个批量”。假设某一个 MoE 层有 64 个路由专家，每 token 均匀选 8 个，不同 token 的选择独立，批量触及的专家期望数为 E[1−(1−k/E)<sup>B</sup>]。它仅用于解释覆盖效应，并非前文 DeepSeek-V3 的实际专家配置；真实路由也不满足这种均匀独立假设。
+图 2｜假设一层有 E=64 个路由专家，每个 token 均匀选出 k=8 个不同的专家，各 token 独立选择。整批 B 个 token 预计会用到 E × [1−(1−k/E)<sup>B</sup>] 个专家。一个 token 用 8 个，八个 token 合起来平均能碰到约 42 个。这里用的是假想配置，实际路由可能集中在少数专家上。
 {% endvisual_svg %}
 
 批量增大后，命中同一专家的 token 可以复用权重读取，但新增 token 也会把更多专家带进这一轮计算。MoE 能复用多少权重，要结合整批 token 的路由来看，不能照搬稠密模型的批量收益。
 
 ### 模型分类
 
-MoE 决定哪些前馈参数参与计算，attention 或状态空间结构决定怎样处理历史。这些分类轴可以组合，无法把“稠密、MoE、Transformer、混合模型”排成互斥的四选一。
+一个模型完全可以在前馈层用 MoE，在处理历史的层里混用 attention 和状态空间结构。看模型名称时，我会把下面几个问题拆开。
 
 | 分类轴 | 典型选择 | 对推理的直接影响 |
 | --- | --- | --- |
@@ -153,7 +159,7 @@ MoE 决定哪些前馈参数参与计算，attention 或状态空间结构决定
 
 多头潜在注意力（multi-head latent attention，MLA）使用压缩的潜在表示，缓存形态与普通 GQA 不同。估算 MLA 的内存，应看具体模型和运行时保存了什么；下一节的普通 K、V 公式不能直接套用。<sup><a href="#ref-10" aria-label="参考资料 10">[10]</a></sup>
 
-Mamba 等状态空间模型沿序列更新状态，无需按完整 attention 的方式保存所有历史 token 的 K、V。混合模型则可能只在部分层使用 attention，需要把各类层的状态分开计算，再加总。扩散语言模型通过多轮更新位置来生成序列，也不完全符合“每轮追加一个 token”的 decode 过程。后文以自回归 Transformer 为主，适用范围要据此判断。<sup><a href="#ref-11" aria-label="参考资料 11">[11]</a></sup><sup><a href="#ref-12" aria-label="参考资料 12">[12]</a></sup>
+Mamba 等状态空间模型沿序列更新状态，无需按完整 attention 的方式保存所有历史 token 的 K、V。混合模型则可能只在部分层使用 attention，需要把各类层的状态分开计算，再加总。扩散语言模型通过多轮更新位置来生成序列，也不完全符合“每轮追加一个 token”的 decode 过程。后面的算例都用自回归 Transformer。<sup><a href="#ref-11" aria-label="参考资料 11">[11]</a></sup><sup><a href="#ref-12" aria-label="参考资料 12">[12]</a></sup>
 
 ## 四、推理内存占用
 
@@ -190,7 +196,7 @@ $$</div>{% endraw %}
 =1{,}073{,}741{,}824\ \mathrm{Byte}=1\ \mathrm{GiB}
 $$</div>{% endraw %}
 
-16 条这样的序列，需要 16 GiB 原始 KV 数据。即使权重从 16 bit 压到 4 bit，BF16 KV Cache 也不会随之变成 4 bit；两者需要分别配置、分别实现。
+每多存一个 token，就多占 128 KiB。单条序列到 32768 个 token，要占 4 GiB。换成 16 条各 8192 个 token 的序列，则要占 16 GiB。把权重从 16 bit 压到 4 bit，这 16 GiB 一点也没省。要压缩 KV，还得单独做量化。
 
 {% visual_svg inference/fig03_kv_memory %}
 图 4｜同样的 32 层和 128 维头，改变 K、V 头数后，缓存占用会明显变化。上下文中的 k=1024；纵轴为 GiB，双对数坐标。曲线为单序列、BF16 K/V 的公式结果，未计分配器、填充和工作区，不适用于 MLA 的压缩缓存。
@@ -200,11 +206,11 @@ $$</div>{% endraw %}
 
 ### 量化的存储、计算与精度影响
 
-W4A16 表示权重为 4 bit、激活为 16 bit，并不能据此认定 GPU 执行了原生 4 bit 乘法。内核可能先把打包权重还原到更高精度，也可能利用硬件的低精度矩阵单元；分组、重排和 scale 的处理各不相同。小批量时，少读权重可能带来收益，换一种负载，反量化和格式转换也可能把收益抵消。<sup><a href="#ref-13" aria-label="参考资料 13">[13]</a></sup><sup><a href="#ref-15" aria-label="参考资料 15">[15]</a></sup>
+W4A16 表示权重为 4 bit、激活为 16 bit。GPU 实际做几位乘法？内核可能先把打包权重还原到更高精度，也可能利用硬件的低精度矩阵单元；分组、重排和 scale 的处理各不相同。小批量时，少读权重可能带来收益，换一种负载，反量化和格式转换也可能把收益抵消。<sup><a href="#ref-13" aria-label="参考资料 13">[13]</a></sup><sup><a href="#ref-15" aria-label="参考资料 15">[15]</a></sup>
 
 KV 量化直接减少缓存体积和读取流量，需要 attention 内核配合。它引入的误差也要放到具体上下文和任务中检查，KIVI 等工作研究的正是这部分问题。<sup><a href="#ref-16" aria-label="参考资料 16">[16]</a></sup>
 
-量化后保留多少能力，无法用一个通用百分比表示。误差在不同任务中的后果不同，需要检查目标数据上的回答质量、代码测试通过率、结构化输出与工具调用成功率，以及长上下文是否退化。速度比较也应固定量化方案和实际精度路径。
+要看压缩后损失多少效果，写代码可以跑测试，调工具可以看参数格式和调用成功率。长对话还得单独测，把同一段材料放在不同位置，看看模型还能不能找对。比较速度时也要固定量化方案和实际精度路径。
 
 ## 五、计算与访存瓶颈
 
@@ -220,7 +226,7 @@ KV 量化直接减少缓存体积和读取流量，需要 attention 内核配合
 t_{\mathrm{weight}}\geq\frac{W_{\mathrm{read}}}{\mathrm{BW}_{\mathrm{effective}}}
 $$</div>{% endraw %}
 
-每步读取 4 GB 权重，有效带宽假设为 600 GB/s，光是搬运就约需 6.67 毫秒，对应最多约 150 步/s。算力翻倍不会直接缩短这 6.67 毫秒，实际执行还要加上 KV、激活、算子和调度的成本。150 只是简化条件下的上限，不能当作某张显卡的跑分预测。
+每步读取 4 GB 权重，有效带宽假设为 600 GB/s，光是搬运就约需 6.67 毫秒。哪怕算力翻倍，搬运这一项仍然要花这么久。暂时忽略 KV、激活、算子和调度，最多约 150 步/s。
 
 ### Roofline 分析
 
@@ -242,10 +248,10 @@ $$</div>{% endraw %}
 Prefill 把大量已知 token 一起处理，decode 则可以把多条请求合批。两者都能让同一份权重用于更多 token，提高每个搬运字节对应的运算量。
 
 {% visual_svg inference/fig04_roofline %}
-图 5｜假设有效带宽为 600 GB/s、有效算力为 80 TFLOP/s，标记点按理想 4 bit 权重的 I≈4B 计算。曲线只描述线性算子的权重复用，省略 KV、激活流量和反量化成本，不能据此读取具体产品的 TPS。
+图 5｜假设有效带宽为 600 GB/s、有效算力为 80 TFLOP/s，标记点按理想 4 bit 权重的 I≈4B 计算。横纵轴均为对数刻度。这里只算线性层的权重复用，省略 KV、激活流量和反量化成本。
 {% endvisual_svg %}
 
-因此，prefill 更容易受算力限制、低批量 decode 更容易受带宽限制，是有条件的经验。提示很短、模型很小或内核低效时，启动开销可能先成为瓶颈。长上下文 decode 会增加 KV 读取，超长 prefill 又会加重 attention 计算和工作区需求，需要逐阶段、逐算子判断。<sup><a href="#ref-5" aria-label="参考资料 5">[5]</a></sup><sup><a href="#ref-19" aria-label="参考资料 19">[19]</a></sup>
+长提示的 prefill 容易把算力用满，低批量 decode 更容易先用满带宽。换成短提示、小模型，光是启动内核就可能占掉大半时间。上下文拉长以后，decode 要多读 KV，prefill 还要多算 attention、多留工作区。<sup><a href="#ref-5" aria-label="参考资料 5">[5]</a></sup><sup><a href="#ref-19" aria-label="参考资料 19">[19]</a></sup>
 
 ### 内存架构与 Offload 的访问开销
 
@@ -263,7 +269,7 @@ Apple Silicon、Strix Halo 和 DGX Spark 都采用 CPU、GPU 共享内存的设�
 
 一条请求执行 <code>y = xW</code>。把八条请求的输入向量堆成矩阵 <code>X</code>，就可以一起计算 <code>Y = XW</code>。这些请求共用权重 W，既不用存八份权重，也给内核提供了更多并行工作。
 
-这一轮结束时，服务器可以交出八个 token，每条请求各一个。只要整步耗时增加不到八倍，总 TPS 就会上升。每个用户却都要等整步执行结束，单条回答并没有因此一次前进八个 token。
+八条请求合起来，只要耗时不到原来的八倍，总 TPS 就会上升。单条请求的速度则由每一步耗时决定。
 
 继续使用 8B 假想稠密模型，把 KV 读取也计入：每步读 4 GB 权重，每 token 做 16 GFLOP 线性计算，有效带宽假设为 600 GB/s，有效算力为 80 TFLOP/s。KV 仍使用 32 层、8 个 K、V 头、128 维、BF16 的配置。
 
@@ -278,15 +284,15 @@ $$</div>{% endraw %}
 这个模型假设每步读一遍权重和各序列所需的 KV，计算与访存理想重叠，另加固定开销 <code>t₀=0.2 ms</code>。Attention FLOPs、排队、prefill 干扰、反量化和通信都没有计入。
 
 {% visual_svg inference/fig05_batching %}
-图 6｜同一简化模型的两个读数。左图每步产出 B 个 token，所以总吞吐随批量增加；右图每条序列只前进一个 token，个人生成速率随步长增加而下降。短上下文更容易通过合批利用算力，长上下文的 KV 读取更早限制总吞吐。全部为公式计算，未施加容量上限；只有权重、KV 和其他开销能装下的点，才有实际可执行意义。
+图 6｜横轴为同时解码的序列数 B。左边用 B 除以每步耗时，右边用 1 除以同一个数。上下文越长，KV 读取越早限制总吞吐。两图均按公式计算，假设内存足够。
 {% endvisual_svg %}
 
-上下文为 2048-token 时，B 从 1 增到 8，整步耗时约由 7.31 毫秒增到 10.45 毫秒。总吞吐从约 137 升至 766 token/s，每条序列则从约 137 降至 96 token/s。
+开头算例中，B 从 1 变到 8，线性计算时间从 0.2 毫秒涨到 1.6 毫秒。访存呢？两次分别约为 7.11 和 10.25 毫秒，都比计算慢。两者取大，再加上固定的 0.2 毫秒，就得到了 7.31 和 10.45 毫秒。
 
 {% raw %}
 <div class="v-figure inference-article-widget">
 <p><strong>交互：批量大小与生成吞吐</strong></p>
-<p>调整活跃序列数与上下文，观察总吞吐、每条序列的速率和 KV 占用。公式与上图一致，容量默认足够。</p>
+<p>让缓存长度 S 保持在 2048。把活跃解码序列数 B 从默认的 16 改成 1，再改成 8，对照总吞吐和单条速率。再把 S 缩到 128，试一下 B=38 和 B=39，看看是哪一项开始比访存更慢。</p>
 <iframe src="./interactive/inference-lab.html?tab=batch" title="交互：批量大小与生成吞吐" data-inference-lab="true" data-initial-tab="batch" width="100%" height="1080" loading="lazy" sandbox="allow-scripts" style="display:block;width:100%;border:0;border-radius:10px"></iframe>
 <p class="v-caption"><a href="./interactive/inference-lab.html?tab=batch" target="_blank" rel="noopener">单独打开交互页面</a>。若阅读器禁用交互，正文的公式、静态图和算例仍可独立阅读。</p>
 </div>
@@ -315,7 +321,7 @@ Prefill 的大矩阵乘法更适合发挥矩阵计算单元的能力；低批量
 朴素 attention 可能把很大的中间注意力矩阵写入显存，再读回来继续处理。FlashAttention 用分块和在线 softmax 等方法，把更多中间处理留在片上，减少高带宽内存（HBM）与片上存储之间的搬运。它保留原有 attention 计算和注意力连接，不过浮点运算顺序改变后，结果未必逐位一致。<sup><a href="#ref-28" aria-label="参考资料 28">[28]</a></sup>
 
 {% visual_svg inference/fig10_attention_io %}
-图 7｜Prefill attention 的数据移动机制示意。上方将大的中间结果写回显存，下方分块处理并在片上更新局部状态。图只解释减少中间读写的方向，没有按实际张量大小绘制，也不表示所有工作都能留在片上。
+图 7｜处理长度为 N 的提示时，上面一路把 N × N 的中间矩阵写回显存再读出。下面一路分块计算，在片上更新 softmax 统计量和局部输出，省掉大矩阵的这趟往返。
 {% endvisual_svg %}
 
 长上下文 decode 又是另一种形状：query 很短，历史 K、V 很长。Flash-Decoding 等方法沿历史序列维度并行，再归并局部结果，提高设备利用率。框架即使列出了 FlashAttention 支持，也仍要确认当前模型、精度和上下文形状实际调用了什么内核。<sup><a href="#ref-19" aria-label="参考资料 19">[19]</a></sup>
@@ -324,10 +330,8 @@ Prefill 的大矩阵乘法更适合发挥矩阵计算单元的能力；低批量
 
 输出长度事先未知，若给每条序列预留大片连续 KV 空间，未用区域和外部碎片会挤占显存，限制批量。vLLM 的 PagedAttention 把逻辑连续的 KV 映射到多个物理块，按需分配，由 attention 内核通过块映射读取。<sup><a href="#ref-29" aria-label="参考资料 29">[29]</a></sup>
 
-分页改善了空间组织，单个 K、V 元素的数学大小不变。减少分配浪费、支持共享与调度后，显存里可以留下更多有效状态，连续批处理也才有空间接纳更多活跃请求。
-
 {% visual_svg inference/fig11_paged_kv %}
-图 8｜逻辑连续的 KV 可以映射到非连续物理块。不同请求按需申请空块，attention 通过块表访问；分页改变空间组织，不改变每个 KV 元素的精度与数学大小。此图为机制示意，并非 vLLM 的实际内存地址。
+图 8｜请求 A 的三个逻辑块分散在物理槽 5、1、7。再写满一块时，可以接着分配槽 2，给 A 的块表添一项就行。分页省的是预留和碎片占掉的空间，每个 KV 元素还是原来的大小。
 {% endvisual_svg %}
 
 如果多个请求共享一段系统提示或文档，前缀缓存可以复用已经算过的部分，省去重复 prefill。SGLang 的 RadixAttention 用树管理可复用前缀，其它服务系统也有各自的缓存机制。能否命中取决于实际 token 和相关模型配置，语义相似不足以支持复用。<sup><a href="#ref-30" aria-label="参考资料 30">[30]</a></sup><sup><a href="#ref-31" aria-label="参考资料 31">[31]</a></sup>
@@ -348,21 +352,7 @@ Tokenizer、请求解析、输出拼接、日志和网络发送也会占用时�
 | 调度 | 连续批处理、chunked prefill | 设备利用率、请求间干扰 | TTFT、ITL、排队与公平性 |
 | 分布式 | 合适的并行切分、通信重叠 | 多设备利用率、可承载模型大小 | 通信量、同步、负载不均 |
 
-### 常见推理框架对比
-
-这些项目的能力有重叠，适合从各自的执行路径和配置入手比较。它们没有脱离工作负载的固定性能排名。
-
-| 项目 | 观察它时的合适入口 | 比较时要固定的条件 |
-| --- | --- | --- |
-| llama.cpp | GGUF 模型、本地 CPU/GPU 后端、量化与分层放置；也有服务器模式 | 具体后端、GPU offload 比例、线程、量化格式与批量 |
-| MLX / MLX-LM | Apple Silicon 上的数组计算与语言模型执行、统一内存路径 | 模型转换、量化、编译与缓存配置 |
-| vLLM | 以服务为中心的 KV 管理、调度和分布式执行 | 模型/attention 后端、版本、批量预算、前缀缓存、并行度 |
-| SGLang | 程序化生成、前缀复用与高效服务运行时 | 工作负载中的前缀复用、结构化输出和调度配置 |
-| TensorRT-LLM | NVIDIA 平台上的 LLM 内核、量化、运行时与多 GPU 执行 | GPU 架构、实际执行后端、模型支持与精度路径 |
-
-项目文档与源码可用于核对这些能力，比较结果还应注明版本或提交，因为支持范围会变化。<sup><a href="#ref-20" aria-label="参考资料 20">[20]</a></sup><sup><a href="#ref-33" aria-label="参考资料 33">[33]</a></sup><sup><a href="#ref-34" aria-label="参考资料 34">[34]</a></sup><sup><a href="#ref-35" aria-label="参考资料 35">[35]</a></sup><sup><a href="#ref-26" aria-label="参考资料 26">[26]</a></sup>
-
-判断“框架 A 快了两倍”，先固定权重、提示和输出长度，再核对量化、缓存、批量与计时范围。假如 A 命中了前缀缓存，B 每次重新处理长提示，两倍就包含了缓存复用的收益。这可以改善真实用户体验，但不能单独证明某个 GPU 内核快了两倍。
+假如框架 A 命中了前缀缓存，B 每次重新处理同一段长提示，A 测出来的耗时只有 B 的一半。要知道省下来的时间有多少来自 GPU 内核，先把缓存条件对齐，再跑一遍。[文后列了几个框架各自要核对的配置](#常见推理框架对比)。
 
 {% raw %}
 <a class="glass-pill" href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener"><i class="fas fa-file-pdf" aria-hidden="true"></i> FlashAttention 原论文</a>
@@ -394,7 +384,7 @@ Tokenizer、请求解析、输出拼接、日志和网络发送也会占用时�
 a(x)=\min\!\left(1,\frac{p(x)}{q(x)}\right)
 $$</div>{% endraw %}
 
-拒绝时，从归一化的正残差 <code>max(p−q, 0)</code> 中采样；如果全部接受，就从目标模型的下一位置分布再采样一个 token。在算法假设满足、实现正确，且采样参数与过滤规则按算法处理时，这套流程保持目标模型定义的分布。<sup><a href="#ref-36" aria-label="参考资料 36">[36]</a></sup>
+拒绝时，从归一化的正残差 <code>max(p−q, 0)</code> 中采样。若全部接受，就从目标模型的下一位置分布再采样一个 token。<sup><a href="#ref-36" aria-label="参考资料 36">[36]</a></sup>
 
 分布相同，具体样本仍然可以不同。即便使用同一个随机种子，随机数消耗顺序和不同形状下的浮点计算次序也可能改变文本。验证贪心解码，要看目标模型的选词路径；验证随机采样，要看分布。若工程上还要求逐位或逐字节复现，就得单独检查这一条件。
 
@@ -415,30 +405,18 @@ $$</div>{% endraw %}
 $$</div>{% endraw %}
 
 {% visual_svg inference/fig06_speculation %}
-图 10｜假定目标模型普通一步 10 ms，草稿每 token 0.8 ms，验证 K 个草稿 token 用时 10+0.4K ms。低接受率时，投机可能变慢；接受率与验证成本不同，合适的 K 也不同。α 是简化的恒定条件接受概率，曲线不代表任何模型的实测结果。
+图 10｜假设目标模型普通一步用 10 ms，草稿每 token 用 0.8 ms，验证 K 个候选用 10+0.4K ms。横轴为恒定的条件接受概率 α，纵轴为按上式估算的加速比。
 {% endvisual_svg %}
 
-草稿越长，验证工作越多，后面的 token 又只有在前面全部通过时才能提交。草稿模型本身也占用显存、带宽或另一台设备。服务器若已通过高并发充分利用 GPU，新增验证计算未必还能利用空闲资源，单用户测得的收益便不一定适用于满载服务。
+取图 10 上 α=0.5 这一点。草稿长度为 2，每轮平均能交出 1.75 个 token，用时 12.4 毫秒。同样的 1.75 个 token，普通解码要用 17.5 毫秒，加速比约为 1.41。把草稿拉到 12 个，平均还交不出两个，耗时却涨到了 24.4 毫秒，反倒比普通解码慢了。
+
+后面的 token 只有在前面全部通过时才能提交。草稿模型本身也占用显存、带宽或另一台设备。服务器若已靠合批把 GPU 用满，验证草稿还会跟其他请求争算力。
 
 候选也可以来自 EAGLE 系列、模型附带的多 token 预测机制，或提示中可复用的片段，而非独立的小语言模型。这些方法改变草稿的成本与准确性，是否保持目标分布仍取决于验证和采样实现。比较时应记录每轮提交的 token 数、草稿与验证各自耗时，以及额外内存。<sup><a href="#ref-38" aria-label="参考资料 38">[38]</a></sup><sup><a href="#ref-7" aria-label="参考资料 7">[7]</a></sup>
 
 ## 九、推理硬件的内存系统
 
-### 代表平台的硬件规格
-
-基础款 M4、M3 Ultra、笔记本 RTX 与数据中心 H100 的内存系统和执行条件相差很大，比较必须落实到具体型号与配置。这组规格核查于 2026 年 11 月 8 日，带宽列出厂商峰值或明确标出的理论值，实际可用带宽更低。
-
-| 代表配置 | 标称容量与归属 | 内存峰值带宽 | 对推理最直接的含义 |
-| --- | --- | ---: | --- |
-| MacBook Air M4，2025 | 16 / 24 / 32 GB 系统统一内存 | 120 GB/s | 容量与系统共享；基础 M4 的带宽不代表高端 Mac |
-| Mac Studio M3 Ultra，256 GB 配置 | 256 GB 系统统一内存 | 819 GB/s | 较大模型可驻留的空间更多，仍需模型与 Metal/MLX 内核支持 |
-| RTX 5070 Ti **Laptop GPU** | 12 GB 专用 GDDR7 | 672 GB/s | 本地显存带宽高于基础 M4，但模型和 KV 必须先装进可用显存 |
-| Ryzen AI Max+ 395，Strix Halo，128 GB 平台 | 128 GB 系统共享 LPDDR5x | 256 GB/s | 容量较大，GPU 实际可用量取决于系统、驱动和内存配置 |
-| DGX Spark，GB10 | 128 GB 系统统一 LPDDR5x | 273 GB/s | 大容量与 CUDA/Blackwell 软件路径结合，带宽仍是独立约束 |
-| RTX A5000，单卡 | 24 GB 专用 GDDR6 | 768 GB/s | 适合讨论多卡资源分割；每张卡仍有独立容量限制 |
-| H100 **SXM 80 GB** | 80 GB 专用 HBM3 | 3.35 TB/s | 数据中心 HBM 与机内高速互连，有利于更重的持续服务负载 |
-
-规格来自 Apple、NVIDIA 和 AMD 官方页面。Strix Halo 的 256 GB/s 对应 256-bit LPDDR5x-8000，同芯片的 AMD Ryzen AI Halo 开发机也直接列出这一带宽。容量采用厂商标称值，系统统一内存中能分配给 GPU 的部分需要另行确认。<sup><a href="#ref-39" aria-label="参考资料 39">[39]</a></sup><sup><a href="#ref-40" aria-label="参考资料 40">[40]</a></sup><sup><a href="#ref-41" aria-label="参考资料 41">[41]</a></sup><sup><a href="#ref-24" aria-label="参考资料 24">[24]</a></sup><sup><a href="#ref-42" aria-label="参考资料 42">[42]</a></sup><sup><a href="#ref-23" aria-label="参考资料 23">[23]</a></sup><sup><a href="#ref-43" aria-label="参考资料 43">[43]</a></sup><sup><a href="#ref-44" aria-label="参考资料 44">[44]</a></sup>
+拿搭载 M4 的 MacBook Air 和 RTX 5070 Ti 笔记本作比较，假设同一个模型的权重、工作区和 KV 加起来要占 14 GiB。后者的 12 GB 显存已经装不下。前者如果选了 24 GB 统一内存，还得扣掉系统和其他程序的占用，才知道能留多少给模型。[各款机器的容量和带宽列在文后](#代表平台的硬件规格)。
 
 {% raw %}
 <figure class="v-figure inference-photo">
@@ -447,9 +425,7 @@ $$</div>{% endraw %}
 </figure>
 {% endraw %}
 
-比较 M4 Air 和 12 GB RTX 笔记本时，先确认同一个量化模型、同样的上下文能否在两边完整驻留。如果都能，差距主要来自带宽、算子和软件实现；若一边已大量 offload，另一边仍能驻留，容量与跨设备搬运就加入了比较。只看显卡算力，会漏掉这些成本。
-
-M3 Ultra 在这里固定为 256 GB 配置。大内存能力属于具体型号和配置，不宜推广到所有 Mac，也不能把不同年份的可选容量混在一起。
+若同一个量化模型、同样的上下文在两边都能完整驻留，差距主要来自带宽、算子和软件实现。若一边要大量 offload，另一边仍能驻留，比较里就多了 CPU 执行或跨设备搬运的成本。
 
 ### Strix Halo 与 DGX Spark 的架构差异
 
@@ -462,16 +438,14 @@ Strix Halo 的 Max+ 395 配备 Radeon 8060S 集成 GPU 和较宽的 LPDDR5x 接�
 </figure>
 {% endraw %}
 
-DGX Spark 集成了 Arm CPU、Blackwell GPU、统一内存与 ConnectX-7。128 GB 容量扩大了可在本地驻留的模型范围，数据搬运仍受 273 GB/s 带宽约束。官方标出的“最高 1 PFLOP”有 FP4 和稀疏性条件，不能与另一张显卡的 FP16 稠密算力直接相除，推断模型快几倍。<sup><a href="#ref-23" aria-label="参考资料 23">[23]</a></sup>
+DGX Spark 集成了 Arm CPU、Blackwell GPU、统一内存与 ConnectX-7。128 GB 容量扩大了可在本地驻留的模型范围，数据搬运仍受 273 GB/s 带宽约束。官方标出的“最高 1 PFLOP”用的是 FP4，还算上了稀疏性。要拿来比较，先看自己的内核能用上哪一项。<sup><a href="#ref-23" aria-label="参考资料 23">[23]</a></sup>
 
 {% raw %}
 <figure class="v-figure inference-photo">
 <a href="./images/dgx-spark-official.jpg" target="_blank" rel="noopener" aria-label="打开原图：NVIDIA 官方展示的 DGX Spark 与桌面上的笔记本电脑。"><img src="./images/dgx-spark-official.jpg" alt="NVIDIA 官方展示的 DGX Spark 与桌面上的笔记本电脑。" width="1280" height="720" loading="lazy" decoding="async"></a>
-<figcaption class="v-caption">图 13｜DGX Spark 官方场景图。小型机箱容纳统一内存与网络接口，模型是否更快仍取决于具体执行与通信路径。<br>来源：<a href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/" target="_blank" rel="noopener">NVIDIA</a>。© NVIDIA。</figcaption>
+<figcaption class="v-caption">图 13｜DGX Spark 官方场景图。双机连接用的 ConnectX-7 见第十一节。<br>来源：<a href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/" target="_blank" rel="noopener">NVIDIA</a>。© NVIDIA。</figcaption>
 </figure>
 {% endraw %}
-
-硬件支持某种低精度，只是执行条件之一。模型的打包格式、实际乘加精度、矩阵尺寸和内核都要匹配，低比特峰值才有机会变成速度收益。
 
 ### 性能与能效的评价条件
 
@@ -499,10 +473,12 @@ A5000 的 NVLink 桥连接两张卡，官方双向带宽为 112.5 GB/s。这是�
 DGX H100 的八张 H100 则通过机内 NVSwitch 互联，GPU 显存总计 640 GB。同样是八卡，它与 A5000 工作站的拓扑不同，卡间通信成本也不同。<sup><a href="#ref-47" aria-label="参考资料 47">[47]</a></sup>
 
 {% raw %}
-<figure class="v-figure inference-photo">
-<a href="./images/dgx-h100-official.jpg" target="_blank" rel="noopener" aria-label="打开原图：DGX H100/H200 官方前面板图，标出电源、状态指示灯与机架安装螺钉。"><img src="./images/dgx-h100-official.jpg" alt="DGX H100/H200 官方前面板图，标出电源、状态指示灯与机架安装螺钉。" width="2700" height="1226" loading="lazy" decoding="async"></a>
-<figcaption class="v-caption">图 14｜NVIDIA DGX H100/H200 用户指南中的机箱前面板图。正文使用 DGX H100 的八张 H100、640 GB GPU 显存配置，不把 H200 的容量混入。<br>来源：<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html" target="_blank" rel="noopener">NVIDIA DGX H100/H200 User Guide</a>。© NVIDIA；保留原图标注。</figcaption>
-</figure>
+<div class="v-figure v-chart-scroll">
+<div class="v-chart-viewport" role="region" tabindex="0" aria-label="八卡互联拓扑对比">
+<svg viewBox="0 0 820 382" role="img" aria-label="上图假设八张 RTX A5000 两两桥接，跨组通信另走 PCIe。下图的八张 H100 通过 NVLink 接入同一组 NVSwitch。"><g class="v-ink" font-size="18" font-weight="600"><text x="26" y="32">8 × RTX A5000</text><text x="26" y="210">DGX H100</text></g><g class="v-sub" font-size="16"><text x="794" y="32" text-anchor="end">每张 24 GB，假设每两张装一块 NVLink 桥</text><text x="794" y="210" text-anchor="end">每张 80 GB，八张卡接入同一个交换网络</text></g><g fill="none" stroke="var(--chart-blue)" stroke-width="4"><path d="M70 91H162M266 91H358M462 91H554M658 91H750"/><path d="M70 278V312M162 278V312M266 278V312M358 278V312M462 278V312M554 278V312M658 278V312M750 278V312"/></g><g fill="var(--surface-card)" stroke="var(--border-subtle)" stroke-width="1.5"><rect x="32" y="66" width="76" height="50" rx="8"/><rect x="124" y="66" width="76" height="50" rx="8"/><rect x="228" y="66" width="76" height="50" rx="8"/><rect x="320" y="66" width="76" height="50" rx="8"/><rect x="424" y="66" width="76" height="50" rx="8"/><rect x="516" y="66" width="76" height="50" rx="8"/><rect x="620" y="66" width="76" height="50" rx="8"/><rect x="712" y="66" width="76" height="50" rx="8"/><rect x="32" y="228" width="76" height="50" rx="8"/><rect x="124" y="228" width="76" height="50" rx="8"/><rect x="228" y="228" width="76" height="50" rx="8"/><rect x="320" y="228" width="76" height="50" rx="8"/><rect x="424" y="228" width="76" height="50" rx="8"/><rect x="516" y="228" width="76" height="50" rx="8"/><rect x="620" y="228" width="76" height="50" rx="8"/><rect x="712" y="228" width="76" height="50" rx="8"/><rect x="32" y="312" width="756" height="50" rx="8" stroke="var(--chart-blue)"/><path d="M26 170H794"/></g><g class="v-ink" font-size="16" text-anchor="middle"><text x="70" y="97">GPU 0</text><text x="162" y="97">GPU 1</text><text x="266" y="97">GPU 2</text><text x="358" y="97">GPU 3</text><text x="462" y="97">GPU 4</text><text x="554" y="97">GPU 5</text><text x="658" y="97">GPU 6</text><text x="750" y="97">GPU 7</text><text x="410" y="148">GPU 0 到 GPU 1 可以走桥，到 GPU 2 要另找通路。</text><text x="70" y="259">GPU 0</text><text x="162" y="259">GPU 1</text><text x="266" y="259">GPU 2</text><text x="358" y="259">GPU 3</text><text x="462" y="259">GPU 4</text><text x="554" y="259">GPU 5</text><text x="658" y="259">GPU 6</text><text x="750" y="259">GPU 7</text><text x="410" y="343" font-weight="600">NVSwitch 交换网络</text></g></svg>
+</div>
+<p class="v-caption">图 14｜只画出 NVLink 连接。上图假设八张 A5000 两两桥接，跨组还得看 PCIe 拓扑。下图把 DGX H100 的多颗 NVSwitch 合画在一起。<a href="#ref-43">A5000 规格</a> · <a href="#ref-47">DGX H100 用户指南</a> · <a href="./images/dgx-h100-official.jpg" target="_blank" rel="noopener">官方机箱前面板图（© NVIDIA）</a></p>
+</div>
 {% endraw %}
 
 ### 并行策略
@@ -561,10 +537,10 @@ t_{\mathrm{transfer}}\geq
 \approx 85.9\ \mathrm{ms}
 $$</div>{% endraw %}
 
-100 Gb/s 链路的同一预算约为 343.6 毫秒。实际还会遇到排队、布局转换、协议开销和其它流量，分片或流水传输又可能让部分搬运与计算重叠。因此，这个数是字节通过单一链路的时间预算，不能直接加到 TTFT 上。
+换成 100 Gb/s 链路，同一份数据要走约 343.6 毫秒。协议开销、排队、布局转换和其他流量还会拖慢交接。但如果前几层算完就开始传，后几层的计算可以和传输重叠。算用户多等了多久，得看有多少传输挡在下一步计算前面。
 
 {% visual_svg inference/fig07_kv_transfer %}
-图 16｜普通 BF16 GQA 缓存的网络预算。所有曲线使用同一个 32 层、8 KV 头、128 维头的算例；标称 100/200/400 Gb/s 全部当作有效载荷带宽，未计协议和争用。实际缓存布局、分片和传输重叠会改变每条路径上的成本。
+图 16｜横轴为缓存长度（1k=1024 个 token），纵轴为单向传输时间（ms），两轴均用对数刻度。三条曲线都按 32 层、8 个 KV 头、头维度 128、BF16 计算，标称的 100/200/400 Gb/s 全部当作有效载荷带宽，未扣协议和争用开销。
 {% endvisual_svg %}
 
 每秒十条这样的新请求，若都把完整 KV 送过同一个瓶颈路径，仅这项流量就约需 42.95 GB/s，即 343.6 Gb/s。网络容量要同时承受每条上下文的大小和请求交接频率。
@@ -595,7 +571,7 @@ Agent harness 是模型外面的执行与控制层，负责会话状态、工具
 \frac{1}{0.4+0.6/2}\approx1.43
 $$</div>{% endraw %}
 
-这个算例把两部分视为串行工作。有并行分支时，应沿依赖的关键路径计算总时间，不能累加全部工具耗时。模型部分快两倍，任务未必快两倍；省下一次无效循环，也可能比继续优化内核更有效。
+工具如果能并行，得沿着依赖关系找耗时最长的那条路径。少跑一次无效循环，有时比继续优化内核更省时间。
 
 ### 上下文管理的推理成本
 
@@ -629,11 +605,11 @@ Harness 的比较应包含成功率、任务总时间、模型调用数、输入
 | 相同前缀，分别冷缓存与暖缓存 | 前缀复用有多大价值 | 缓存命中、TTFT、资源占用 |
 | 固定真实 agent 任务与验收 | 更快是否真的帮助完成工作 | 成功率、任务时间、调用数、工具时间、总 token |
 
-固定输出长度方便拆解性能，真实任务仍需使用接近实际的输入、输出长度分布。失败、提前停止和超时都应留在记录里，只挑成功而且短的请求会使结果偏高。
+固定输出长度方便拆解性能，测真实任务还得换回实际的输入、输出长度分布。失败、提前停止和超时都留在记录里，才能算清有多少请求在规定时间内完成。
 
 测试报告需要留下模型 revision、tokenizer、权重与 KV 精度、量化格式、框架提交、attention 后端、缓存和批量配置。机器型号、数量、功率设置与互联拓扑也要写全，并说明预热、编译时间是否计入。测试工具的指标定义可以参考，客户端实际从哪里开始、在哪里停止计时仍须核对。<sup><a href="#ref-1" aria-label="参考资料 1">[1]</a></sup>
 
-固定并发的客户端通常等旧请求结束再发新请求。服务器越慢，新请求到达得也越慢，这会改变观察到的负载。要测试固定流量下的排队，应控制到达率并检查系统能否保持稳定；若请求一直积压，末尾的高 TPS 不能代表可长期维持的服务状态。
+比如客户端始终保持 8 条请求在跑，一条结束才补一条。如果每条都用 1 秒，稳定时每秒补 8 条。如果每条改用 2 秒，客户端自然就降到了每秒 4 条。这样压测，看不出用户坚持每秒发 8 条时队伍会排多长。要测排队，就把到达率固定下来，同时记下每秒完成多少条、还剩多少条没处理。
 
 ### 性能瓶颈排查
 
@@ -647,13 +623,39 @@ Harness 的比较应包含成功率、任务总时间、模型调用数、输入
 | 投机接受率不错，却没有提速 | 草稿成本、验证批量、缓存操作、目标设备是否已饱和 |
 | 模型输出很快，agent 任务仍很慢 | 工具关键路径、重复调用、上下文增长、验收失败 |
 
-这些症状用于确定下一步检查什么。例如，GPU 很忙，可能正在高效计算，也可能已用满带宽，或频繁执行小内核。需要结合时间线、算子统计、内存流量和通信记录，才能分辨。
+## 附录：推理框架与硬件规格
 
-一项“快了几倍”的结果，应同时给出模型与质量要求、实际工作量和计时口径。尤其要分清，缩短的是单个用户的等待，还是提高了所有请求的总产出；缺少这些条件，倍率就不足以支持比较。
+### 常见推理框架对比
+
+固定模型权重、提示和输出长度后，还要对齐计时范围，记下框架版本或提交。<sup><a href="#ref-20" aria-label="参考资料 20">[20]</a></sup><sup><a href="#ref-33" aria-label="参考资料 33">[33]</a></sup><sup><a href="#ref-34" aria-label="参考资料 34">[34]</a></sup><sup><a href="#ref-35" aria-label="参考资料 35">[35]</a></sup><sup><a href="#ref-26" aria-label="参考资料 26">[26]</a></sup>
+
+| 项目 | 观察它时的合适入口 | 比较时要固定的条件 |
+| --- | --- | --- |
+| llama.cpp | GGUF 模型、本地 CPU/GPU 后端、量化与分层放置；也有服务器模式 | 具体后端、GPU offload 比例、线程、量化格式与批量 |
+| MLX / MLX-LM | Apple Silicon 上的数组计算与语言模型执行、统一内存路径 | 模型转换、量化、编译与缓存配置 |
+| vLLM | 以服务为中心的 KV 管理、调度和分布式执行 | 模型/attention 后端、版本、批量预算、前缀缓存、并行度 |
+| SGLang | 程序化生成、前缀复用与高效服务运行时 | 工作负载中的前缀复用、结构化输出和调度配置 |
+| TensorRT-LLM | NVIDIA 平台上的 LLM 内核、量化、运行时与多 GPU 执行 | GPU 架构、实际执行后端、模型支持与精度路径 |
+
+### 代表平台的硬件规格
+
+下表沿用 2026 年 11 月 8 日核对的配置。列出的是厂商标称容量和峰值带宽，统一内存还要留出系统和其他程序的份额。
+
+| 代表配置 | 标称容量与归属 | 内存峰值带宽 | 对推理最直接的含义 |
+| --- | --- | ---: | --- |
+| MacBook Air M4，2025 | 16 / 24 / 32 GB 系统统一内存 | 120 GB/s | 容量与系统共享；基础 M4 的带宽不代表高端 Mac |
+| Mac Studio M3 Ultra，256 GB 配置 | 256 GB 系统统一内存 | 819 GB/s | 较大模型可驻留的空间更多，仍需模型与 Metal/MLX 内核支持 |
+| RTX 5070 Ti **Laptop GPU** | 12 GB 专用 GDDR7 | 672 GB/s | 本地显存带宽高于基础 M4，但模型和 KV 必须先装进可用显存 |
+| Ryzen AI Max+ 395，Strix Halo，128 GB 平台 | 128 GB 系统共享 LPDDR5x | 256 GB/s | 容量较大，GPU 实际可用量取决于系统、驱动和内存配置 |
+| DGX Spark，GB10 | 128 GB 系统统一 LPDDR5x | 273 GB/s | 大容量与 CUDA/Blackwell 软件路径结合，带宽仍是独立约束 |
+| RTX A5000，单卡 | 24 GB 专用 GDDR6 | 768 GB/s | 适合讨论多卡资源分割；每张卡仍有独立容量限制 |
+| H100 **SXM 80 GB** | 80 GB 专用 HBM3 | 3.35 TB/s | 数据中心 HBM 与机内高速互连，有利于更重的持续服务负载 |
+
+Strix Halo 的 256 GB/s 对应 256-bit LPDDR5x-8000，同芯片的 AMD Ryzen AI Halo 开发机也直接列出这一带宽。<sup><a href="#ref-39" aria-label="参考资料 39">[39]</a></sup><sup><a href="#ref-40" aria-label="参考资料 40">[40]</a></sup><sup><a href="#ref-41" aria-label="参考资料 41">[41]</a></sup><sup><a href="#ref-24" aria-label="参考资料 24">[24]</a></sup><sup><a href="#ref-42" aria-label="参考资料 42">[42]</a></sup><sup><a href="#ref-23" aria-label="参考资料 23">[23]</a></sup><sup><a href="#ref-43" aria-label="参考资料 43">[43]</a></sup><sup><a href="#ref-44" aria-label="参考资料 44">[44]</a></sup>
 
 ## 资料、图片与复现说明
 
-自绘数值曲线采用文内公式与假设，原始 CSV、绘图脚本、图片出处和交互页面随文章素材提供。硬件图片来自厂商公开页面，论文原图保留作者与许可信息。公式用于分析变量关系，设备、模型版本和负载的实际性能仍需测试。
+文中的数值曲线由公式计算，随文附上 CSV、绘图脚本、图片出处和交互页面。
 
 {% raw %}
 <a class="glass-pill" href="./reproduce/make_figures.py" download><i class="fas fa-code" aria-hidden="true"></i> 绘图脚本</a>
@@ -661,48 +663,48 @@ Harness 的比较应包含成功率、任务总时间、模型调用数、输入
 <a class="glass-pill" href="./data/batching.csv" download><i class="fas fa-code" aria-hidden="true"></i> 批量曲线数据</a>
 {% endraw %}
 
-资料核对日期：2026 年 11 月 8 日。持续更新的文档与仓库以该日读取内容为准；引用论文的机制与公式，不把论文中的历史倍率当成当前框架排名。
+资料核对日期为 2026 年 11 月 8 日，持续更新的文档与仓库以当日内容为准。
 
 {% raw %}
 <ol class="inference-reference-list">
 <li id="ref-1">vLLM contributors. <a href="https://docs.vllm.ai/en/latest/cli/bench/serve/" target="_blank" rel="noopener">vLLM bench serve — 指标、请求到达率与并发参数</a>. 持续更新。<span class="reference-scope">TTFT、TPOT、ITL、请求负载与 goodput 计时口径</span></li>
-<li id="ref-2">Zhong et al.. <a href="https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin" target="_blank" rel="noopener">DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving</a>. OSDI 2024。<span class="reference-scope">时延目标、goodput、PD 分离与 KV 交接</span></li>
+<li id="ref-2">Zhong et al. <a href="https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin" target="_blank" rel="noopener">DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving</a>. OSDI 2024。<span class="reference-scope">时延目标、goodput、PD 分离与 KV 交接</span></li>
 <li id="ref-3">Hugging Face Transformers. <a href="https://huggingface.co/docs/transformers/chat_templating" target="_blank" rel="noopener">Chat templates</a>. 持续更新。<span class="reference-scope">消息、角色与工具定义如何进入 token 序列</span></li>
-<li id="ref-4">Vaswani et al.. <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Attention Is All You Need</a>. 2017。<span class="reference-scope">Transformer 与 scaled dot-product attention</span></li>
+<li id="ref-4">Vaswani et al. <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Attention Is All You Need</a>. 2017。<span class="reference-scope">Transformer 与 scaled dot-product attention</span></li>
 <li id="ref-5">JAX Scaling Book authors. <a href="https://jax-ml.github.io/scaling-book/inference/" target="_blank" rel="noopener">How to Think About Transformer Inference — How to Scale Your Model</a>. 2025 起持续更新。<span class="reference-scope">prefill/decode 的计算形状、权重与 KV 成本分析</span></li>
 <li id="ref-6">Hugging Face Transformers. <a href="https://huggingface.co/docs/transformers/cache_explanation" target="_blank" rel="noopener">How caching works</a>. 持续更新。<span class="reference-scope">因果解码中的历史 K/V 复用</span></li>
 <li id="ref-7">DeepSeek-AI. <a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 Technical Report</a>. 2024。<span class="reference-scope">671B 总参数、37B 激活参数、MoE 与多 token 预测</span></li>
 <li id="ref-8">Noam Shazeer. <a href="https://arxiv.org/abs/1911.02150" target="_blank" rel="noopener">Fast Transformer Decoding: One Write-Head is All You Need</a>. 2019。<span class="reference-scope">多查询注意力与 KV 读写需求</span></li>
-<li id="ref-9">Ainslie et al.. <a href="https://arxiv.org/abs/2305.13245v3" target="_blank" rel="noopener">GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints</a>. 2023。<span class="reference-scope">MHA、GQA、MQA 的 KV 头组织；原论文 Figure 2</span></li>
+<li id="ref-9">Ainslie et al. <a href="https://arxiv.org/abs/2305.13245v3" target="_blank" rel="noopener">GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints</a>. 2023。<span class="reference-scope">MHA、GQA、MQA 的 KV 头组织；原论文 Figure 2</span></li>
 <li id="ref-10">DeepSeek-AI. <a href="https://arxiv.org/abs/2405.04434" target="_blank" rel="noopener">DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model</a>. 2024。<span class="reference-scope">MLA 的压缩潜在状态与 MoE 结构</span></li>
 <li id="ref-11">Albert Gu and Tri Dao. <a href="https://arxiv.org/abs/2312.00752" target="_blank" rel="noopener">Mamba: Linear-Time Sequence Modeling with Selective State Spaces</a>. 2023。<span class="reference-scope">选择性状态空间模型的序列状态</span></li>
-<li id="ref-12">Nie et al.. <a href="https://arxiv.org/abs/2502.09992" target="_blank" rel="noopener">Large Language Diffusion Models</a>. 2025。<span class="reference-scope">扩散语言模型的迭代生成方式</span></li>
-<li id="ref-13">Lin et al.. <a href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noopener">AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration</a>. 2023–2026。<span class="reference-scope">低比特权重量化、打包与专用执行内核</span></li>
-<li id="ref-14">Frantar et al.. <a href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener">GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers</a>. ICLR 2023。<span class="reference-scope">低比特权重量化格式与存储</span></li>
+<li id="ref-12">Nie et al. <a href="https://arxiv.org/abs/2502.09992" target="_blank" rel="noopener">Large Language Diffusion Models</a>. 2025。<span class="reference-scope">扩散语言模型的迭代生成方式</span></li>
+<li id="ref-13">Lin et al. <a href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noopener">AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration</a>. 2023–2026。<span class="reference-scope">低比特权重量化、打包与专用执行内核</span></li>
+<li id="ref-14">Frantar et al. <a href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener">GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers</a>. ICLR 2023。<span class="reference-scope">低比特权重量化格式与存储</span></li>
 <li id="ref-15">NVIDIA. <a href="https://nvidia.github.io/TensorRT-LLM/reference/precision.html" target="_blank" rel="noopener">Numerical Precision — TensorRT-LLM</a>. 持续更新。<span class="reference-scope">权重、激活、KV 精度和实际执行路径</span></li>
-<li id="ref-16">Liu et al.. <a href="https://arxiv.org/abs/2402.02750" target="_blank" rel="noopener">KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache</a>. ICML 2024。<span class="reference-scope">KV 量化的存储、访问与精度问题</span></li>
+<li id="ref-16">Liu et al. <a href="https://arxiv.org/abs/2402.02750" target="_blank" rel="noopener">KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache</a>. ICML 2024。<span class="reference-scope">KV 量化的存储、访问与精度问题</span></li>
 <li id="ref-17">Williams, Waterman and Patterson. <a href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-134.html" target="_blank" rel="noopener">Roofline: An Insightful Visual Performance Model for Floating-Point Programs and Multicore Architectures</a>. UCB/EECS-2008-134。<span class="reference-scope">算术强度、内存带宽与计算上限</span></li>
 <li id="ref-18">JAX Scaling Book authors. <a href="https://jax-ml.github.io/scaling-book/roofline/" target="_blank" rel="noopener">All About Rooflines — How to Scale Your Model</a>. 2025 起持续更新。<span class="reference-scope">计算与通信/访存约束的量纲分析</span></li>
 <li id="ref-19">Dao et al., PyTorch. <a href="https://pytorch.org/blog/flash-decoding/" target="_blank" rel="noopener">Flash-Decoding for long-context inference</a>. 2023。<span class="reference-scope">短 query、长 KV 的 decode 并行与归并</span></li>
 <li id="ref-20">ggml-org contributors. <a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener">llama.cpp README</a>. 持续更新。<span class="reference-scope">GGUF、多硬件后端、量化与 CPU/GPU 混合执行</span></li>
-<li id="ref-21">Sheng et al.. <a href="https://arxiv.org/abs/2303.06865" target="_blank" rel="noopener">FlexGen: High-Throughput Generative Inference of Large Language Models with a Single GPU</a>. 2023。<span class="reference-scope">受限显存下的权重/状态放置与 offload</span></li>
+<li id="ref-21">Sheng et al. <a href="https://arxiv.org/abs/2303.06865" target="_blank" rel="noopener">FlexGen: High-Throughput Generative Inference of Large Language Models with a Single GPU</a>. 2023。<span class="reference-scope">受限显存下的权重/状态放置与 offload</span></li>
 <li id="ref-22">Apple ML Research. <a href="https://github.com/ml-explore/mlx" target="_blank" rel="noopener">MLX: An array framework for Apple silicon</a>. 持续更新。<span class="reference-scope">Apple Silicon 的数组计算与统一内存模型</span></li>
 <li id="ref-23">NVIDIA. <a href="https://docs.nvidia.com/dgx/dgx-spark/hardware.html" target="_blank" rel="noopener">DGX Spark Hardware Overview</a>. 持续更新。<span class="reference-scope">GB10、128 GB、273 GB/s、FP4 稀疏峰值条件</span></li>
 <li id="ref-24">AMD. <a href="https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html" target="_blank" rel="noopener">AMD Ryzen AI Max+ 395 — Specifications</a>. 持续更新。<span class="reference-scope">Radeon 8060S、内存接口与 NPU 独立指标</span></li>
-<li id="ref-25">Yu et al.. <a href="https://www.usenix.org/conference/osdi22/presentation/yu" target="_blank" rel="noopener">Orca: A Distributed Serving System for Transformer-Based Generative Models</a>. OSDI 2022。<span class="reference-scope">迭代级调度与动态请求批处理</span></li>
+<li id="ref-25">Yu et al. <a href="https://www.usenix.org/conference/osdi22/presentation/yu" target="_blank" rel="noopener">Orca: A Distributed Serving System for Transformer-Based Generative Models</a>. OSDI 2022。<span class="reference-scope">迭代级调度与动态请求批处理</span></li>
 <li id="ref-26">NVIDIA. <a href="https://nvidia.github.io/TensorRT-LLM/overview.html" target="_blank" rel="noopener">Overview — TensorRT-LLM</a>. 持续更新。<span class="reference-scope">内核、量化、执行与服务功能范围</span></li>
 <li id="ref-27">vLLM contributors. <a href="https://docs.vllm.ai/en/latest/design/cuda_graphs/" target="_blank" rel="noopener">CUDA Graphs — vLLM</a>. 持续更新。<span class="reference-scope">图捕获、动态形状、派发开销与支持边界</span></li>
-<li id="ref-28">Dao et al.. <a href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</a>. 2022。<span class="reference-scope">分块与在线 softmax 减少 HBM/SRAM 中间流量</span></li>
-<li id="ref-29">Kwon et al.. <a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener">Efficient Memory Management for Large Language Model Serving with PagedAttention</a>. SOSP 2023。<span class="reference-scope">KV 分块、块表、碎片与共享</span></li>
-<li id="ref-30">Zheng et al.. <a href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener">SGLang: Efficient Execution of Structured Language Model Programs</a>. 2024。<span class="reference-scope">RadixAttention、前缀复用与结构化生成</span></li>
+<li id="ref-28">Dao et al. <a href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</a>. 2022。<span class="reference-scope">分块与在线 softmax 减少 HBM/SRAM 中间流量</span></li>
+<li id="ref-29">Kwon et al. <a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener">Efficient Memory Management for Large Language Model Serving with PagedAttention</a>. SOSP 2023。<span class="reference-scope">KV 分块、块表、碎片与共享</span></li>
+<li id="ref-30">Zheng et al. <a href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener">SGLang: Efficient Execution of Structured Language Model Programs</a>. 2024。<span class="reference-scope">RadixAttention、前缀复用与结构化生成</span></li>
 <li id="ref-31">vLLM contributors. <a href="https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/" target="_blank" rel="noopener">Automatic Prefix Caching — vLLM</a>. 持续更新。<span class="reference-scope">复用相同前缀，省去重复 prefill</span></li>
-<li id="ref-32">Agrawal et al.. <a href="https://arxiv.org/abs/2403.02310" target="_blank" rel="noopener">Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve</a>. OSDI 2024。<span class="reference-scope">chunked prefill、decode 干扰与时延/吞吐权衡</span></li>
+<li id="ref-32">Agrawal et al. <a href="https://arxiv.org/abs/2403.02310" target="_blank" rel="noopener">Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve</a>. OSDI 2024。<span class="reference-scope">chunked prefill、decode 干扰与时延/吞吐权衡</span></li>
 <li id="ref-33">Apple ML Research contributors. <a href="https://github.com/ml-explore/mlx-lm" target="_blank" rel="noopener">MLX-LM README</a>. 持续更新。<span class="reference-scope">Apple Silicon 上的 LLM 执行与量化配置</span></li>
 <li id="ref-34">vLLM contributors. <a href="https://docs.vllm.ai/en/latest/" target="_blank" rel="noopener">vLLM documentation</a>. 持续更新。<span class="reference-scope">服务引擎的功能与支持范围</span></li>
 <li id="ref-35">SGLang contributors. <a href="https://docs.sglang.io/" target="_blank" rel="noopener">SGLang documentation</a>. 持续更新。<span class="reference-scope">运行时、缓存与多 GPU 服务功能</span></li>
 <li id="ref-36">Leviathan, Kalman and Matias. <a href="https://arxiv.org/abs/2211.17192v2" target="_blank" rel="noopener">Fast Inference from Transformers via Speculative Decoding</a>. ICML 2023。<span class="reference-scope">精确投机采样、接受/拒绝校正与原论文 Figure 1</span></li>
-<li id="ref-37">Chen et al.. <a href="https://arxiv.org/abs/2302.01318" target="_blank" rel="noopener">Accelerating Large Language Model Decoding with Speculative Sampling</a>. 2023。<span class="reference-scope">草稿验证与保持目标采样分布</span></li>
-<li id="ref-38">Li et al.. <a href="https://arxiv.org/abs/2503.01840" target="_blank" rel="noopener">EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test</a>. 2025。<span class="reference-scope">候选生成机制、目标模型特征复用与推理加速条件</span></li>
+<li id="ref-37">Chen et al. <a href="https://arxiv.org/abs/2302.01318" target="_blank" rel="noopener">Accelerating Large Language Model Decoding with Speculative Sampling</a>. 2023。<span class="reference-scope">草稿验证与保持目标采样分布</span></li>
+<li id="ref-38">Li et al. <a href="https://arxiv.org/abs/2503.01840" target="_blank" rel="noopener">EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test</a>. 2025。<span class="reference-scope">候选生成机制、目标模型特征复用与推理加速条件</span></li>
 <li id="ref-39">Apple. <a href="https://support.apple.com/en-us/122209" target="_blank" rel="noopener">MacBook Air (13-inch, M4, 2025) — Technical Specifications</a>. 2025。<span class="reference-scope">16/24/32 GB 系统统一内存、120 GB/s</span></li>
 <li id="ref-40">Apple. <a href="https://support.apple.com/en-us/122211" target="_blank" rel="noopener">Mac Studio (2025) — Technical Specifications</a>. 2025。<span class="reference-scope">M3 Ultra 256 GB 配置与 819 GB/s</span></li>
 <li id="ref-41">NVIDIA. <a href="https://www.nvidia.com/en-gb/geforce/laptops/50-series/" target="_blank" rel="noopener">GeForce RTX 50 Series Laptops — Specifications</a>. 持续更新。<span class="reference-scope">RTX 5070 Ti Laptop 的 12 GB GDDR7、672 GB/s</span></li>

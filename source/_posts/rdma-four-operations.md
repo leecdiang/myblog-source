@@ -1,5 +1,5 @@
 ---
-title: "通信原语背后的 RDMA ——理解四种 RDMA 操作"
+title: "通信原语背后的 RDMA——理解四种 RDMA 操作"
 date: 2026-11-25 18:00:00
 updated: 2026-11-25 20:25:00
 lang: zh-CN
@@ -18,137 +18,30 @@ description: "跟踪一条 4 KiB 消息的队列项、PCIe 事务和网络包，
 ---
 
 {% note primary %}
-A 要给 B 发 4 KiB 数据。用 SEND，A 可以一直不知道这 4 KiB 最后落在 B 的哪个地址。换成 RDMA WRITE，A 在提交请求时就得把那个地址填好。同样是把数据从 A 搬到 B，两张网卡分别要做什么？
+<a href="/2026/11/25/llm-training-inference-communication/">上一篇</a>讲了张量为什么要跨卡传。现在 A 要发 4 KiB 给 B。用 SEND，A 可以一直不知道这 4 KiB 最后落在 B 的哪个地址。换成 RDMA WRITE，A 在提交请求时就得把那个地址填好。
 {% endnote %}
 
 <!-- more -->
-
-[上一篇](/2026/11/25/llm-training-inference-communication/)讲一块张量为什么要从 A 传到 B。这次沿着它走一遍，从 A 的主存出发，经过两张网卡，再落到 B 的主存。文末回到 NCCL，看 B 怎样把可写地址告诉 A。
-
-## 缩写速查
-
-{% raw %}
-<style>
-#rdma-glossary { --rdma-table-font: .8125rem; }
-#rdma-glossary table { display: table; width: 100%; table-layout: fixed; font-size: var(--rdma-table-font); line-height: 1.5; }
-#rdma-glossary th, #rdma-glossary td { min-width: 0; padding: .28em .55em; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
-#rdma-glossary col:first-child { width: 21%; }
-#rdma-glossary col:nth-child(2) { width: 39%; }
-#rdma-glossary th[scope="row"] { font-weight: 500; }
-#rdma-glossary code { font-size: 1em; white-space: normal; overflow-wrap: anywhere; }
-#rdma-glossary [hidden] { display: none !important; }
-#rdma-glossary .rdma-term-action { font-size: var(--rdma-table-font); text-align: start; margin: .3em 0; }
-#rdma-glossary button { font: inherit; font-size: var(--rdma-table-font); scroll-margin-block: 5rem 1rem; padding: .18em .6em; background: transparent; border: 1px solid currentColor; border-radius: .25em; color: inherit; cursor: pointer; }
-#rdma-glossary button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-#rdma-glossary tbody .rdma-term-group th { padding-top: .75em; }
-</style>
-<div id="rdma-glossary">
-<p class="rdma-term-action"><a href="#rdma-host-path">跳到图 1 和正文</a>　<button type="button" id="rdma-term-toggle" aria-controls="rdma-term-extra" aria-expanded="false" hidden>展开其余术语</button></p>
-<table id="rdma-term-table" tabindex="-1" aria-label="RDMA 缩写、英文全称与中文含义">
-<colgroup><col><col><col></colgroup>
-<thead><tr><th scope="col">缩写或代码名</th><th scope="col">英文全称或名称</th><th scope="col">中文含义</th></tr></thead>
-<tbody>
-<tr><th scope="row"><code>RDMA</code></th><td lang="en">Remote Direct Memory Access</td><td>远程直接内存访问</td></tr>
-<tr><th scope="row"><code>RNIC</code></th><td lang="en">RDMA Network Interface Controller</td><td>支持 RDMA 的网卡</td></tr>
-<tr><th scope="row"><code>SQ</code></th><td lang="en">Send Queue</td><td>发送队列</td></tr>
-<tr><th scope="row"><code>RQ</code></th><td lang="en">Receive Queue</td><td>接收队列</td></tr>
-<tr><th scope="row"><code>QP</code></th><td lang="en">Queue Pair</td><td>队列对，由 SQ 和 RQ 组成</td></tr>
-<tr><th scope="row"><code>QPN</code></th><td lang="en">Queue Pair Number</td><td>队列对编号</td></tr>
-<tr><th scope="row"><code>WR</code></th><td lang="en">Work Request</td><td>工作请求，应用提交给网卡的工作</td></tr>
-<tr><th scope="row"><code>WQE</code></th><td lang="en">Work Queue Element</td><td>工作队列项，RNIC 从中读出要执行的工作</td></tr>
-<tr><th scope="row"><code>MR</code></th><td lang="en">Memory Region</td><td>已注册的内存区域</td></tr>
-<tr><th scope="row"><code>SGE</code></th><td lang="en">Scatter/Gather Element</td><td>散布／聚集项，描述一段本地缓冲区</td></tr>
-<tr><th scope="row"><code>CQ</code></th><td lang="en">Completion Queue</td><td>完成队列</td></tr>
-<tr><th scope="row"><code>CQE</code></th><td lang="en">Completion Queue Entry</td><td>完成队列项，由 RNIC 写入 CQ</td></tr>
-<tr><th scope="row"><code>WC</code></th><td lang="en">Work Completion</td><td>工作完成记录，应用轮询 CQ 时得到</td></tr>
-<tr><th scope="row"><code>MMIO</code></th><td lang="en">Memory-Mapped Input/Output</td><td>内存映射 I/O，CPU 用它访问设备寄存器</td></tr>
-<tr><th scope="row"><code>DMA</code></th><td lang="en">Direct Memory Access</td><td>直接内存访问，设备可以主动读写内存</td></tr>
-</tbody>
-<tbody id="rdma-term-extra">
-<tr class="rdma-term-group"><th colspan="3">访问权限与接口</th></tr>
-<tr><th scope="row"><code>lkey</code></th><td lang="en">Local Key</td><td>本地访问键</td></tr>
-<tr><th scope="row"><code>rkey</code></th><td lang="en">Remote Key</td><td>远程访问键</td></tr>
-<tr><th scope="row"><code>PD</code></th><td lang="en">Protection Domain</td><td>保护域，关联 QP 和 MR</td></tr>
-<tr><th scope="row"><code>wr_id</code></th><td lang="en">Work Request Identifier</td><td>应用给本地 WR 指定的标识</td></tr>
-<tr><th scope="row"><code>imm_data</code></th><td lang="en">Immediate Data</td><td>立即数的字段名</td></tr>
-<tr><th scope="row"><code>verbs provider</code></th><td lang="en">Verbs provider</td><td>将 verbs 调用适配到具体设备的软件</td></tr>
-<tr><th scope="row"><code>doorbell</code></th><td lang="en">Doorbell</td><td>门铃，软件用它通知 RNIC 有新工作</td></tr>
-<tr><th scope="row"><code>IBV_SEND_SIGNALED</code></th><td lang="en">Signaled send flag</td><td>发送标志，要求在 WR 成功时也报告完成</td></tr>
-<tr class="rdma-term-group"><th colspan="3">网络与分包</th></tr>
-<tr><th scope="row"><code>RC</code></th><td lang="en">Reliable Connection</td><td>可靠连接，一种 RDMA 传输服务</td></tr>
-<tr><th scope="row"><code>RoCEv2</code></th><td lang="en">RDMA over Converged Ethernet, version 2</td><td>基于以太网的 RDMA 第 2 版，使用 UDP/IP 封装</td></tr>
-<tr><th scope="row"><code>UDP</code></th><td lang="en">User Datagram Protocol</td><td>用户数据报协议</td></tr>
-<tr><th scope="row"><code>IP</code></th><td lang="en">Internet Protocol</td><td>网际协议</td></tr>
-<tr><th scope="row"><code>IB</code></th><td lang="en">InfiniBand</td><td>InfiniBand，一种高性能互连标准</td></tr>
-<tr><th scope="row"><code>PMTU</code></th><td lang="en">Path Maximum Transmission Unit</td><td>路径最大传输单元，本文指 RC 分包采用的载荷上限</td></tr>
-<tr><th scope="row"><code>MTU</code></th><td lang="en">Maximum Transmission Unit</td><td>最大传输单元</td></tr>
-<tr><th scope="row"><code>PSN</code></th><td lang="en">Packet Sequence Number</td><td>包序列号</td></tr>
-<tr><th scope="row"><code>ACK</code></th><td lang="en">Acknowledgment</td><td>确认应答</td></tr>
-<tr><th scope="row"><code>RNR</code></th><td lang="en">Receiver Not Ready</td><td>接收端尚未就绪</td></tr>
-<tr><th scope="row"><code>RETH</code></th><td lang="en">RDMA Extended Transport Header</td><td>RDMA 扩展传输头，含远端地址、rkey 和长度</td></tr>
-<tr class="rdma-term-group"><th colspan="3">操作与图中标识</th></tr>
-<tr><th scope="row"><code>SEND</code></th><td lang="en">Send</td><td>发送消息</td></tr>
-<tr><th scope="row"><code>RECV</code></th><td lang="en">Receive</td><td>接收消息，由接收方预先提交 WR</td></tr>
-<tr><th scope="row"><code>WRITE</code></th><td lang="en">RDMA Write</td><td>远程写</td></tr>
-<tr><th scope="row"><code>WRITE_WITH_IMM</code></th><td lang="en">RDMA Write with Immediate</td><td>带立即数的远程写</td></tr>
-<tr><th scope="row"><code>READ</code></th><td lang="en">RDMA Read</td><td>远程读</td></tr>
-<tr><th scope="row"><code>Atomic</code></th><td lang="en">Atomic operation</td><td>远程原子操作</td></tr>
-<tr><th scope="row"><code>FAA</code></th><td lang="en">Fetch-and-Add</td><td>原子取值并加，返回旧值</td></tr>
-<tr><th scope="row"><code>CAS</code></th><td lang="en">Compare-and-Swap</td><td>原子比较并交换，返回旧值</td></tr>
-<tr><th scope="row"><code>TX</code></th><td lang="en">Transmit</td><td>发送端或发送缓冲区</td></tr>
-<tr><th scope="row"><code>RX</code></th><td lang="en">Receive</td><td>接收端或接收缓冲区，RX7 是图中的缓冲区名</td></tr>
-<tr><th scope="row"><code>DST</code></th><td lang="en">Destination</td><td>目的缓冲区</td></tr>
-<tr><th scope="row"><code>B</code></th><td lang="en">byte</td><td>字节（用于标注长度）</td></tr>
-<tr><th scope="row"><code>KiB</code></th><td lang="en">kibibyte</td><td>二进制千字节，1 KiB = 1024 B</td></tr>
-<tr class="rdma-term-group"><th colspan="3">主机与 PCIe</th></tr>
-<tr><th scope="row"><code>CPU</code></th><td lang="en">Central Processing Unit</td><td>中央处理器</td></tr>
-<tr><th scope="row"><code>DRAM</code></th><td lang="en">Dynamic Random-Access Memory</td><td>动态随机存取存储器</td></tr>
-<tr><th scope="row"><code>PCIe</code></th><td lang="en">Peripheral Component Interconnect Express</td><td>高速外设互连总线</td></tr>
-<tr><th scope="row"><code>MRRS</code></th><td lang="en">Maximum Read Request Size</td><td>PCIe 最大读请求大小</td></tr>
-<tr><th scope="row"><code>MPS</code></th><td lang="en">Maximum Payload Size</td><td>PCIe 最大载荷大小</td></tr>
-<tr><th scope="row"><code>MRd</code></th><td lang="en">Memory Read Request</td><td>PCIe 内存读请求</td></tr>
-<tr><th scope="row"><code>CplD</code></th><td lang="en">Completion with Data</td><td>PCIe 带数据的完成包，用于返回读到的数据</td></tr>
-<tr><th scope="row"><code>MWr</code></th><td lang="en">Memory Write Request</td><td>PCIe 内存写请求</td></tr>
-<tr class="rdma-term-group"><th colspan="3">RecoNIC 与 NCCL</th></tr>
-<tr><th scope="row"><code>GbE</code></th><td lang="en">Gigabit Ethernet</td><td>吉比特以太网，图中的 100 GbE 表示 100 Gbit/s</td></tr>
-<tr><th scope="row"><code>MAC</code></th><td lang="en">Media Access Control</td><td>介质访问控制</td></tr>
-<tr><th scope="row"><code>CMAC</code></th><td lang="en">Integrated 100G Ethernet MAC</td><td>RecoNIC 使用的 AMD 100 GbE 以太网 MAC 核</td></tr>
-<tr><th scope="row"><code>IP 核</code></th><td lang="en">Intellectual Property Core</td><td>可复用的硬件设计模块</td></tr>
-<tr><th scope="row"><code>ERNIC</code></th><td lang="en">Embedded RDMA Enabled NIC</td><td>RecoNIC 使用的嵌入式 RDMA 网卡 IP 核</td></tr>
-<tr><th scope="row"><code>AXI</code></th><td lang="en">Advanced eXtensible Interface</td><td>片上互连协议，ERNIC 通过它访问内存</td></tr>
-<tr><th scope="row"><code>QDMA</code></th><td lang="en">Queue-based Direct Memory Access</td><td>基于队列的 DMA 子系统</td></tr>
-<tr><th scope="row"><code>DDR</code></th><td lang="en">Double Data Rate</td><td>双倍数据速率内存，图中指板载内存</td></tr>
-<tr><th scope="row"><code>FIFO</code></th><td lang="en">First In, First Out</td><td>先进先出队列</td></tr>
-<tr><th scope="row"><code>AllGather</code></th><td lang="en">All-Gather</td><td>全收集，每个参与方得到所有参与方的数据</td></tr>
-<tr><th scope="row"><code>NCCL</code></th><td lang="en">NVIDIA Collective Communications Library</td><td>NVIDIA 集合通信库</td></tr>
-<tr><th scope="row"><code>AR</code></th><td lang="en">Adaptive Routing</td><td>自适应路由，出现在 NCCL_IB_AR_THRESHOLD 中</td></tr>
-<tr><th scope="row"><code>GPU</code></th><td lang="en">Graphics Processing Unit</td><td>图形处理器</td></tr>
-<tr><th scope="row"><code>CUDA</code></th><td lang="en">Compute Unified Device Architecture</td><td>NVIDIA 的 GPU 并行计算平台</td></tr>
-</tbody>
-</table>
-<button type="button" id="rdma-term-collapse" aria-controls="rdma-term-extra" aria-expanded="true" hidden>收起其余术语</button>
-</div>
-{% endraw %}
 
 ## 一、先找出缓冲区，再看网卡
 
 {% raw %}<span id="rdma-host-path"></span>{% endraw %}
 
-A、B 各有一张 RNIC，两端已经建好 RC。图 1 中间是以太网，两张 RNIC 用 RoCEv2 收发数据，RDMA 传输包封装在 UDP/IP 中。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup>
-
-应用先把一块缓冲区注册为 MR，再用 SGE 标出这次要用的部分。每条 SGE 里有起始地址、长度和 `lkey`。如果 B 打算让 A 远程写入，就给这块 MR 开远程写权限，并把地址和 `rkey` 告诉 A。随后 B 的 RNIC 就能检查这次写入是否在允许的范围内。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-2">[2]</a></sup>
+A、B 各有一张支持远程直接内存访问（RDMA）的网卡，简称 RNIC。两端已建好可靠连接（RC），用 RoCEv2 在以太网上收发数据，RDMA 传输包封装在 UDP/IP 中。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup>　[查缩写](#rdma-glossary)
 
 {% visual_svg rdma-four-operations/01-two-hosts %}
 图 1｜两台主机、一条网络和两段 PCIe。发一次普通的 4 KiB 消息，A 的 RNIC 从本地内存读出载荷，B 的 RNIC 把载荷写进自己的主机内存。图中选用主存队列、RNIC 主动取发送 WQE、载荷不内联的路径。
 {% endvisual_svg %}
 
-图 1 里，A 的程序提交一条 SEND WR。verbs provider 把它编码成 WQE，放进 SQ。CPU 随后通过 MMIO 写门铃，通知 A 的 RNIC 来取。RNIC 先用 DMA 从主存读出 WQE，再按里面的地址和长度取走要发的数据。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-13">[13]</a></sup>
+图 1 里，A 的程序提交一条发送请求（SEND WR）。verbs provider 把它编码成工作队列项（WQE），放进发送队列（SQ）。CPU 随后通过 MMIO 写门铃，通知 A 的 RNIC 来取。RNIC 先用 DMA 从主存读出 WQE，再按里面的地址和长度取走要发的数据。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-13">[13]</a></sup>
 
-B 的 RNIC 收到 SEND，先按包里的目的 QPN 找到 QP，再从 RQ 取出 B 预投的 WQE。A 只需指出从哪里读，往哪里写由 B 决定。写入完成后，B 的程序轮询 CQ，就能拿到这次接收的 WC。图中的发送 WR 设置了 `IBV_SEND_SIGNALED`，所以 A 也能从自己的 CQ 得知发送成功。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-4">[4]</a></sup>
+B 的 RNIC 收到 SEND，先按包里的目的编号（QPN）找到队列对（QP），再从接收队列（RQ）取出 B 预投的 WQE。接收地址就写在这里。写入完成后，B 的程序轮询完成队列（CQ），就能拿到这次接收的完成记录（WC）。图中的发送 WR 设置了 `IBV_SEND_SIGNALED`，所以 A 也能从自己的 CQ 得知发送成功。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-4">[4]</a></sup>
 
 ### 一条 SEND 在主机里占几块内存
 
-设 A 注册了一块 12 KiB 的内存，基址为 P。第一段从 P 起取 1024 B，第二段从 P + 8192 起取 3072 B，中间的空隙不用发送。A 用一条 SEND 引用两段内存，先列 1 KiB 的 SGE，再列 3 KiB 的 SGE。B 可以用一个连续的 4096 B 缓冲区接收，接到的字节顺序就是第一段接第二段。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-3">[3]</a></sup>
+应用先把一块内存注册为 MR，再用散布／聚集项（SGE）标出这次要用的部分。每条 SGE 里有起始地址、长度和本地访问键 `lkey`。<sup class="cite"><a href="#rd-ref-2">[2]</a></sup>
+
+设 A 注册了 12 KiB，基址为 P。第一段从 P 起取 1024 B，第二段从 P + 8192 起取 3072 B，中间的空隙不用发送。A 用一条 SEND 引用两段内存，先列 1 KiB 的 SGE，再列 3 KiB 的 SGE。B 可以用一个连续的 4096 B 缓冲区接收，接到的字节顺序就是第一段接第二段。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-3">[3]</a></sup>
 
 {% visual_svg rdma-four-operations/06-queue-walk %}
 图 2｜A 端的 SQ 和载荷。上图按比例画出了两段源数据，中间空出的 7 KiB 不会上网。下图的读请求向左走，返回的数据向右走。最下面一行对应整条 SEND 的本地完成。
@@ -158,7 +51,7 @@ B 的 RNIC 收到 SEND，先按包里的目的 QPN 找到 QP，再从 RQ 取出 
 
 ## 二、同一对网卡，四种操作
 
-先播放 SEND，再切到 WRITE，看看 B 端的目的地址是从哪里来的。选“带立即数”时，数据仍写到同一个槽，可以留意 B 的 RQ 和 CQ 各有什么变化。动画把 A 要发的 4 KiB 统称为 TX，图 2 展示了它来自两个地址时的读法。
+先播放 SEND，再切到 WRITE，看看 B 端的目的地址是从哪里来的。把「写入方式」改成 `WRITE_WITH_IMM`，数据仍写到同一个槽，留意 B 的 RQ 和 CQ 各有什么变化。动画把 A 要发的 4 KiB 统称为 TX，图 2 展示了它来自两个地址时的读法。
 
 {% raw %}
 <style>
@@ -316,26 +209,28 @@ B 的 RNIC 收到 SEND，先按包里的目的 QPN 找到 QP，再从 RQ 取出 
     </dl>
   </details>
   <div data-rdma-static><p>SEND 把数据送进 B 的接收 WR 指定的 RX7。WRITE 写入 A 指定的 B 端 slot3。WRITE_WITH_IMM 还消耗 B 的一条接收 WQE。B 应用轮询 CQ，从 WC 中读到立即数 3。READ 把 slot3 的数据拉回 A。对 B 的计数器执行 Fetch &amp; Add (+1)，B 的值从 41 变为 42，A 收到旧值 41。</p></div>
-  <figcaption class="v-caption">图 3｜虚线箭头表示控制信息，实线箭头表示数据。每步跟踪一次逻辑动作，可以包含多个包。RC 的确认与重传从略。</figcaption>
+  <figcaption class="v-caption">图 3｜虚线箭头表示控制信息，实线箭头表示数据。每步跟踪一次逻辑动作，可以包含多个包。A 提交的 WR 均设置了 IBV_SEND_SIGNALED。RC 的确认与重传从略。</figcaption>
 </figure>
 <script src="/js/rdma-four-operations.js?v=55664a98b7" defer></script>
 {% endraw %}
 
 ### SEND 由 B 决定消息落在哪儿
 
-B 先留出一块够大的缓冲区 `RX7`，调用 `ibv_post_recv` 向 RQ 提交一条指向它的 WR。A 提交 SEND 时只填本地 SGE，不必知道 `RX7` 在哪里。A 的 RNIC 从主存读出 4 KiB 发往 B。B 的 RNIC 从 RQ 取下一条 WQE，才知道要把这 4 KiB 写在哪里。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-3">[3]</a></sup>
+B 先留出一块够大的缓冲区 `RX7`，调用 `ibv_post_recv` 向 RQ 提交一条指向它的 WR。A 在已连接的 QP 上提交 SEND，用本地 SGE 指出从哪儿取数，不必知道 `RX7` 在哪里。A 的 RNIC 从主存读出 4 KiB 发往 B。B 的 RNIC 从 RQ 取下一条 WQE，才知道要把这 4 KiB 写在哪里。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-3">[3]</a></sup>
 
 B 轮询 CQ 后，从 WC 的 `wr_id` 找到对应的 `RX7`，也能读出实际收到的长度。如果包到了，RQ 里却没有可用的 WQE，B 的 RNIC 可以回复 RNR，A 的 RNIC 按配置重试。即使 A 已经收到 ACK，B 的程序也可能还没来得及轮询 CQ。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-4">[4]</a></sup>
+
+把这条 SEND 的路径 MTU（PMTU）设为 1024 B，RNIC 在网络上依次发 First、Middle、Middle、Last 四个包。网线上能数到四个包，B 的应用能从 CQ 里取回几条接收记录？
 
 {% visual_svg rdma-four-operations/04-send-segments %}
 图 4｜同一条 SEND 可以装进一个包，也可以拆成四个。横向长度代表应用载荷字节数。两行均假设传输成功、无重传，B 预投了足够大的接收缓冲区。图中不计报头和 ACK。
 {% endvisual_svg %}
 
-把这条 SEND 的 PMTU 设为 1024 B，RNIC 在网络上依次发 First、Middle、Middle、Last 四个包。四个包合起来才是一条消息，B 只消耗一条接收 WQE，轮询 CQ 也只拿到一条 WC。改回 4096 B，网络上一个 Only 包就能发完，应用看到的完成数相同。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-9">[9]</a></sup>
+只有一条。四个包合起来才是一条消息，B 只消耗一条接收 WQE。把 PMTU 改回 4096 B，网络上一个 Only 包就能发完，应用看到的完成数相同。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-9">[9]</a></sup>
 
 {% raw %}<details><summary>同一笔 4 KiB，换到 PCIe 上会看到多少个事务？</summary>{% endraw %}
 
-只数载荷的搬运。假设两段源缓冲区和连续的目的缓冲区都从 4 KiB 页边界开始，PCIe 的 MRRS 为 512 B，两端相关路径的 MPS 都为 256 B。下表按每次都取到上限计算。<sup class="cite"><a href="#rd-ref-15">[15]</a></sup>
+只数载荷的搬运。假设两段源缓冲区和连续的目的缓冲区都从 4 KiB 页边界开始，PCIe 最大读请求大小（MRRS）为 512 B，两端相关路径的最大载荷大小（MPS）都为 256 B。下表按每次都取到上限计算。<sup class="cite"><a href="#rd-ref-15">[15]</a></sup>
 
 | 观察位置 | 在链路上数什么 | 4 KiB 这一例 |
 | --- | --- | ---: |
@@ -345,21 +240,23 @@ B 轮询 CQ 后，从 WC 的 `wr_id` 找到对应的 `RX7`，也能读出实际�
 | B 端 PCIe，RNIC 向主存写载荷 | MWr，每个带 256 B | 16 个 |
 | B 的应用 | 从 CQ 取回的接收 WC | 1 条 |
 
-两端 PCIe 计数中的 8、16、16 是上述条件下的最少数量。真实设备可以拆得更细，取 WQE、写 CQE 也另有流量。比如 A 的 RNIC 向主机读 512 B，至少要等两个 CplD 才收齐这一笔读请求的数据。B 的应用轮询时，只会得到一条对应整条 4 KiB 消息的 WC。
+两端 PCIe 计数中的 8、16、16 是上述条件下的最少数量。比如 A 的 RNIC 一次请求读 512 B，主机至少得回两个 CplD 才能把数据交齐。实际设备可以拆得更细，取 WQE、写完成队列项（CQE）也另有流量。
 
 {% raw %}</details>{% endraw %}
 
 ### WRITE 把数据放进约好的位置
 
-这次 B 在 MR 里留出 `slot3`，开好远程写权限，把槽的地址和 `rkey` 告诉 A。A 提交 RDMA WRITE 时，同时填写本地 4 KiB 的来源和 B 的目的地址。A 的 RNIC 照旧读本地内存，B 的 RNIC 检查请求后，直接把数据写进 `slot3`。和刚才的 SEND 相比，两端 PCIe 上大块数据的方向完全一样，换掉的是 B 查找写入位置的方法。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-2">[2]</a></sup><sup class="cite"><a href="#rd-ref-3">[3]</a></sup>
+这次 B 在 MR 里留出 `slot3`，开好远程写权限，把槽的地址和远程访问键 `rkey` 告诉 A。A 提交 RDMA WRITE 时，同时填写本地 4 KiB 的来源和 B 的目的地址。A 的 RNIC 照旧读本地内存，B 的 RNIC 检查权限和地址范围后，直接把数据写进 `slot3`。和刚才的 SEND 相比，两端 PCIe 上大块数据的方向完全一样，换掉的是 B 查找写入位置的方法。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-2">[2]</a></sup><sup class="cite"><a href="#rd-ref-3">[3]</a></sup>
 
 普通 WRITE 不消耗 B 的接收 WQE，B 轮询 CQ 也收不到这笔写入的 WC。如果 B 还想知道哪一个槽可以读，可以约定用 **WRITE_WITH_IMM**。A 写入的目的地址仍是 `slot3`，同时附上一个 32 位立即数，比如槽号 3。B 为通知预投一条接收 WR，把它的 `wr_id` 设为 7。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-3">[3]</a></sup><sup class="cite"><a href="#rd-ref-4">[4]</a></sup>
 
 {% visual_svg rdma-four-operations/07-receive-placement %}
-图 5｜只看 B。实线跟踪 4 KiB 载荷，虚线跟踪接收通知。每一行是一次独立实验。最下一行，软件轮询所得的 wr_id = 7 由 B 填写，立即数 3 由 A 填写。
+图 5｜只看 B。实线是 4 KiB 载荷，虚线是接收通知。比较下面两行，数据都进了 slot3，只有最后一行会在 B 的 CQ 里留下一条完成记录。
 {% endvisual_svg %}
 
-B 轮询得到的 WC 有两个值得看的字段。`wr_id = 7` 对应 B 预投的那条接收 WR，`imm_data` 经双方约定的编码解读为 3，告诉 B 去哪个槽读数据。两项都出现在一次轮询结果里，却来自两台机器。SEND 和 WRITE_WITH_IMM 都需要 RQ 里有可用的 WQE，否则 B 的 RNIC 可以回复 RNR。普通 WRITE 可以直接写入，但仍得等上层协议允许，A 才能覆盖 B 正在读的槽。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup><sup class="cite"><a href="#rd-ref-4">[4]</a></sup>
+看 B 轮询出来的这条 WC。**7 是 B 自己填的，3 是 A 发过来的。** B 用 `wr_id = 7` 认出刚才消耗了哪条接收 WR。再按双方约定从 `imm_data` 读出 3，才知道去哪个槽取数据。<sup class="cite"><a href="#rd-ref-4">[4]</a></sup>
+
+SEND 和 WRITE_WITH_IMM 都需要 RQ 里有可用的 WQE，否则 B 的 RNIC 可以回复 RNR。普通 WRITE 可以直接写入，但仍得等上层协议允许，A 才能覆盖 B 正在读的槽。<sup class="cite"><a href="#rd-ref-1">[1]</a></sup>
 
 还有一个细节在抓包时能看见。如果 WRITE 跨越多个传输包，远端起始地址、rkey 和总长度在 First 包的 RETH 里。Middle 和普通 Last 不再重发这三个字段。若是带立即数的多包 WRITE，立即数跟在 Last 包里。单包操作则在 Only 包里一次给齐所需字段。<sup class="cite"><a href="#rd-ref-16">[16]</a></sup>
 
@@ -405,9 +302,13 @@ B 轮询得到的 WC 有两个值得看的字段。`wr_id = 7` 对应 B 预投�
 
 选 RecoNIC 示例的 `host_mem` 配置，SQ、RQ 和 CQ 的存储在主机里。那 ERNIC 怎么知道该读哪一项？建 RC QP 时，软件把队列基地址和深度等参数交给硬件，同时配置远端 QPN、PSN、PMTU、重试参数及 PD。它们属于每条连接自己的状态。PG332 描述的 QP Manager 会在不同 SQ 之间仲裁，缓存已经取回的发送 WQE，再交给 WQE Processor 按 PMTU 组包、驱动 DMA。这样，主存里的 SQ 保存着 WQE，卡上也能暂存其中一项的副本。<sup class="cite"><a href="#rd-ref-6">[6]</a></sup><sup class="cite"><a href="#rd-ref-7">[7]</a></sup>
 
-进来的 WRITE 还要查另一组信息。比方说 B 注册了 16 KiB，并分成四个连续的 4 KiB 槽，`slot3` 占用最后 4096 B。目的 QPN 让 ERNIC 找到连接。远端地址、rkey 和长度用来检查相应内存窗口与写权限。若把同一个写请求的起点再后移 64 B，尾部就越过窗口，ERNIC 不能把它作为合法的 4 KiB 写入执行。QPN 指出包属于哪条连接，ERNIC 还要核对 QP 与 MR 是否属于同一 PD，以及 MR 是否允许这次写入。<sup class="cite"><a href="#rd-ref-2">[2]</a></sup><sup class="cite"><a href="#rd-ref-6">[6]</a></sup>
+进来的 WRITE 还要查另一组信息。目的 QPN 让 ERNIC 找到连接，远端地址、`rkey` 和长度用来检查内存窗口。ERNIC 还要核对 QP 与 MR 是否属于同一保护域（PD），以及 MR 是否允许写入。<sup class="cite"><a href="#rd-ref-2">[2]</a></sup><sup class="cite"><a href="#rd-ref-6">[6]</a></sup>
 
-RecoNIC 随库提供了 SEND/RECV、WRITE 和 READ 的双端示例。它自己的接收程序轮询 RQ 生产者索引，从预分配的槽取消息，用完再更新消费位置。在源码里，收到新消息的信号就是这个索引向前移动。前面动画中的应用通过 libibverbs 轮询 CQ，拿到接收 WC。这版 ERNIC 的手册也明确列出不支持 Atomic，图 6 的取号例子要用具备该能力的 RNIC。<sup class="cite"><a href="#rd-ref-6">[6]</a></sup><sup class="cite"><a href="#rd-ref-8">[8]</a></sup>
+比方说 B 注册了 16 KiB，分成四个连续的 4 KiB 槽，`slot3` 占最后 4096 B。把同一条 WRITE 的起点往后挪 64 B，开头还在槽里，最后 64 B 却越过了窗口。这条 4 KiB 的写请求就不合法了。
+
+RecoNIC 随库提供了 SEND/RECV、WRITE 和 READ 的双端示例。翻到 `send_recv.c`，接收端调的是 `rdma_post_receive()`。名字里带着 post，进去却能看到它在轮询 RQ 的生产者索引。索引一动，软件就能找到消息所在的槽。示例再调 `rdma_release_rq_consumed()` 更新消费位置。图 3 的应用走的是另一套接口，调 libibverbs 轮询 CQ，拿到接收 WC。<sup class="cite"><a href="#rd-ref-8">[8]</a></sup>
+
+至于图 6 的取号例子，换成这版 ERNIC 就跑不起来了。PG332 第 7 页写得很清楚，ERNIC v3.1 不支持 Atomic。<sup class="cite"><a href="#rd-ref-6">[6]</a></sup>
 
 ## 四、NCCL 的一次发送为什么会用 WRITE
 
@@ -419,18 +320,129 @@ B 先调用 `ncclIbIrecv()`，向 RQ 提交一条接收 WR。它有 `wr_id`，�
 图 8｜NCCL v2.26.5-1 内置 IB 后端。固定一条消息、一个 QP，开启自适应路由并保留默认阈值 8192 B。两种大小共用 B 发布缓冲区的步骤，区别从 A 提交数据 WR 时开始。图中省略传输层 ACK。<sup class="cite"><a href="#rd-ref-12">[12]</a></sup><sup class="cite"><a href="#rd-ref-17">[17]</a></sup>
 {% endvisual_svg %}
 
-在这个分支里，`ncclIbMultiSend()` 判断消息大小是否严格大于 `NCCL_IB_AR_THRESHOLD`。把开头的 4 KiB 和一条 16 KiB 消息代进去，数一数 A 要提交几条 WR。
+图 5 里 A 传的立即数是槽号 3。图 8 里 A 用它传消息的字节数。要不要多接一条 WR，`ncclIbMultiSend()` 在 [net_ib.cc 第 1936 行](https://github.com/NVIDIA/nccl/blob/3000e3c797b4b236221188c07aa09c1f3a0170d4/src/transport/net_ib.cc#L1936)用了这个条件。
+
+```cpp
+nreqs > 1 || (comm->ar && reqs[0]->send.size > ncclParamIbArThreshold())
+```
+
+只发一条消息，左边不成立。打开自适应路由，右边就看消息大小是否**严格大于** `NCCL_IB_AR_THRESHOLD`，默认值是 8192 B。仍按一个数据 QP 来数。
 
 | A 要发的数据 | A 在这一条 QP 上提交的工作 | B 从接收 WC 读回的大小 |
 | --- | --- | --- |
 | 4 KiB | 一条 WRITE_WITH_IMM，同时带 4096 B 张量数据和立即数 | 4096 B |
 | 16 KiB | 一条普通 WRITE 搬 16384 B，再接一条零载荷 WRITE_WITH_IMM，串成链一次提交 | 16384 B |
 
-恰好 8 KiB 也走第一行的路径。第二行末尾的写没有第二份张量数据，却照样使 B 的 RNIC 写入 CQE。B 的代码从 `wc->imm_data` 取回原消息的长度，所以即便最后那条写的载荷长度为零，B 仍能读出 16384。图 5 里两端约定把这个字段用作槽号，NCCL 在这里用它传长度。表里数的是 A 传张量的 WR，前面 B 发布地址的那条控制 WRITE 两种情形都有。<sup class="cite"><a href="#rd-ref-12">[12]</a></sup><sup class="cite"><a href="#rd-ref-17">[17]</a></sup>
+恰好 8 KiB 也走第一行。第二行最后那条 WRITE_WITH_IMM 的载荷长度是零，B 从 `wc->imm_data` 读出的却是 16384。再看 `ncclIbIrecv()` 里那条没有 SGE 的接收 WR，等的就是这次通知。表里只数 A 传张量的 WR，前面 B 发布地址的那条控制 WRITE 两种情形都有。<sup class="cite"><a href="#rd-ref-12">[12]</a></sup><sup class="cite"><a href="#rd-ref-17">[17]</a></sup>
 
 如果张量在 GPU 显存里，而且平台支持 GPUDirect RDMA，图 1 里指向主机 DRAM 的载荷箭头还可以改指向 GPU 显存。RNIC 可以直接走 PCIe 点对点访问这块内存。依赖这批数据的 GPU 内核何时可以启动，还要遵守 CUDA 和通信库的同步要求。<sup class="cite"><a href="#rd-ref-14">[14]</a></sup>
 
-回到开头的 4 KiB。用 SEND，B 把可写地址留在自己的 RQ 里。图 8 的方案则先把可写地址送到 A，所以 A 用一次带立即数的写就能把张量送到位。B 的网络后端收到了这一块的通知，接下来可以推进这笔传输。整个 AllGather 还要等其余分块满足依赖，而原来的槽什么时候能再次使用，取决于消费它的那一步是否已经结束。
+开头那 4 KiB 用 SEND 传，B 把可写地址留在自己的 RQ 里。图 8 里，B 先把地址送到 A，A 用一条带立即数的写就能把张量送到位。B 收到这一块的通知，整个 AllGather 还要等其余分块。至于 A 能不能接着往这个槽里写下一块，得看 B 把上一块用完了没有。
+
+## 缩写速查
+
+{% raw %}
+<style>
+#rdma-glossary { --rdma-table-font: .8125rem; }
+#rdma-glossary table { display: table; width: 100%; table-layout: fixed; font-size: var(--rdma-table-font); line-height: 1.5; }
+#rdma-glossary th, #rdma-glossary td { min-width: 0; padding: .28em .55em; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+#rdma-glossary col:first-child { width: 21%; }
+#rdma-glossary col:nth-child(2) { width: 39%; }
+#rdma-glossary th[scope="row"] { font-weight: 500; }
+#rdma-glossary code { font-size: 1em; white-space: normal; overflow-wrap: anywhere; }
+#rdma-glossary [hidden] { display: none !important; }
+#rdma-glossary .rdma-term-action { font-size: var(--rdma-table-font); text-align: start; margin: .3em 0; }
+#rdma-glossary button { font: inherit; font-size: var(--rdma-table-font); scroll-margin-block: 5rem 1rem; padding: .18em .6em; background: transparent; border: 1px solid currentColor; border-radius: .25em; color: inherit; cursor: pointer; }
+#rdma-glossary button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+#rdma-glossary tbody .rdma-term-group th { padding-top: .75em; }
+</style>
+<div id="rdma-glossary">
+<p class="rdma-term-action"><a href="#rdma-host-path">回到图 1 和正文</a>　<button type="button" id="rdma-term-toggle" aria-controls="rdma-term-extra" aria-expanded="false" hidden>展开其余术语</button></p>
+<table id="rdma-term-table" tabindex="-1" aria-label="RDMA 缩写、英文全称与中文含义">
+<colgroup><col><col><col></colgroup>
+<thead><tr><th scope="col">缩写或代码名</th><th scope="col">英文全称或名称</th><th scope="col">中文含义</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>RDMA</code></th><td lang="en">Remote Direct Memory Access</td><td>远程直接内存访问</td></tr>
+<tr><th scope="row"><code>RNIC</code></th><td lang="en">RDMA Network Interface Controller</td><td>支持 RDMA 的网卡</td></tr>
+<tr><th scope="row"><code>SQ</code></th><td lang="en">Send Queue</td><td>发送队列</td></tr>
+<tr><th scope="row"><code>RQ</code></th><td lang="en">Receive Queue</td><td>接收队列</td></tr>
+<tr><th scope="row"><code>QP</code></th><td lang="en">Queue Pair</td><td>队列对，由 SQ 和 RQ 组成</td></tr>
+<tr><th scope="row"><code>QPN</code></th><td lang="en">Queue Pair Number</td><td>队列对编号</td></tr>
+<tr><th scope="row"><code>WR</code></th><td lang="en">Work Request</td><td>工作请求，应用提交给网卡的工作</td></tr>
+<tr><th scope="row"><code>WQE</code></th><td lang="en">Work Queue Element</td><td>工作队列项，RNIC 从中读出要执行的工作</td></tr>
+<tr><th scope="row"><code>MR</code></th><td lang="en">Memory Region</td><td>已注册的内存区域</td></tr>
+<tr><th scope="row"><code>SGE</code></th><td lang="en">Scatter/Gather Element</td><td>散布／聚集项，描述一段本地缓冲区</td></tr>
+<tr><th scope="row"><code>CQ</code></th><td lang="en">Completion Queue</td><td>完成队列</td></tr>
+<tr><th scope="row"><code>CQE</code></th><td lang="en">Completion Queue Entry</td><td>完成队列项，由 RNIC 写入 CQ</td></tr>
+<tr><th scope="row"><code>WC</code></th><td lang="en">Work Completion</td><td>工作完成记录，应用轮询 CQ 时得到</td></tr>
+<tr><th scope="row"><code>MMIO</code></th><td lang="en">Memory-Mapped Input/Output</td><td>内存映射 I/O，CPU 用它访问设备寄存器</td></tr>
+<tr><th scope="row"><code>DMA</code></th><td lang="en">Direct Memory Access</td><td>直接内存访问，设备可以主动读写内存</td></tr>
+</tbody>
+<tbody id="rdma-term-extra">
+<tr class="rdma-term-group"><th colspan="3">访问权限与接口</th></tr>
+<tr><th scope="row"><code>lkey</code></th><td lang="en">Local Key</td><td>本地访问键</td></tr>
+<tr><th scope="row"><code>rkey</code></th><td lang="en">Remote Key</td><td>远程访问键</td></tr>
+<tr><th scope="row"><code>PD</code></th><td lang="en">Protection Domain</td><td>保护域，关联 QP 和 MR</td></tr>
+<tr><th scope="row"><code>wr_id</code></th><td lang="en">Work Request Identifier</td><td>应用给本地 WR 指定的标识</td></tr>
+<tr><th scope="row"><code>imm_data</code></th><td lang="en">Immediate Data</td><td>立即数的字段名</td></tr>
+<tr><th scope="row"><code>verbs provider</code></th><td lang="en">Verbs provider</td><td>将 verbs 调用适配到具体设备的软件</td></tr>
+<tr><th scope="row"><code>doorbell</code></th><td lang="en">Doorbell</td><td>门铃，软件用它通知 RNIC 有新工作</td></tr>
+<tr><th scope="row"><code>IBV_SEND_SIGNALED</code></th><td lang="en">Signaled send flag</td><td>发送标志，要求在 WR 成功时也报告完成</td></tr>
+<tr class="rdma-term-group"><th colspan="3">网络与分包</th></tr>
+<tr><th scope="row"><code>RC</code></th><td lang="en">Reliable Connection</td><td>可靠连接，一种 RDMA 传输服务</td></tr>
+<tr><th scope="row"><code>RoCEv2</code></th><td lang="en">RDMA over Converged Ethernet, version 2</td><td>基于以太网的 RDMA 第 2 版，使用 UDP/IP 封装</td></tr>
+<tr><th scope="row"><code>UDP</code></th><td lang="en">User Datagram Protocol</td><td>用户数据报协议</td></tr>
+<tr><th scope="row"><code>IP</code></th><td lang="en">Internet Protocol</td><td>网际协议</td></tr>
+<tr><th scope="row"><code>IB</code></th><td lang="en">InfiniBand</td><td>InfiniBand，一种高性能互连标准</td></tr>
+<tr><th scope="row"><code>PMTU</code></th><td lang="en">Path Maximum Transmission Unit</td><td>路径最大传输单元，本文指 RC 分包采用的载荷上限</td></tr>
+<tr><th scope="row"><code>MTU</code></th><td lang="en">Maximum Transmission Unit</td><td>最大传输单元</td></tr>
+<tr><th scope="row"><code>PSN</code></th><td lang="en">Packet Sequence Number</td><td>包序列号</td></tr>
+<tr><th scope="row"><code>ACK</code></th><td lang="en">Acknowledgment</td><td>确认应答</td></tr>
+<tr><th scope="row"><code>RNR</code></th><td lang="en">Receiver Not Ready</td><td>接收端尚未就绪</td></tr>
+<tr><th scope="row"><code>RETH</code></th><td lang="en">RDMA Extended Transport Header</td><td>RDMA 扩展传输头，含远端地址、rkey 和长度</td></tr>
+<tr class="rdma-term-group"><th colspan="3">操作与图中标识</th></tr>
+<tr><th scope="row"><code>SEND</code></th><td lang="en">Send</td><td>发送消息</td></tr>
+<tr><th scope="row"><code>RECV</code></th><td lang="en">Receive</td><td>接收消息，由接收方预先提交 WR</td></tr>
+<tr><th scope="row"><code>WRITE</code></th><td lang="en">RDMA Write</td><td>远程写</td></tr>
+<tr><th scope="row"><code>WRITE_WITH_IMM</code></th><td lang="en">RDMA Write with Immediate</td><td>带立即数的远程写</td></tr>
+<tr><th scope="row"><code>READ</code></th><td lang="en">RDMA Read</td><td>远程读</td></tr>
+<tr><th scope="row"><code>Atomic</code></th><td lang="en">Atomic operation</td><td>远程原子操作</td></tr>
+<tr><th scope="row"><code>FAA</code></th><td lang="en">Fetch-and-Add</td><td>原子取值并加，返回旧值</td></tr>
+<tr><th scope="row"><code>CAS</code></th><td lang="en">Compare-and-Swap</td><td>原子比较并交换，返回旧值</td></tr>
+<tr><th scope="row"><code>TX</code></th><td lang="en">Transmit</td><td>发送端或发送缓冲区</td></tr>
+<tr><th scope="row"><code>RX</code></th><td lang="en">Receive</td><td>接收端或接收缓冲区，RX7 是图中的缓冲区名</td></tr>
+<tr><th scope="row"><code>DST</code></th><td lang="en">Destination</td><td>目的缓冲区</td></tr>
+<tr><th scope="row"><code>B</code></th><td lang="en">byte</td><td>字节（用于标注长度）</td></tr>
+<tr><th scope="row"><code>KiB</code></th><td lang="en">kibibyte</td><td>二进制千字节，1 KiB = 1024 B</td></tr>
+<tr class="rdma-term-group"><th colspan="3">主机与 PCIe</th></tr>
+<tr><th scope="row"><code>CPU</code></th><td lang="en">Central Processing Unit</td><td>中央处理器</td></tr>
+<tr><th scope="row"><code>DRAM</code></th><td lang="en">Dynamic Random-Access Memory</td><td>动态随机存取存储器</td></tr>
+<tr><th scope="row"><code>PCIe</code></th><td lang="en">Peripheral Component Interconnect Express</td><td>高速外设互连总线</td></tr>
+<tr><th scope="row"><code>MRRS</code></th><td lang="en">Maximum Read Request Size</td><td>PCIe 最大读请求大小</td></tr>
+<tr><th scope="row"><code>MPS</code></th><td lang="en">Maximum Payload Size</td><td>PCIe 最大载荷大小</td></tr>
+<tr><th scope="row"><code>MRd</code></th><td lang="en">Memory Read Request</td><td>PCIe 内存读请求</td></tr>
+<tr><th scope="row"><code>CplD</code></th><td lang="en">Completion with Data</td><td>PCIe 带数据的完成包，用于返回读到的数据</td></tr>
+<tr><th scope="row"><code>MWr</code></th><td lang="en">Memory Write Request</td><td>PCIe 内存写请求</td></tr>
+<tr class="rdma-term-group"><th colspan="3">RecoNIC 与 NCCL</th></tr>
+<tr><th scope="row"><code>GbE</code></th><td lang="en">Gigabit Ethernet</td><td>吉比特以太网，图中的 100 GbE 表示 100 Gbit/s</td></tr>
+<tr><th scope="row"><code>MAC</code></th><td lang="en">Media Access Control</td><td>介质访问控制</td></tr>
+<tr><th scope="row"><code>CMAC</code></th><td lang="en">Integrated 100G Ethernet MAC</td><td>RecoNIC 使用的 AMD 100 GbE 以太网 MAC 核</td></tr>
+<tr><th scope="row"><code>IP 核</code></th><td lang="en">Intellectual Property Core</td><td>可复用的硬件设计模块</td></tr>
+<tr><th scope="row"><code>ERNIC</code></th><td lang="en">Embedded RDMA Enabled NIC</td><td>RecoNIC 使用的嵌入式 RDMA 网卡 IP 核</td></tr>
+<tr><th scope="row"><code>AXI</code></th><td lang="en">Advanced eXtensible Interface</td><td>片上互连协议，ERNIC 通过它访问内存</td></tr>
+<tr><th scope="row"><code>QDMA</code></th><td lang="en">Queue-based Direct Memory Access</td><td>基于队列的 DMA 子系统</td></tr>
+<tr><th scope="row"><code>DDR</code></th><td lang="en">Double Data Rate</td><td>双倍数据速率内存，图中指板载内存</td></tr>
+<tr><th scope="row"><code>FIFO</code></th><td lang="en">First In, First Out</td><td>先进先出队列</td></tr>
+<tr><th scope="row"><code>AllGather</code></th><td lang="en">All-Gather</td><td>全收集，每个参与方得到所有参与方的数据</td></tr>
+<tr><th scope="row"><code>NCCL</code></th><td lang="en">NVIDIA Collective Communications Library</td><td>NVIDIA 集合通信库</td></tr>
+<tr><th scope="row"><code>AR</code></th><td lang="en">Adaptive Routing</td><td>自适应路由，出现在 NCCL_IB_AR_THRESHOLD 中</td></tr>
+<tr><th scope="row"><code>GPU</code></th><td lang="en">Graphics Processing Unit</td><td>图形处理器</td></tr>
+<tr><th scope="row"><code>CUDA</code></th><td lang="en">Compute Unified Device Architecture</td><td>NVIDIA 的 GPU 并行计算平台</td></tr>
+</tbody>
+</table>
+<button type="button" id="rdma-term-collapse" aria-controls="rdma-term-extra" aria-expanded="true" hidden>收起其余术语</button>
+</div>
+{% endraw %}
 
 ## 资料与源码
 

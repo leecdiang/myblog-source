@@ -14,12 +14,12 @@ tags:
 etoc: true
 toc:
   max_depth: 2
-description: "做 FPGA 网卡时，我常开着三个 Agent 会话。这里写写它们怎么分工，哪些事值得单独写成一个 Skill。"
+description: "做 FPGA 网卡时，我常开着三个 Agent 会话。测试端最早能帮上忙的时候，连 RTL 接口都还没定下来。"
 mathjax: false
 ---
 
 {% note primary %}
-十月写过一篇[数字芯片开发中的 AI Agent 与 MCP 适配](/2026/10/18/rtl-to-gdsii-digital-ic-mcp-20261018/)，花了不少篇幅介绍各家厂商的工具。这篇写写我自己的用法。最近整理了下做 FPGA 网卡用到的 Skill，三个会话加起来，一共九个。
+十月写过[各家厂商的芯片设计工具](/2026/10/18/rtl-to-gdsii-digital-ic-mcp-20261018/)。最近整理自己做 FPGA 网卡用的 Skill，数了数，有九个。光是跑仿真，我就把定向验证和全量回归分开写了。
 {% endnote %}
 
 <!-- more -->
@@ -31,6 +31,8 @@ mathjax: false
 第三个会话是我用来讨论设计的，图里叫它主 Agent。
 
 加一项新功能，我一般先在这里和它商量软硬件怎么分工，哪些模块能接着用，接口要不要改。同样的功能往往有好几种做法，选哪一种，还得看这块 FPGA 剩多少资源，时序有多紧。我定下方案和验收条件，再和主 Agent 一起把工作分给两边。
+
+假如这次改了接口，我会特意叮嘱一句，“复位后的第一笔数据得单独测一下。”这句话发给 EDA 端就行。至于板上能不能看出这笔数据对不对，我得先问问测试端。
 
 {% raw %}
 <div class="v-figure"><a href="/images/fpga-multi-agent-workflow/workflow.zh-CN.png" target="_blank" rel="noopener"><img src="/images/fpga-multi-agent-workflow/workflow.zh-CN.png" alt="工程师确定需求和验收条件，主 Agent 协调设计和测试两端。RTL 实现经仿真、回归、编译和时序检查后交付上板，工程师分项验收并归档。" loading="lazy"></a><p class="v-caption">图 1｜<a href="https://leecdiang.com/fpga-multi-agent-workflow/#workflow-zh">FPGA 研发的三方协作流程</a>。点击图片查看原图。</p></div>
@@ -51,7 +53,7 @@ EDA 这边，接口定好就可以分头写 RTL 和 testbench（测试平台）�
 
 ## 哪些事值得单独写个 Skill
 
-“这次改了接口，复位后的第一笔数据得单独测一下。”这句话我会直接发在会话里。至于去哪里找仿真环境，怎么确认检查器真的检查过数据，跑完要留下哪些记录，换个模块还得再交代一遍。我把这些写成一份给 Agent 看的操作说明，配上常用的脚本和参考资料，就是一个 Skill。
+专门测哪一笔数据，在会话里说就行。至于去哪里找仿真环境，怎么确认检查器真的检查过数据，跑完要留下哪些记录，换个模块还得再交代一遍。我把这些写成一份给 Agent 看的操作说明，配上常用的脚本和参考资料，就是一个 Skill。
 
 `munic400-coordinator` 是我给主 Agent 配的那个 Skill。我们定好验收条件，它给两边各写一份任务单，交代哪些事可以并行，做到哪一步得等另一边的结果。等两边都回了消息，还得核对板上测的镜像是不是用这次审过的代码编出来的。
 
