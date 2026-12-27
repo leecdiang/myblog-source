@@ -14,6 +14,8 @@ tags:
 image_width: narrow
 ---
 
+这一路每天都要开车。数码相机也带了，实在没气力再去拍照、选片、修图。
+
 ![](polaroid-636-northwest-20260604.png)
 ![](polaroid-636-northwest-20260604-1.png)
 《白塔》  西宁，塔尔寺
@@ -28,19 +30,19 @@ image_width: narrow
 
 
 ![](polaroid-636-northwest-20260604-4.png)
-托素湖，我们的岚图 free 在湖边陷车，困了一个多小时
+托素湖，我们的岚图 FREE 在湖边陷车，困了一个多小时
 
 
 ![](polaroid-636-northwest-20260604-5.png)
-柏树山，因长满柏树得名，山清水秀
+柏树山
 
 
 ![](polaroid-636-northwest-20260604-6.png)
-冷湖石油小镇，因曾经发现石油兴建，枯竭后又迅速消失在荒漠
+冷湖石油小镇的遗址
 
 
 ![](polaroid-636-northwest-20260604-7.png)
-黑独山，确实是独特的风景，风沙很大
+黑独山，风沙很大
 
 
 ![](polaroid-636-northwest-20260604-9.png)
@@ -67,5 +69,3 @@ image_width: narrow
 
 ![](polaroid-636-northwest-20260604-14.png)
 兰州，黄河滩。看到在黄河边长大的孩子们，想到海边长大的自己。
-
-这次旅行因为每天要开车，虽然带了数码相机但实在没有气力拍摄、选片、修图，感谢宝丽来能帮助我留下即时的影像回忆。

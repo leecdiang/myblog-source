@@ -16,54 +16,42 @@ tags:
   - PCIe
   - Network-on-Chip
   - CPO
-description: "沿 RNIC 数据路径分析 PCIe、DMA、Transport 状态、NoC 与 SRAM 的吞吐约束，进一步讨论 112G/224G SerDes、FEC、软件栈和光互联的工程取舍。"
+description: "一条 512 位宽、跑在 1 GHz 的总线，带得动 400G 网卡吗？从主机内存到网口，沿途要过 PCIe、DMA 和片上互联，传数据的同时还得查队列状态。"
 keywords: 智算网卡, SmartNIC, RNIC, RDMA, SerDes, PCIe, DMA, NoC, FEC, CPO
 ---
 
-> **Abstract - Part 3**<br>
-> A high-speed network port does not by itself establish sustained application throughput. This article traces the RNIC data path through the host interface, address translation, DMA, transport state, on-chip memory, and packet processing, then examines the constraints imposed by SerDes, FEC, firmware, and optical interconnects. It relates these implementation choices to collective communication and outlines the system-level evidence required to assess performance, reliability, and interoperability.
-
----
-
-{% note info %}
-本文是「智算互联」系列下篇。<a href="/series/ai-interconnect/">查看系列目录 →</a>
+{% note primary %}
+<a href="/series/ai-interconnect/">智算互联 · 下篇</a>　中篇里，网卡要用位图跟踪收包和确认的进度。这些状态放进芯片，发包、收确认、处理重传都得访问它们。
 {% endnote %}
 
-前两篇分别讨论了分布式训练的通信压力，以及可靠性与拥塞控制的职责分配。包级多路径、选择性重传和端网协同最终需要落实为芯片资源、板卡设计与软件行为，本篇沿这一实现链路展开。
+<!-- more -->
 
-规格表中的“400G”“RoCEv2”与“GPUDirect RDMA”描述了不同层面的能力，尚不足以说明整条路径能否持续提供有效吞吐。实际数据还需经过主机接口、地址转换、DMA、队列、Transport、片上存储与 PHY，并由驱动和 Collective 库共同调度。
+<details>
+<summary>Abstract · Part 3</summary>
+<p lang="en">A 512-bit bus clocked at 1 GHz has seven cycles to spare out of every 32 when it carries 400 Gbit/s in full beats. I follow the transmit path through PCIe, DMA, queue state and on-chip memory to see where those cycles can go. Separate sections cover SerDes, forward error correction, IP integration and optical interconnects.</p>
+</details>
 
-本文以数据路径为线索分析 RNIC/SmartNIC 的典型结构，讨论各模块承担的职责及其相互约束，不将通用架构推定为某家产品的内部实现。
+## 一、32 拍里能空几拍
 
-分析先从模块功能开始，再考察 PCIe、NoC 与 112G/224G SerDes 的吞吐预算，最后回到训练系统能够持续利用多少带宽这一评价口径。
+假设一条单向数据通路宽 512 bit，每拍最多传一次，时钟频率 1 GHz。先算最理想的情况。
 
-{% note warning %}
-本文中的芯片框图均为基于公开标准与通用工程原理绘制的**典型架构示意**，不代表任何特定厂商产品的实际内部实现。
+$$
+512\ \mathrm{bit} \times 1\ \mathrm{GHz}=512\ \mathrm{Gbit/s}
+$$
 
-文中涉及具体产品时，只用于说明公开可见的产业路线；厂商规格、工程推导与第三方实测会被明确区分。
-{% endnote %}
+如果这条总线每秒要传 400 Gbit，每次都传满 64 B，平均 32 拍里得有 25 拍传数据，可以空 7 拍。
 
-## 一、从训练需求到网卡资源约束
+在波形里数到 25 次握手，还得看看每拍有多少字节有效。假设其中有两拍各只带了 32 B 有效数据，加起来就少了一整拍。32 拍只传了 1536 B，吞吐降到 $512\times24/32=384$ Gbit/s。
+
+这 7 拍限制的是平均吞吐。DMA 取数花上几十拍，只要能提前发出请求，前一批数据用完时下一批正好接上，总线一拍也不用空。反过来，哪怕查一次队列状态只停一拍，每 32 拍停 8 次也达不到目标。
+
+这里的 400 Gbit/s 是给内部通路定的目标。对应到 400G 以太网端口，还得看在哪儿加包头，哪一段总线只传载荷，哪一段连包头也得传。
 
 ### 1. 端口之外的训练需求
 
-传统网卡已需保证稳定收发与协议卸载，训练工作负载进一步收紧了以下约束：
-
-- GPU 或加速器持续产生大规模 DMA 流量；
-- 集合通信要求多个 Rank 在相近时间到达同步点；
-- Tensor Parallel 和 Expert Parallel 对尾延迟高度敏感；
-- 一个丢包、慢流或异常队列可能拖慢整次 Collective；
-- 数万甚至更多 Queue Pair 带来庞大的连接状态；
-- 多租户环境还要求虚拟化、隔离与安全；
-- 驱动、Firmware、RDMA Core 和通信库必须共同工作。
-
-这些约束共同决定了资源预算的目标：
-
-在 PCIe 带宽、片上 SRAM、封装功耗与网络容量允许的范围内，使尽可能多的数据按时抵达正确的 GPU 内存位置，同时限制拥塞、恢复和软件处理开销。
+训练时，GPU 连续发起大块传输，网卡得及时取回下一批数据。张量并行和专家并行对尾延迟还很敏感，一个丢包、慢流或异常队列就可能拖慢整次集合通信。假设有几万个队列对（Queue Pair，QP）在用，网卡每换一个 QP 发包，先要找回这条连接的状态。
 
 ### 2. 三个平面的职责分配
-
-可以按三个相互依赖的平面理解：
 
 | 平面 | 主要职责 | 典型模块 |
 | :--- | :------- | :------- |
@@ -75,16 +63,21 @@ keywords: 智算网卡, SmartNIC, RNIC, RDMA, SerDes, PCIe, DMA, NoC, FEC, CPO
 
 ### 3. 典型数据路径
 
-<div style="margin:1.8rem 0;padding:1rem 1.1rem;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:14px">
-<svg viewBox="0 0 1000 480" role="img" aria-label="SMARTNIC · DATA PATH"><defs><marker id="pA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#5d7f96"/></marker></defs><text x="30" y="40" font-size="11" fill="#7b8b99" letter-spacing="2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">SMARTNIC · DATA PATH</text><text x="30" y="64" font-size="11" fill="#7b8b99" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">三平面：数据面硬化，控制面交给 Firmware，管理面独立</text><ellipse cx="144" cy="230" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="40,128 240,128 222,110 22,110" fill="#8fa7b6"/><polygon points="40,128 240,128 240,220 40,220" fill="#5c7383"/><polygon points="240,128 222,110 222,202 240,220" fill="#455c6c"/><line x1="40" y1="128" x2="240" y2="128" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="60" cy="148" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="60" y="152" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">01</text><text x="140" y="172" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">Host / GPU 内存</text><text x="140" y="191" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">DMA 发起与完成</text><ellipse cx="384" cy="230" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="280,128 480,128 462,110 262,110" fill="#7aa6c6"/><polygon points="280,128 480,128 480,220 280,220" fill="#3f6f96"/><polygon points="480,128 462,110 462,202 480,220" fill="#2b5578"/><line x1="280" y1="128" x2="480" y2="128" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="300" cy="148" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="300" y="152" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">02</text><text x="380" y="172" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">PCIe Controller</text><text x="380" y="191" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">ATS · PASID · SR-IOV</text><ellipse cx="624" cy="230" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="520,128 720,128 702,110 502,110" fill="#7aa6c6"/><polygon points="520,128 720,128 720,220 520,220" fill="#3f6f96"/><polygon points="720,128 702,110 702,202 720,220" fill="#2b5578"/><line x1="520" y1="128" x2="720" y2="128" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="540" cy="148" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="540" y="152" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">03</text><text x="620" y="172" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">DMA + 地址转换</text><text x="620" y="191" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">零拷贝不等于零工作</text><ellipse cx="864" cy="230" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="760,128 960,128 942,110 742,110" fill="#78b7ae"/><polygon points="760,128 960,128 960,220 760,220" fill="#2f7f7a"/><polygon points="960,128 942,110 942,202 960,220" fill="#1f5f5b"/><line x1="760" y1="128" x2="960" y2="128" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="780" cy="148" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="780" y="152" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">04</text><text x="860" y="172" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">RDMA Transport</text><text x="860" y="191" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">QP · 重传 · 完成事件</text><ellipse cx="144" cy="450" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="40,348 240,348 222,330 22,330" fill="#78b7ae"/><polygon points="40,348 240,348 240,440 40,440" fill="#2f7f7a"/><polygon points="240,348 222,330 222,422 240,440" fill="#1f5f5b"/><line x1="40" y1="348" x2="240" y2="348" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="60" cy="368" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="60" y="372" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">05</text><text x="140" y="392" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">Packet Processing</text><text x="140" y="411" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">Parser · Scheduler</text><ellipse cx="384" cy="450" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="280,348 480,348 462,330 262,330" fill="#d2ad72"/><polygon points="280,348 480,348 480,440 280,440" fill="#9a7434"/><polygon points="480,348 462,330 462,422 480,440" fill="#77551f"/><line x1="280" y1="348" x2="480" y2="348" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="300" cy="368" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="300" y="372" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">06</text><text x="380" y="392" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">MAC / PCS / FEC</text><text x="380" y="411" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">线速与纠错</text><ellipse cx="624" cy="450" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="520,348 720,348 702,330 502,330" fill="#d2ad72"/><polygon points="520,348 720,348 720,440 520,440" fill="#9a7434"/><polygon points="720,348 702,330 702,422 720,440" fill="#77551f"/><line x1="520" y1="348" x2="720" y2="348" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="540" cy="368" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="540" y="372" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">07</text><text x="620" y="392" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">SerDes / PMA</text><text x="620" y="411" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">112G / 224G</text><ellipse cx="864" cy="450" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="760,348 960,348 942,330 742,330" fill="#c59a9a"/><polygon points="760,348 960,348 960,440 760,440" fill="#8a4a4a"/><polygon points="960,348 942,330 942,422 960,440" fill="#6a3434"/><line x1="760" y1="348" x2="960" y2="348" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="780" cy="368" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="780" y="372" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">08</text><text x="860" y="392" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">DAC / 光模块</text><text x="860" y="411" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">铜缆或光互连</text><path d="M244,194 Q260,184 276,194" fill="none" stroke="#5d7f96" stroke-width="2" stroke-linecap="round" marker-end="url(#pA)"/><path d="M484,194 Q500,184 516,194" fill="none" stroke="#5d7f96" stroke-width="2" stroke-linecap="round" marker-end="url(#pA)"/><path d="M724,194 Q740,184 756,194" fill="none" stroke="#5d7f96" stroke-width="2" stroke-linecap="round" marker-end="url(#pA)"/><path d="M964,194 Q500,294 36,414" fill="none" stroke="#5d7f96" stroke-width="2" stroke-linecap="round" marker-end="url(#pA)"/><path d="M244,414 Q260,404 276,414" fill="none" stroke="#5d7f96" stroke-width="2" stroke-linecap="round" marker-end="url(#pA)"/><path d="M484,414 Q500,404 516,414" fill="none" stroke="#5d7f96" stroke-width="2" stroke-linecap="round" marker-end="url(#pA)"/><path d="M724,414 Q740,404 756,414" fill="none" stroke="#5d7f96" stroke-width="2" stroke-linecap="round" marker-end="url(#pA)"/></svg>
-<p style="font-size:.78rem;line-height:1.7;color:var(--text-muted);text-align:center;margin:.55rem 0 0">图 1：智算网卡的数据路径。控制面由 Firmware 管理，数据面尽量硬化。</p>
+{% raw %}
+<div class="v-figure v-chart-scroll">
+<p class="v-scroll-hint">可左右滑动看完整路径，聚焦后可用方向键。</p>
+<div class="v-chart-viewport" tabindex="0" role="region" aria-label="网卡发送路径（可横向滚动）">
+<svg style="min-width: 900px" viewBox="0 0 1000 480" role="img" aria-label="从主机或 GPU 内存发出一条 RDMA 消息的典型数据路径"><defs><marker id="pA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#5d7f96"/></marker></defs><text x="30" y="40" font-size="14" fill="var(--text-secondary)" letter-spacing="2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">SMARTNIC · DATA PATH</text><text x="30" y="64" font-size="14" fill="var(--text-secondary)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">发送方向示意 · 数据与描述符从主机侧进入网卡</text><ellipse cx="144" cy="230" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="40,128 240,128 222,110 22,110" fill="#8fa7b6"/><polygon points="40,128 240,128 240,220 40,220" fill="#5c7383"/><polygon points="240,128 222,110 222,202 240,220" fill="#455c6c"/><line x1="40" y1="128" x2="240" y2="128" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="60" cy="148" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="60" y="152" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">01</text><text x="140" y="172" text-anchor="middle" font-size="16" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">Host / GPU 内存</text><text x="140" y="191" text-anchor="middle" font-size="14" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">载荷缓冲区</text><ellipse cx="384" cy="230" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="280,128 480,128 462,110 262,110" fill="#7aa6c6"/><polygon points="280,128 480,128 480,220 280,220" fill="#3f6f96"/><polygon points="480,128 462,110 462,202 480,220" fill="#2b5578"/><line x1="280" y1="128" x2="480" y2="128" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="300" cy="148" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="300" y="152" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">02</text><text x="380" y="172" text-anchor="middle" font-size="16" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">PCIe Controller</text><text x="380" y="191" text-anchor="middle" font-size="14" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">ATS · PASID · SR-IOV</text><ellipse cx="624" cy="230" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="520,128 720,128 702,110 502,110" fill="#7aa6c6"/><polygon points="520,128 720,128 720,220 520,220" fill="#3f6f96"/><polygon points="720,128 702,110 702,202 720,220" fill="#2b5578"/><line x1="520" y1="128" x2="720" y2="128" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="540" cy="148" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="540" y="152" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">03</text><text x="620" y="172" text-anchor="middle" font-size="16" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">DMA + 地址转换</text><text x="620" y="191" text-anchor="middle" font-size="14" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">取描述符与载荷</text><ellipse cx="864" cy="230" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="760,128 960,128 942,110 742,110" fill="#78b7ae"/><polygon points="760,128 960,128 960,220 760,220" fill="#2f7f7a"/><polygon points="960,128 942,110 942,202 960,220" fill="#1f5f5b"/><line x1="760" y1="128" x2="960" y2="128" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="780" cy="148" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="780" y="152" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">04</text><text x="860" y="172" text-anchor="middle" font-size="16" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">RDMA Transport</text><text x="860" y="191" text-anchor="middle" font-size="14" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">QP · 重传 · 完成事件</text><ellipse cx="144" cy="450" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="40,348 240,348 222,330 22,330" fill="#78b7ae"/><polygon points="40,348 240,348 240,440 40,440" fill="#2f7f7a"/><polygon points="240,348 222,330 222,422 240,440" fill="#1f5f5b"/><line x1="40" y1="348" x2="240" y2="348" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="60" cy="368" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="60" y="372" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">05</text><text x="140" y="392" text-anchor="middle" font-size="16" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">Packet Processing</text><text x="140" y="411" text-anchor="middle" font-size="14" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">Parser · Scheduler</text><ellipse cx="384" cy="450" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="280,348 480,348 462,330 262,330" fill="#d2ad72"/><polygon points="280,348 480,348 480,440 280,440" fill="#9a7434"/><polygon points="480,348 462,330 462,422 480,440" fill="#77551f"/><line x1="280" y1="348" x2="480" y2="348" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="300" cy="368" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="300" y="372" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">06</text><text x="380" y="392" text-anchor="middle" font-size="16" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">MAC / PCS / FEC</text><text x="380" y="411" text-anchor="middle" font-size="14" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">线速与纠错</text><ellipse cx="624" cy="450" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="520,348 720,348 702,330 502,330" fill="#d2ad72"/><polygon points="520,348 720,348 720,440 520,440" fill="#9a7434"/><polygon points="720,348 702,330 702,422 720,440" fill="#77551f"/><line x1="520" y1="348" x2="720" y2="348" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="540" cy="368" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="540" y="372" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">07</text><text x="620" y="392" text-anchor="middle" font-size="16" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">SerDes / PMA</text><text x="620" y="411" text-anchor="middle" font-size="14" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">112G / 224G</text><ellipse cx="864" cy="450" rx="106" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="760,348 960,348 942,330 742,330" fill="#c59a9a"/><polygon points="760,348 960,348 960,440 760,440" fill="#8a4a4a"/><polygon points="960,348 942,330 942,422 960,440" fill="#6a3434"/><line x1="760" y1="348" x2="960" y2="348" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="780" cy="368" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="780" y="372" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">08</text><text x="860" y="392" text-anchor="middle" font-size="16" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">DAC / 光模块</text><text x="860" y="411" text-anchor="middle" font-size="14" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">铜缆或光互连</text><path d="M244,194 Q260,184 276,194" fill="none" stroke="#5d7f96" stroke-width="2" stroke-linecap="round" marker-end="url(#pA)"/><path d="M484,194 Q500,184 516,194" fill="none" stroke="#5d7f96" stroke-width="2" stroke-linecap="round" marker-end="url(#pA)"/><path d="M724,194 Q740,184 756,194" fill="none" stroke="#5d7f96" stroke-width="2" stroke-linecap="round" marker-end="url(#pA)"/><path d="M860,224V280H140V325" fill="none" stroke="#5d7f96" stroke-width="2" stroke-linecap="round" marker-end="url(#pA)"/><path d="M244,414 Q260,404 276,414" fill="none" stroke="#5d7f96" stroke-width="2" stroke-linecap="round" marker-end="url(#pA)"/><path d="M484,414 Q500,404 516,414" fill="none" stroke="#5d7f96" stroke-width="2" stroke-linecap="round" marker-end="url(#pA)"/><path d="M724,414 Q740,404 756,414" fill="none" stroke="#5d7f96" stroke-width="2" stroke-linecap="round" marker-end="url(#pA)"/></svg>
 </div>
+<p class="v-caption">图 1｜RDMA 网卡（RNIC）发送方向的典型数据路径。箭头跟着数据走。图中没有画出描述符、地址映射、队列上下文、重传状态和完成事件的多次访问，模块划分也不对应某一款芯片。</p>
+</div>
+{% endraw %}
 
-框图中的连线仅表示主要数据方向。描述符、队列上下文、重传状态、地址映射和完成事件仍需跨模块反复访问，任何一处带宽或状态服务能力不足，都可能限制端口利用率。
+比如图里的 DMA 先发起读请求，主机内存里的载荷才会沿箭头方向回来。描述符不在片上时，可能还得更早发一笔读请求，先弄清楚去哪里取载荷。
 
 ## 二、PCIe 与主机侧吞吐上限
 
-### 1. PCIe 是主数据通道，不是管理接口
+### 1. 大块数据也走 PCIe
 
 PCIe Controller 通常负责：
 
@@ -97,58 +90,43 @@ PCIe Controller 通常负责：
 - ATS、PASID 等地址与进程隔离能力；
 - 与 DMA Engine 交互。
 
-连接 GPU 或主机内存时，多数业务数据都需经过 PCIe。因此，标称链路速率之外，还应检查 Max Payload Size、Read Request、Completion、NUMA、Root Complex、PCIe Switch 与内存控制器的实际行为。
+顺着图 1 的发送方向看，网卡发出 PCIe 读请求，主机或 GPU 送回带数据的完成包。读请求能开多大、返回的包一次能带多少数据，分别受 Max Read Request Size 和 Max Payload Size 限制。路径上如果还跨了 NUMA 节点，或与别的设备共用 PCIe 交换机、Root Complex 和内存控制器，能分到的带宽也会变。
 
 ### 2. PCIe 4.0 x16 与 200G 级网卡
 
-PCIe 4.0 每 Lane 为 16 GT/s，采用 128b/130b 编码。x16 单方向编码后的原始有效带宽约为 31.5 GB/s，即约 252 Gbit/s。
+PCIe 4.0 每条 Lane 为 16 GT/s，采用 128b/130b 编码。x16 单向扣掉编码开销，上限约为 31.5 GB/s，即 252 Gbit/s。
 
-对于网络端总带宽为 200 Gbit/s 的网卡，PCIe 4.0 x16 在数值上能够覆盖单方向线速，但实际余量还要扣除：
-
-- TLP 与 Data Link Layer 开销；
-- DMA 地址不连续；
-- Doorbell、CQE 和元数据访问；
-- 小包造成的事务效率下降；
-- IOMMU 与地址转换；
-- 多设备共享 Root Complex；
-- Host Memory 或 GPU Memory 的实际服务能力。
-
-编码后总带宽能够覆盖网络速率，只说明这一层的理论容量足够；事务效率和共享资源开销仍需单独评估。
+按网卡每秒从主机取回 200 Gbit 载荷算，需要 25 GB/s。余下约 6.5 GB/s 还要分给 TLP 头、数据链路层开销、读描述符返回的数据和门铃写入等。地址不连续、小包多，往往会增加相同数据量所需的事务数。
 
 ### 3. PCIe 5.0 x16 与 400G 网卡
 
-PCIe 5.0 将速率提高到 32 GT/s。PCI-SIG 给出的 x16 单方向编码后原始有效带宽约为 504 Gbit/s。[PCI-SIG：PCIe 5.0 带宽](https://pcisig.com/what-bit-rates-does-pcie-50-specification-support-and-how-does-it-compare-prior-pcie-generations)
+PCIe 5.0 每条 Lane 提高到 [32 GT/s](https://pcisig.com/what-bit-rates-does-pcie-50-specification-support-and-how-does-it-compare-prior-pcie-generations)。x16 单方向扣掉编码开销，上限为 $32\times16\times128/130\approx504$ Gbit/s，约 63 GB/s。
 
-这一带宽为常见 400G 主机接口组合提供了基础，但 504 Gbit/s 与网络线速之间的差额不能全部视为空闲余量。报文之外的 PCIe 事务、地址转换与完成队列操作同样消耗链路资源。
+假设主机每秒要给 DMA 送 50 GB 载荷，已经占了约 79% 的带宽。向网卡返回的读完成包还有 TLP 头，同方向取回的描述符也要占带宽。网卡发出的读请求、写回主机的完成队列项（CQE）则走另一个方向。
 
-PCIe 与网络端均为全双工，以下工作状态需要分别验证：
-
-- Host-to-Network；
-- Network-to-Host；
-- 双向同时满载；
-- RDMA Read 与 RDMA Write 的非对称事务行为。
+PCIe 和网络端都是全双工。我会分别测从主机发、往主机收、收发同时满载三种情况。还得记下是哪一端发起操作。同样是 A 把数据送到 B，既可以是 A 向 B 做 RDMA WRITE，也可以是 B 向 A 做 RDMA READ，网络上的请求和响应就不同。
 
 ### 4. 800G 与主机接口的容量匹配
 
-800G 网络端已经超过 PCIe 5.0 x16 的单方向原始有效能力。下一代高端网卡可能采用：
+如果每秒有 800 Gbit 的数据必须沿同一方向经过主机接口，一条 PCIe 5.0 x16 就不够。可以考虑：
 
 - PCIe 6.0 x16；
 - 多个 PCIe Endpoint；
 - 多 Host 或多 Accelerator 直连；
-- 板载 PCIe Switch；
+- 用板载 PCIe Switch 接入多条独立上行链路；
 - 更紧密的 Scale-up 或芯粒级接口。
 
 PCIe 6.0 采用 PAM4、FLIT、轻量 FEC 和 CRC，在 64 GT/s 下进一步翻倍带宽。[PCI-SIG：PCI Express 6.0](https://pcisig.com/pci-express-6.0-specification)
 
-带宽提高的同时，信号完整性、FEC、延迟、封装及系统验证也需要满足新的约束。
+只在一条 PCIe 5.0 x16 后面加交换机，接再多设备也得分这 63 GB/s。
 
 ## 三、DMA、地址转换与元数据访问
 
 ### 1. RDMA 的数据仍然必须移动
 
-RDMA 所谓“零拷贝”，主要指减少 CPU 介入和中间缓冲区复制。网卡仍然要完成：
+RDMA 所谓“零拷贝”，主要指减少 CPU 介入和中间缓冲区复制。按操作类型，网卡还得做下面这些事。
 
-- 读取 Work Queue Entry（WQE）；
+- 读取 Work Queue Element（WQE）；
 - 查询 Memory Region；
 - 校验 Local Key / Remote Key；
 - 完成虚拟地址到物理地址转换；
@@ -157,11 +135,11 @@ RDMA 所谓“零拷贝”，主要指减少 CPU 介入和中间缓冲区复制�
 - 更新 Completion Queue Entry（CQE）；
 - 维护 Doorbell 与 Producer / Consumer Index。
 
-这些元数据与控制操作同样占用时间、带宽和状态访问资源。在小消息或大量活跃队列场景中，它们的相对成本尤其需要关注。
+一条消息只有几十字节时，取一次描述符、写一条完成记录，开销已经不能忽略。换成 4 KiB 的 SEND，光是取载荷又可能分成多次 PCIe 读请求。[这条 SEND 的 PCIe 事务](/2026/11/25/rdma-four-operations/#rdma-host-path)可以和网口的分包数对照着看。
 
 ### 2. 地址转换缓存与 DMA 效率
 
-在虚拟化或 GPU Direct 场景中，网卡需要理解进程、虚拟机与设备地址空间。常见机制包括：
+虚拟化环境里，网卡发起 DMA 时得用对地址空间。常见机制包括：
 
 - IOMMU；
 - Address Translation Services（ATS）；
@@ -169,22 +147,20 @@ RDMA 所谓“零拷贝”，主要指减少 CPU 介入和中间缓冲区复制�
 - Page Request Interface（PRI）；
 - 网卡内部 Translation Cache。
 
-地址转换缓存不命中，或页粒度与访问模式不匹配，会增加转换开销和 PCIe 往返，使 DMA 吞吐低于仅按数据带宽估计的结果。
+地址转换缓存没命中，可能还得多等一次 PCIe 往返。这里要把 GPUDirect RDMA 单独拿出来看。[NVIDIA 的文档](https://docs.nvidia.com/cuda/gpudirect-rdma/index.html)要求参与点对点传输的设备对物理地址有一致的视图，使用 IOMMU 时需满足 1:1 映射条件。
 
 ### 3. 大规模队列意味着上下文分层存储
 
-当 QP、CQ、Memory Region 与 Flow 扩大到数万甚至更多时，最快的片上 SRAM 难以容纳全部状态，通常需要分层管理：
+QP、CQ、内存区域和流表的状态放不下片上 SRAM 时，可以按访问频率分层。下图假设板上还有一层外部存储。
 
 {% mermaid %}
 flowchart LR
-    A[Hot Context<br/>On-chip SRAM] --> B[Warm Context<br/>External Memory / On-board DRAM]
-    B --> C[Cold Context<br/>Host Memory]
-    D[Queue / Transport Engine] --> A
-    A -.miss.-> B
-    B -.miss.-> C
+    D[Queue / Transport Engine] --> A[Hot Context<br/>On-chip SRAM]
+    A -.miss.-> B[Warm Context<br/>On-board DRAM]
+    B -.miss.-> C[Cold Context<br/>Host Memory]
 {% endmermaid %}
 
-标称支持 100 万 QP 描述的是容量上限。实际性能还需要按目标业务的活跃集测量 Context Cache Miss，并评估由此增加的尾延迟与 PCIe 访问负担。
+假设规格表写着支持 100 万个 QP。建好以后只在其中几个上面发数据，连接状态可能一直留在片上。换成轮流从这 100 万个 QP 发包，片上缓存就得频繁换入换出。测试时可以固定消息大小和总流量，逐步扩大活跃 QP 数，观察什么规模下缓存未命中增多，板上 DRAM、PCIe 读请求和尾延迟各有什么变化。
 
 ## 四、RDMA Transport Engine 的状态与完成语义
 
@@ -202,7 +178,7 @@ flowchart LR
 - Congestion Notification；
 - Error Recovery。
 
-这些状态同时约束网络交付与远端内存操作。实现错误可能影响数据完整性、内存语义、完成顺序及应用可见状态，其后果超出了单纯的丢包。
+比如一条 WRITE 已经重传成功，旧包却又到了。这时要是把同一个请求再交给 DMA 做一次，远端应用刚更新的内容就可能被覆盖。
 
 ### 2. 包级多路径会扩大状态空间
 
@@ -220,17 +196,16 @@ flowchart LR
 
 ### 3. 协议灵活性与验证状态空间
 
-RTL 实现完成后，仍需验证以下事件组合：
+假设定时器到期，一条请求进了重传队列。还没轮到调度器处理，软件就把这个 QP 复位了。等调度器取到请求，同一个 QP 号甚至可能已经分配给了另一条连接。
+
+我会把复位放到重传请求入队前、入队后和发包前各试一次。除了看网口有没有多发包，还要看旧请求会不会改到新连接的序号、扣掉它的额度，或者给它报一条完成。下面几种情况也值得单独测。
 
 - 包重复、乱序与丢失同时发生；
 - ACK 或 Credit 本身丢失；
-- QP Reset 与重传并发；
 - 链路故障与路径切换；
 - 多租户资源耗尽；
 - Firmware 升级与状态迁移；
 - 交换机行为不完全符合预期。
-
-协议算法成立之后，还需验证有限状态、有限 Buffer 与实际时序能否支撑其假设。协议越灵活，可达的边界组合通常越多，验证成本也随之增加。
 
 ## 五、Packet Processing：固定功能与可编程性的分界
 
@@ -250,47 +225,19 @@ RTL 实现完成后，仍需验证以下事件组合：
 - IPsec / MACsec；
 - 厂商扩展 Header 与拥塞控制。
 
-稳定且延迟敏感的逻辑适合固定实现；协议变化频繁或客户差异较大的功能，则可以由微引擎或处理器承担。两者的边界取决于性能预算与后续修改需求。
-
 ### 2. 固定功能 ASIC 的优势与边界
 
-固定功能逻辑通常具有最高的能效和最确定的延迟，适合：
-
-- Ethernet MAC / PCS；
-- CRC / Checksum；
-- 常见 Parser；
-- DMA Fast Path；
-- 成熟 RDMA 操作；
-- Queue Scheduler；
-- AES、SM4 等密码流水线。
-
-其限制是协议变化可能超出既有逻辑的覆盖范围，此时硬件修改往往需要重新流片。
+Ethernet MAC / PCS、CRC 和校验和、常见包头的解析、DMA 和成熟 RDMA 操作的快速路径，都是我会优先考虑用固定逻辑做的部分。队列调度器和 AES、SM4 等密码流水线也可以这样做。代价是协议一改，超出原来硬件能处理的范围，可能就得重新流片。
 
 ### 3. 嵌入式 CPU 适合控制面与慢路径
 
-RISC-V、Arm 或其他嵌入式核常用于：
+以 64 B 以太网帧为例，按 [RFC 5180 附录 A.1](https://www.rfc-editor.org/rfc/rfc5180.html#appendix-A.1) 的估算法，加上 8 B 前导码（含帧起始定界符）和平均 12 B 帧间隙，400 Gb/s 对应约 $400\times10^9/(84\times8)$，也就是每秒 5.95 亿帧。假设用一颗 1 GHz 的核逐帧串行处理，平均一帧摊不到两个周期。
 
-- 初始化硬件；
-- 管理 QP 与异常；
-- 运行 Firmware；
-- 处理 Control Packet；
-- 更新 Table；
-- 设备管理与 Telemetry；
-- 实现低频但复杂的协议逻辑。
-
-按 64B 最小包估算，400G 已对应数亿 PPS，通用嵌入式核难以逐包承担全部热路径。因此，嵌入式核通常负责上述控制与异常处理任务。
+我宁愿让 RISC-V、Arm 这些嵌入式核跑固件，管硬件初始化、建队列、改表和处理异常。控制报文、设备管理和遥测里那些复杂但不常走的分支，也适合放在这里。
 
 ### 4. 专用微引擎的性能与可编程性折中
 
-专用微引擎常具有：
-
-- 多线程隐藏访存延迟；
-- 受限但高效的指令集；
-- 本地 Scratchpad；
-- 硬件队列；
-- 与 Parser、DMA、Crypto 紧耦合。
-
-这些结构使微引擎能够承载可变协议、隧道、定制逻辑、Telemetry 与拥塞算法，在固定 ASIC 的确定性和通用 CPU 的灵活性之间形成数据面所需的折中。
+比如隧道报头还在改，协议已经要逐包处理了。专用微引擎可以用一组精简指令做解析和封装，多线程轮换来隐藏访存延迟，用本地 Scratchpad 和硬件队列暂存状态。它通常靠近 Parser、DMA 和密码模块，遥测及拥塞控制中需要逐包调整的逻辑也可以交给它。
 
 ### 5. CGRA 的结构判定依据
 
@@ -300,24 +247,13 @@ Coarse-Grained Reconfigurable Array（CGRA）通常由多个可编程处理单�
 
 ## 六、片上互联的位宽、仲裁与存储
 
-### 1. AXI 是接口协议，不是完整 NoC
+### 1. AXI 接口之外还有谁在争带宽
 
-AMBA AXI 定义事务与通道语义，适合连接 Master 与 Slave；大型网络 SoC 还需要片上网络（Network-on-Chip, NoC）、Crossbar、Arbiter、Bridge 和多组 SRAM Bank。
-
-带宽分析首先需要区分接口及互联所处的位置：
-
-- PCIe 是芯片外部串行 I/O；
-- AXI 是芯片内部事务接口；
-- NoC 决定多个模块如何共享片上带宽；
-- 实际吞吐取决于位宽、频率、并发、路由和仲裁。
+AMBA AXI 规定一次读写要用哪些通道、怎样握手。两路 DMA 都要写同一块 SRAM，哪一路先写、另一路等几拍，还要看芯片里的交叉开关（Crossbar）、仲裁器和各个 SRAM Bank 怎样连接。规模再大，片上网络（Network-on-Chip，NoC）的路由和桥接也会影响带宽。即使芯片外的 PCIe 够快，片内仍可能堵在一个写口上。
 
 ### 2. 1 Tbps 数据通路的带宽预算
 
-一个 512-bit、1 GHz 的理想单向数据通路，原始带宽为：
-
-$$
-512\ \mathrm{bit} \times 1\ \mathrm{GHz}=512\ \mathrm{Gbit/s}
-$$
+开头算过，512 bit × 1 GHz 的上限是 512 Gbit/s。即便把位宽翻倍，1024 Gbit/s 的原始带宽要搬 1000 Gbit/s 有效数据，平均 128 拍里也只剩 3 拍可以空着。
 
 要承载 1 Tbps，可以采用：
 
@@ -327,7 +263,7 @@ $$
 - 分片 Packet Pipeline；
 - 多 Bank SRAM 与多 DMA Channel。
 
-这些数值只描述理想的原始数据带宽。仲裁、空泡、Header、跨时钟、Credit 和读写冲突都会占用周期，因此片内资源还需预留实现余量。
+前两项直接增加带宽，后几项得有足够的并行通路才能奏效。几个 DMA Channel 要是最后都挤到同一个 512 bit、1 GHz 的写口，带宽上限还是 512 Gbit/s。
 
 ### 3. SRAM 容量、端口与状态访问
 
@@ -342,37 +278,174 @@ $$
 - Security Association；
 - Telemetry Counter。
 
-上述状态不仅消耗 SRAM 容量，也可能要求多端口或多 Bank 并发访问。Buffer 过小会增加丢包与外部访问，过大则提高面积、静态功耗和访问延迟，因此容量必须与服务带宽共同选择。
+假设同一拍里，发包逻辑要读 QP，收 ACK 的逻辑要更新 QP，重传定时器也要查状态。即使容量够用，这几次访问也可能落在同一个 Bank。不同的 QP 可以尽量分散存放。要是三次访问恰好针对同一个 QP，就还得安排好读写顺序，保证发包逻辑读到正确的状态。
+
+把上下文缓存做大，能减少访问片外存储的次数，却解决不了上面的端口冲突，还会增加面积和静态功耗。要不要加端口，我会先看仲裁时没轮到的请求能不能等，等的时候数据通路有没有别的包可发。
 
 ### 4. 数据通路与控制通路的资源隔离
 
-若 Firmware、遥测或异常处理长期占用与热路径共享的 NoC 或 SRAM 端口，控制活动便可能转化为数据面的时延抖动。
+固件读一批遥测计数器时，要是一直占着发包也要用的 SRAM 端口，正常流量的时延就会跟着抖。管理请求可以另走一套片上互联，计数器也可以单放一个 Bank。必须共用 NoC 时，还可以给数据面保留带宽、提高优先级，或者限制控制面发起请求的速率。故障集中出现、异常处理最忙的时候尤其要测。
 
-可采用的资源隔离方式包括：
+## 七、智算网卡中的安全与隔离
 
-- 独立管理网络；
-- 数据面保留带宽；
-- QoS 与优先级；
-- 分离的 SRAM Bank；
-- 控制面限速；
-- 故障风暴下的资源保护。
+### 1. 多租户训练环境的保护对象
 
-## 七、112G/224G SerDes 的信道与误码约束
+一台 GPU 服务器上，几个租户的训练数据、模型参数、梯度和 Checkpoint 可能要从同一个端口出去。换成推理服务，还要考虑请求、KV Cache、Agent 的工具调用和中间状态。除了隔离各自能访问的内存，数据跨机传输时也可能需要加密和身份认证。
+
+### 2. Inline Security 与数据路径开销
+
+全靠 CPU 或 GPU 做加密，除了占用计算资源，还可能多读写几次内存，干扰 GPU Kernel 的执行。要维持线速，可以把加解密与认证放到网卡的报文路径上做，例如 Inline IPsec / MACsec。
+
+{% note info %}
+前面算过 PCIe 4.0 x16 配 200G。看[沐创 N20 的公开资料](https://mucse.com/about/detail.aspx?Id=280&mtt=1)，主机接口就是 PCIe 4.0 x16，网络侧有双 100G 端口。再看型号表，标注 RDMA 卸载的是 R2 系列，标注硬件加密与可编程引擎的是 N20H-S2。要确认 RoCEv2 和 Inline Security 能不能同时用，还得查具体型号。
+{% endnote %}
+
+### 3. 密钥管理与安全状态
+
+以 [IPsec ESP 的防重放检查](https://www.rfc-editor.org/rfc/rfc4303.html#section-3.4.3)为例，接收端要为每个启用这项检查的安全关联（Security Association）维护一个序号窗口。芯片能同时存下多少个关联，切换租户或轮换密钥时能否及时找到正确的状态，直接影响逐包处理。
+
+不同租户的密钥还得隔离。安全启动、固件签名和设备证明要和密钥的注入、更新、撤销配合，生产测试和调试端口也得限制访问。
+
+### 4. 安全也会消耗 PPA 与验证资源
+
+安全模块占用面积、功耗、Buffer 与验证资源。低时延封闭 Fabric 未必需要全部功能，具体配置应与实际威胁模型匹配。
+
+产品层面需要进一步回答：
+
+- 是否采用不同 SKU；
+- 安全模块关闭后能否完全旁路；
+- Inline 加密对 RDMA 延迟与吞吐影响多大；
+- 能否接入云平台密钥管理和可信计算体系；
+- 安全能力是否真正对应用户威胁模型。
+
+## 八、驱动、Firmware 与通信软件栈
+
+把建立队列和提交数据分开画，就看得出驱动和固件在哪儿参与。以 [Linux 用户态 verbs](https://docs.kernel.org/infiniband/user_verbs.html) 为例，分配资源走内核，正常收发时用户态可以直接写映射到进程里的硬件寄存器。
+
+{% mermaid %}
+flowchart TB
+    A[PyTorch / Training Framework] --> B[NCCL / MPI / Collective Library]
+    B --> C[libfabric / Verbs / Communication Runtime]
+    C --> D[User-space Provider]
+    D -->|Doorbell| F[Queue + RDMA + DMA Hardware]
+    D -.->|Setup| K[Kernel Driver]
+    K -.->|Configuration| E[Firmware]
+    E -.->|Queue state| F
+    F --> G[Ethernet Fabric]
+{% endmermaid %}
+
+### 1. 驱动决定硬件能否被稳定使用
+
+驱动需要处理：
+
+- Device Initialization；
+- Queue Allocation；
+- Memory Registration；
+- Interrupt 与 Polling；
+- SR-IOV；
+- Error Recovery；
+- Firmware Upgrade；
+- ethtool / devlink / RDMA Core；
+- NUMA 与 CPU Affinity。
+
+这些能力不直接提高端口峰值，却决定网卡能否在真实服务器中长期稳定运行。
+
+### 2. Collective Library 决定实际流量形态
+
+GPUDirect RDMA 没有启用，跨机传输可能得先把 GPU 上的载荷搬进主机内存。拓扑发现有误，几张 GPU 又可能挤在同一张网卡上，旁边的端口却闲着。前一种情况多搬了一次数据，后一种情况浪费了一条路。
+
+NCCL、MPI 或其他通信运行时会决定：
+
+- Ring、Tree 或分层算法；
+- 通道数量；
+- Chunk Size；
+- GPU、NIC 与 NUMA 的绑定；
+- 多 Rail 使用方式；
+- 是否启用特定网络插件。
+
+### 3. Firmware 升级
+
+初始化、配置、错误恢复都要用到 Firmware。一批卡可能有几种硬件 Revision。出安全更新时，新旧驱动要兼容，升级中途失败了得有办法回滚，哪一步失败也得有日志可查。
+
+### 4. 兼容性与现场维护积累
+
+除了新旧硬件，服务器上的 BIOS、BMC、PXE、NC-SI，软件栈里的 Linux 内核、DPDK、RDMA Core 和 GPU Runtime，都要做兼容测试。一次流片结束，驱动和固件的维护还得做很多年。
+
+我觉得国产网卡有机会做得更好的地方，就在异构平台的适配和现场支持上。比如换了一版内核、驱动或者 GPU Runtime，训练突然慢了。要是日志里能查到实际选了哪张卡、走了哪条路，就可以先确认原来走 PCIe 点对点的传输有没有绕回主机内存。
+
+做高速 Scale-out 网卡积累的 SerDes、封装、DMA 和部分协议设计，还能用到 Scale-up 互联里。后者对时延的要求更紧，还得支持 Load、Store 和 Atomic 等访问，配合加速器的软件模型。专用交换芯片、Fabric Manager、故障域和拓扑管理也要一起考虑。
+
+## 九、回到那 7 拍
+
+我会先做两组对照。第一组固定方向和端口，把大消息换成小消息。要是 DMA 还有余量，发包率却上不去，我就去数每个包得取几次描述符、读几次上下文，最后一拍有多少字节有效。
+
+第二组固定消息大小，先单向发，再把反方向也跑起来。两边单独跑都能满速，同时跑却掉了下来，就沿收发路径找共用的 SRAM Bank、仲裁器和 PCIe 资源。
+
+最后对着波形数有效字节。平均每 32 拍得送走 1600 B。要是只有 1536 B，可能只握手了 24 次，也可能握手了 25 次，里面有两个半满的尾拍。前一种要分清是上游没送数据，还是下游没准备好。后一种先看报文长度和总线的字节对齐。
+
+<details>
+<summary>完整测试清单与复现条件</summary>
+
+**基础数据面**
+
+- 单端口与多端口同时吞吐；
+- 64 B、128 B、256 B、1 KB、4 KB、1 MB 消息性能；
+- 单向与双向吞吐；
+- PCIe Read / Write Efficiency；
+- 功耗与每 Gbit/s 能效；
+- 不同 NUMA 与 PCIe Topology 下的性能。
+
+**RDMA**
+
+- 最大 QP / CQ / MR 数量；
+- 活跃连接规模下的 Context Cache Miss；
+- RDMA Read、Write、Send 延迟；
+- RC 丢包恢复；
+- Selective Retransmission；
+- Out-of-order 深度；
+- Memory Registration 开销；
+- GPUDirect RDMA 的真实路径。
+
+**AI Collective**
+
+- NCCL Tests AllReduce / AllGather / ReduceScatter / All-to-All；
+- 8、16、64、256 节点扩展；
+- Ring、Tree 与 Hierarchical Algorithm；
+- 多 Job 并发；
+- MoE Incast；
+- P50、P99、P99.9 延迟；
+- 故障后的恢复时间。
+
+**端网协同**
+
+- 配套交换机和 ECN 配置；
+- Packet Spraying 的路径选择；
+- Credit 或其他反馈机制；
+- Telemetry；
+- 是否依赖私有扩展；
+- 与第三方交换机的兼容性；
+- PFC 开启、关闭和混合场景。
+
+**安全与虚拟化**
+
+- Inline IPsec / MACsec 吞吐和延迟；
+- 加密开启后的 RDMA 性能；
+- VF 数量与隔离；
+- 密钥管理；
+- Firmware 安全；
+- 恶意租户压力下的资源保护。
+
+每组结果一起记下服务器、GPU、交换机、线缆、拓扑、驱动、固件和通信库版本，附上消息大小和完整命令。
+
+</details>
+
+## 专题一、112G/224G SerDes 的信道与误码约束
 
 ### 1. PAM4 的速率收益与信噪比代价
 
-现代高速以太网广泛采用 PAM4（四电平脉冲幅度调制）。PAM4 每个 Symbol 携带 2 bit，因此能够在相近 Baud Rate 下提高数据率。
+现代高速以太网广泛采用 PAM4（四电平脉冲幅度调制）。同样的符号率下，NRZ 每个符号传 1 bit，PAM4 能传 2 bit。
 
-相应地，判决空间由一个大眼图变为三个较小眼图，电平间距缩小，对以下噪声与损耗的容忍度也更低：
-
-- 热噪声；
-- 串扰；
-- 电源噪声；
-- 抖动；
-- 封装损耗；
-- PCB 插入损耗与反射；
-- 连接器；
-- 光电器件线性度。
+把同样大的电压摆幅分成四级，相邻电平等间隔时，间距只剩下原来的三分之一。眼图里原来的一个大眼变成三个小眼，留给热噪声、电源噪声、串扰和抖动的余量都紧了。封装、PCB 和连接器带来的插入损耗与反射，以及光电器件的线性度，也会影响接收端的判决。
 
 ### 2. 发送端与接收端均衡
 
@@ -384,11 +457,11 @@ $$
 - Clock and Data Recovery（CDR）；
 - ADC / DSP 或模拟判决电路。
 
-更强的均衡会增加功耗与实现复杂度，DFE 还可能传播判决错误。因此，SNR 必须与通道损耗、面积、功耗、抖动容限和 BER 共同权衡，不能脱离系统预算单独优化。
+均衡能改善眼图，也要付出功耗。DFE 如果判错了一个符号，错误还可能通过反馈影响后面的判决。
 
 ### 3. Pre-FEC BER 与 Post-FEC BER
 
-高速链路通常允许 FEC 前存在一定误码，再由 Forward Error Correction（FEC）把最终 BER 降到系统目标。
+先看纠错前的误码率（Pre-FEC BER），再看前向纠错（Forward Error Correction，FEC）之后还剩多少误码。挑选链路时，要和具体的码型、码长配在一起看。
 
 $$
 \text{Channel Loss / Noise}
@@ -398,9 +471,7 @@ $$
 \rightarrow \text{Post-FEC BER}
 $$
 
-许多 112G/224G PAM4 标准已将 FEC 纳入链路预算，因此不能仅依据瞬时 SNR 将其视为可任意开关的附加功能。
-
-同样，“FEC 延迟几百纳秒”需要附带具体实现条件。延迟取决于：
+在规定使用 FEC 的链路上，即使此刻信噪比很高，也得把纠错延迟算进整条路径。两套设计用的都是 PAM4，延迟还会随以下条件变化。
 
 - 码型与码长；
 - Decoder 架构；
@@ -411,11 +482,9 @@ $$
 
 ### 4. 224G 与不同 Reach 的实现边界
 
-OIF 的 CEI-224G 工作覆盖 Very Short Reach、Medium Reach、Long Reach 和 Linear 等不同信道目标，面向 800G、1.6T 及更高容量系统。[OIF：CEI-224G](https://www.oiforum.com/technical-work/hot-topics/common-electrical-i-o-cei-224g/)
+OIF 的 [CEI-224G](https://www.oiforum.com/technical-work/hot-topics/common-electrical-i-o-cei-224g/) 把不同距离的接口分开研究。XSR 用在封装内，VSR 从芯片接到模块。MR 项目的目标信道最长 500 mm PCB，最多经过一个连接器。LR 涉及背板和铜缆，其中背板的目标是最长 1000 mm、最多两个连接器。换一条这样的通道，均衡、材料、封装和功耗预算都得重新算。
 
-不同 Reach 对应不同的均衡、功耗、材料和封装预算。短距通道实现 224G，并不能证明经过更长 PCB、连接器和铜缆后仍满足相同的链路目标。
-
-## 八、自研还是采购：高速 IP 的工程经济学
+## 专题二、高速 IP 自研还是采购
 
 ### 1. SerDes 是工艺绑定的模拟系统
 
@@ -430,7 +499,7 @@ OIF 的 CEI-224G 工作覆盖 Very Short Reach、Medium Reach、Long Reach 和 L
 - 模拟版图与寄生参数；
 - 测试芯片和实验室设备。
 
-工艺变化会重新改变这些模拟与物理条件，迁移不能仅通过重新综合 RTL 完成。
+换一个工艺节点，RTL 可以重新综合，SerDes 的眼图和误码率却得在新工艺上重新验证。
 
 ### 2. 成熟 IP 与首次流片风险
 
@@ -459,7 +528,7 @@ OIF 的 CEI-224G 工作覆盖 Very Short Reach、Medium Reach、Long Reach 和 L
 - Compliance；
 - Yield 与量产测试。
 
-因此，采购 IP 仍需承担完整的集成与系统验证工作。自研或采购的选择，应结合产品差异化来源，以及该 IP 失败对项目进度和目标能力的影响。
+拿到一份硅验证记录，还得对照自己的设计，看看用的工艺、封装和信道差在哪儿。比如 IP 在短通道上跑到了目标速率，换到项目里的长背板上，眼图和误码率还得重新验。
 
 ### 4. 系统差异化与研发资源分配
 
@@ -475,138 +544,7 @@ OIF 的 CEI-224G 工作覆盖 Very Short Reach、Medium Reach、Long Reach 和 L
 
 若产品差异化主要来自这些位置，将研发资源投入相应机制和软件适配，可能比全面重做成熟 PHY 更符合项目目标。
 
-## 九、智算网卡中的安全与隔离
-
-### 1. 多租户训练环境的保护对象
-
-云端 GPU 集群可能同时承载不同客户与不同安全等级的任务。需要保护的数据包括：
-
-- 训练数据；
-- 模型参数；
-- 梯度；
-- Checkpoint；
-- 推理请求；
-- KV Cache；
-- Agent 工具调用与中间状态。
-
-当这些数据跨越服务器、机架或数据中心时，加密、身份认证与租户隔离便成为数据路径的一部分。
-
-### 2. Inline Security 与数据路径开销
-
-如果加密完全由 CPU 或 GPU 软件完成，可能带来：
-
-- 额外内存访问；
-- CPU 占用；
-- GPU Kernel 干扰；
-- 更长关键路径；
-- 难以维持线速。
-
-网卡中的 Inline IPsec / MACsec 将加解密与认证放入报文路径，以减少软件处理对 RDMA 和零拷贝路径的影响。
-
-{% note info %}
-国内厂商已经出现把高速网络、RDMA 与安全卸载结合的公开产品路线。例如，沐创公开的 N20 同时强调双 100G、RoCEv2、可编程处理与 Inline Security。这里仅把它视为一种产业路线样本，不讨论其未公开的内部架构。[沐创 N20 公开信息](https://mucse.com/about/detail.aspx?Id=280&mtt=1)
-{% endnote %}
-
-### 3. 密钥管理与安全状态
-
-安全网卡不仅要计算 AES、SM4 或哈希，还要处理：
-
-- Security Association 数量；
-- Key Provisioning；
-- Rekey；
-- Anti-Replay Window；
-- 多租户密钥隔离；
-- Secure Boot；
-- Firmware 签名；
-- Device Attestation；
-- Debug Port 与生产测试安全。
-
-支持的算法列表不足以描述完整安全能力。还需说明密钥的注入、更新与撤销，以及租户和控制面之间的隔离方式。
-
-### 4. 安全也会消耗 PPA 与验证资源
-
-安全模块占用面积、功耗、Buffer 与验证资源。低时延封闭 Fabric 未必需要全部功能，具体配置应与实际威胁模型匹配。
-
-产品层面需要进一步回答：
-
-- 是否采用不同 SKU；
-- 安全模块关闭后能否完全旁路；
-- Inline 加密对 RDMA 延迟与吞吐影响多大；
-- 能否接入云平台密钥管理和可信计算体系；
-- 安全能力是否真正对应用户威胁模型。
-
-## 十、驱动、Firmware 与通信软件栈
-
-一张 RNIC 从应用到物理网络至少经过：
-
-{% mermaid %}
-flowchart TB
-    A[PyTorch / Training Framework] --> B[NCCL / MPI / Collective Library]
-    B --> C[libfabric / Verbs / Communication Runtime]
-    C --> D[Kernel Driver / User-space Driver]
-    D --> E[Firmware]
-    E --> F[Queue + RDMA + DMA Hardware]
-    F --> G[Ethernet Fabric]
-{% endmermaid %}
-
-### 1. 驱动决定硬件能否被稳定使用
-
-驱动需要处理：
-
-- Device Initialization；
-- Queue Allocation；
-- Memory Registration；
-- Interrupt 与 Polling；
-- SR-IOV；
-- Error Recovery；
-- Firmware Upgrade；
-- ethtool / devlink / RDMA Core；
-- NUMA 与 CPU Affinity。
-
-这些能力不直接提高端口峰值，却决定网卡能否在真实服务器中长期稳定运行。
-
-### 2. Collective Library 决定实际流量形态
-
-拓扑发现不完整、GPU Direct 未启用或 Collective 算法不匹配，都可能使业务退回 Host Staging 等低效路径。端口具备 400G 能力，不能消除软件选择造成的开销。
-
-NCCL、MPI 或其他通信运行时会决定：
-
-- Ring、Tree 或分层算法；
-- 通道数量；
-- Chunk Size；
-- GPU、NIC 与 NUMA 的绑定；
-- 多 Rail 使用方式；
-- 是否启用特定网络插件。
-
-### 3. Firmware 是硬件与协议之间的长期契约
-
-Firmware 管理初始化、错误恢复、配置及设备生命周期。许多新协议和新平台适配通过 Firmware 更新完成，因此它构成了硬件与上层软件之间需要长期维护的接口。
-
-这也意味着 Firmware 必须处理：
-
-- 版本兼容；
-- 安全更新；
-- 回滚；
-- 现场升级失败；
-- 日志与故障诊断；
-- 不同硬件 Revision。
-
-### 4. 兼容性与现场维护积累
-
-网络控制器的长期壁垒往往来自：
-
-- 多年驱动维护；
-- 大量服务器兼容性；
-- BIOS / BMC / PXE / NC-SI；
-- Linux Kernel Version；
-- DPDK；
-- RDMA Core；
-- GPU Runtime；
-- 故障日志与现场支持。
-
-首次流片只完成了硬件实现阶段。兼容性、驱动与现场支持能力，还需通过持续部署和故障处理积累。
-
-## 十一、铜通道的限制与 CPO 的取舍
+## 专题三、铜通道的限制与 CPO 的取舍
 
 ### 1. 高速电通道的损耗与功耗预算
 
@@ -622,14 +560,14 @@ Co-Packaged Optics（CPO）把光引擎放到交换 ASIC 附近，缩短高损�
 
 ### 2. 电互联与光互联的方案谱系
 
-| 方案 | 电通道长度 | 模块可维护性 | 功耗趋势 | 主要特点 |
+| 方案 | 电通道与光电转换 | 模块可维护性 | 功耗主要受什么影响 | 主要特点 |
 | :--- | :--------- | :----------- | :------- | :------- |
-| DAC | 较长铜缆 | 高 | 较低 | 距离短、成本低 |
-| AEC | 铜缆 + 有源均衡 | 高 | 中 | 比 DAC 更长，包含有源器件 |
-| Retimed Pluggable Optics | ASIC 到前面板 | 很高 | 较高 | 生态成熟、易更换 |
-| LPO / LRO | 缩减模块侧 DSP | 高 | 较低 | 功耗下降，但链路预算更敏感 |
-| NPO | 光引擎靠近 ASIC | 中 | 较低 | 缩短电通道，保持部分模块化 |
-| CPO | 光引擎与 ASIC 共封装 | 较低 | 最低潜力 | 高带宽密度，维护和良率复杂 |
+| 无源 DAC | 直连铜缆 | 高 | 无需有源信号调理 | 距离短、成本低 |
+| AEC | 铜缆 + 有源均衡 | 高 | 有源器件增加功耗 | 可延长铜缆距离 |
+| Retimed Pluggable Optics | ASIC 到前面板 | 很高 | 重定时和 DSP | 生态成熟、易更换 |
+| LPO / LRO | ASIC 到前面板 | 高 | 省去全部或部分模块侧 DSP | 链路预算更敏感 |
+| NPO | 光引擎靠近 ASIC | 中 | 电通道缩短 | 保持部分模块化 |
+| CPO | 光引擎与 ASIC 共封装 | 较低 | 进一步缩短高速电通道 | 高带宽密度，维护和良率复杂 |
 
 ### 3. 已公开的 CPO 产品路线
 
@@ -637,7 +575,7 @@ Broadcom 已公开多代高容量 CPO 交换平台，强调系统功耗与带宽
 
 NVIDIA 也公开了 Spectrum-X Ethernet Photonics，将硅光引擎放到交换 ASIC 封装附近。[NVIDIA Silicon Photonics Networking](https://www.nvidia.com/en-sg/networking/products/silicon-photonics/)
 
-这些公告能够说明产品路线已被提出和实现，但其中功耗、可靠性等比例仍依赖各自测试条件，不能直接组合为跨平台性能比较。
+这两家的功耗和可靠性数字各有比较对象和测试条件，不能直接放在一起比。
 
 ### 4. CPO 的代价
 
@@ -648,131 +586,14 @@ NVIDIA 也公开了 Spectrum-X Ethernet Photonics，将硅光引擎放到交换 
 - 供应链从模块级转向封装级协作；
 - 现场更换不如可插拔模块简单。
 
-综合通道收益与维护代价，本文的判断是：
-
-CPO 更可能优先用于高容量交换与高带宽密度场景，并与可插拔模块、LPO、LRO、AEC、NPO 长期共存；不同方案的边界仍取决于系统约束。
-
-## 十二、网卡性能评估的证据与测试条件
-
-规格之外，评估需要覆盖以下几类证据。
-
-### 1. 基础数据面
-
-- 单端口与多端口同时吞吐；
-- 64B、128B、256B、1KB、4KB、1MB 消息性能；
-- 单向与双向吞吐；
-- PCIe Read / Write Efficiency；
-- 功耗与每 Gbit/s 能效；
-- 不同 NUMA 与 PCIe Topology 下的性能。
-
-### 2. RDMA
-
-- 最大 QP / CQ / MR 数量；
-- 活跃连接规模下的 Context Cache Miss；
-- RDMA Read、Write、Send 延迟；
-- RC 丢包恢复；
-- Selective Retransmission；
-- Out-of-order 深度；
-- Memory Registration 开销；
-- GPUDirect RDMA 的真实路径。
-
-### 3. AI Collective
-
-- NCCL Tests AllReduce / AllGather / ReduceScatter / All-to-All；
-- 8、16、64、256 节点扩展；
-- Ring、Tree 与 Hierarchical Algorithm；
-- 多 Job 并发；
-- MoE Incast；
-- P50、P99、P999；
-- 故障后的恢复时间。
-
-### 4. 端网协同
-
-- 配套交换机和 ECN 配置；
-- Packet Spraying 的路径选择；
-- Credit 或其他反馈机制；
-- Telemetry；
-- 是否依赖私有扩展；
-- 与第三方交换机的兼容性；
-- PFC 开启、关闭和混合场景。
-
-### 5. 安全与虚拟化
-
-- Inline IPsec / MACsec 吞吐和延迟；
-- 加密开启后的 RDMA 性能；
-- VF 数量与隔离；
-- 密钥管理；
-- Firmware 安全；
-- 恶意租户压力下的资源保护。
-
-{% note primary %}
-这些测试均需保留服务器、GPU、交换机、线缆、拓扑、驱动、Firmware、通信库版本、消息大小与完整命令。只有测试条件可追溯，结果才具备复现基础，也才能判断不同数字的可比范围。
-{% endnote %}
-
-## 十三、国产智算网卡的机会与实现边界
-
-### 1. 平台适配与系统优化需求
-
-国内 CPU、GPU、服务器与云平台对可控接口、驱动和运维形成需求，供应链变化也提供了进入机会。但持续部署仍取决于性能、稳定性与平台适配。
-
-持续需求还来自：
-
-- 国内异构计算平台需要深度适配；
-- AI 网络协议仍在快速演进；
-- 安全、虚拟化与多租户需求具有本地差异；
-- 客户需要能够快速响应的 Firmware 和驱动团队；
-- 网络、存储和加速器之间仍存在大量系统优化空间。
-
-### 2. 端口速率之外的长期能力
-
-即使端口达到 400G、800G，下列能力仍需要独立积累：
-
-- 大规模 RDMA 状态与故障恢复；
-- Collective 下的尾延迟；
-- 交换机与端点协同；
-- 驱动和 Firmware 稳定性；
-- 多平台兼容；
-- 可复现的系统级性能。
-
-### 3. Scale-out 与 Scale-up 的能力边界
-
-拥有高速 Scale-out RNIC，并不意味着自然获得 Scale-up 互联能力。Scale-up 往往还需要：
-
-- 更低的端到端延迟；
-- Load / Store / Atomic 等内存语义；
-- 加速器一致的软件模型；
-- 专用交换芯片；
-- Fabric Manager；
-- 故障域和拓扑管理。
-
-两条路线可以复用 SerDes、封装、DMA 或部分协议能力，但系统目标与验证方法不同，不能从 Scale-out 的实现结果直接推定 Scale-up 能力已经具备。
-
-### 4. 软件维护周期远长于一次流片
-
-Linux Kernel、DPDK、RDMA Core、GPU Runtime、固件与云平台持续变化。Tape-out 之后，多年的维护、兼容测试和现场故障处理，才使网卡逐步成为可依赖的基础设施。
-
-## 网卡能力的系统级验证
-
-完整分析需要同时覆盖三组约束：
-
-- 模拟与物理世界：SerDes、抖动、信道和 FEC；
-- 数字芯片世界：DMA、NoC、SRAM、队列、状态机和 PPA；
-- 分布式系统世界：Collective、拥塞、故障、软件栈和多租户。
-
-三组约束相互耦合，本层优化可能将开销转移至另一层，因而需要沿数据路径共同评估。
-
-端口能力给出传输上限，Transport、片上存储与软件决定应用能够持续利用的比例，交换网络和 Collective 则进一步决定这些吞吐能否缩短训练时间。
-
-评价应从工作负载出发，贯穿软件、传输、交换与物理信道，使每个局部指标能够对应到最终任务。
-
-对于 IC 设计，这要求持续追问数据移动的原因、状态的存放位置，以及本层优化对下一层资源的影响。RTL 正确性构成基础，而持续吞吐需要将接口行为、状态访问与实际时序一并验证。
+我更看好 CPO 先用在端口特别密的高容量交换机上。要是电通道还能满足要求，前面板上哪个模块坏了就换哪一个，这个好处也很实在。可插拔模块、LPO、LRO、AEC 和 NPO 这些方案，我觉得还会共存很久。
 
 ---
 
 <link rel="stylesheet" href="/css/series-page.css">
 
 <div class="series-nav series-nav--single">
-  <a href="/2026/06/28/ai-compute-interconnect-part2-reliability-rethink/" class="series-nav__link">← 上一篇：重构可靠性</a>
+  <a href="/2026/06/28/ai-compute-interconnect-part2-reliability-rethink/" class="series-nav__link">← 上一篇：RDMA 可靠性与拥塞控制</a>
 </div>
 
 ## 参考资料

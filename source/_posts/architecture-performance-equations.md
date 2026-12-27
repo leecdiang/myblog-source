@@ -11,19 +11,23 @@ tags:
 etoc: true
 mathjax: true
 published: true
-description: "分析 Roofline、Amdahl、CPU 时间方程、AMAT 与 Little 定律的参数口径和适用假设，并将性能约束对应到 CPU、GPU、存储层次及并发资源。"
+description: "算力翻倍，程序能快多少？内存带宽没用满，加深队列有用吗？可以在文中的五个交互图里改参数试试。"
 keywords: Roofline, Amdahl 定律, CPU 时间方程, AMAT, Little 定律, 计算机体系结构
 ---
 
-体系结构性能分析需要在给定工作负载、编译结果和硬件资源的条件下，区分执行时间的主要组成及其约束。Roofline、Amdahl 定律、CPU 时间方程与存储层次模型，分别描述吞吐上界、局部加速收益、指令执行成本和访存代价。将这些模型与处理器结构对应起来，才能判断一次优化改变了哪项约束，以及该变化能否传递到整体性能。
-
-本文围绕模型形式、参数口径和适用假设展开，并讨论其与真实硬件之间的对应关系。交互面板仅用于观察参数变化对模型结果的影响，均采用教学参数，不对应具体产品的规格或实测性能。
+{% note primary %}
+试试[第 5 个面板](#memory-lab)。持续带宽设成了 200 GB/s，算出来却只有 41 GB/s。先别动带宽那个滑块，看看能不能把它用满。五个面板都用假设参数。
+{% endnote %}
 
 <!-- more -->
 
 ## 1. 性能度量与模型分解
 
-设工作量为 $W$，完成时间为 $T$，平均吞吐率定义为 $P = W/T$。固定工作量下，缩短执行时间意味着提高吞吐率；若工作量或计时边界发生变化，两项指标便不能直接比较。因此，性能比较应同时明确工作量、测量范围，以及启动和数据传输是否计入总时间。
+一次请求取 64 B，最多同时挂 64 个请求，在途的数据只有 4096 B。假设往返固定花 100 ns，每完成一笔就立刻补一笔，平均下来最多也就 4096 B / 100 ns = 40.96 GB/s。
+
+把「在途请求」从 64 调到 312，再加 1。两次利用率都显示 100%，带宽却从 199.7 变成了 200.0 GB/s。第 6 节再算为什么刚好要第 313 个位置。
+
+上面拿传输的字节数除以时间，算的是带宽。把分子换成浮点运算次数，就有了以 FLOP/s 为单位的计算吞吐率。一般地，设工作量为 $W$，完成时间为 $T$，平均吞吐率为 $P = W/T$。比较两个实现时，我会先对一下工作量，再看启动和传输有没有一起计时。
 
 硬件的峰值吞吐通常写成每周期可完成的操作数与时钟频率的乘积。对一类指令：
 
@@ -31,7 +35,7 @@ $$P_{\text{peak}} = N_{\text{lanes}} \times O_{\text{lane/cycle}} \times f$$
 
 其中，$N_{\text{lanes}}$ 为并行执行通道数，$O_{\text{lane/cycle}}$ 为每通道每周期完成的操作数，$f$ 为时钟频率。该乘积描述执行资源的理论吞吐，尚未纳入指令供给、操作数就绪时间和真实数据依赖的限制。
 
-表 1 汇总了五组相互补充的性能模型。Roofline 与 AMAT 分别描述计算、存储的吞吐约束和平均访问延迟；Amdahl 估计局部优化对总时间的影响；CPU 时间方程分解指令执行成本；BDP 与 Little 定律则用于分析并发请求和队列资源。模型选择取决于所考察的性能现象，而非以单一公式解释全部瓶颈。
+表 1 里，我把每个模型要算的量和芯片上能找到的部件放在了一起。
 
 | 模型 | 主要问题 | 典型单位 | 结构对应 |
 |---|---|---|---|
@@ -55,7 +59,9 @@ $$P_{\text{attainable}} \le \min\left(P_{\text{peak}}, I B\right)$$
 
 $$I_{\mathrm{ridge}} = \frac{P_{\text{peak}}}{B}$$
 
-当 $I < I_{\mathrm{ridge}}$ 时，带宽约束给出较低上界；当 $I > I_{\mathrm{ridge}}$ 时，计算峰值给出较低上界。这一分类假定系统处于稳态，$P_{\text{peak}}$ 与 $B$ 分别对应所用数据类型和访问模式下的持续值，且工作负载具有足够并行度。任一条件不满足，实际吞吐均可能低于模型上界，不能直接由图中位置推算运行时间。
+在折点左边，$I < I_{\mathrm{ridge}}$，带宽给出的上界更低。在折点右边，$I > I_{\mathrm{ridge}}$，计算峰值更低。两边都按稳态估算。
+
+下面把峰值算力从 1 拖到 2 TFLOP/s，带宽和运算强度都不动。图上的圆点能跟到 2 吗？
 
 {% raw %}
 <div class="v-figure arch-lab" id="roofline-lab">
@@ -66,15 +72,15 @@ $$I_{\mathrm{ridge}} = \frac{P_{\text{peak}}}{B}$$
     <label>运算强度 <output id="rf-int-out">8 FLOP/Byte</output><input id="rf-int" type="range" min="0.25" max="64" step="0.25" value="8" aria-label="运算强度，FLOP 每 Byte"></label>
   </div>
   <p class="v-scroll-hint">图表可横向滚动；键盘聚焦后可用方向键浏览。</p>
-  <div class="arch-plot-wrap"><svg id="rf-plot" viewBox="0 0 720 330" role="img" aria-label="Roofline 性能模型交互图"><g class="rf-grid"><path d="M75 40V270H680M75 226.783H680M75 155.000H680M75 83.217H680"/></g><path id="rf-band" class="rf-band"/><path id="rf-roof" class="rf-roof"/><line id="rf-ridge" class="rf-ridge" y1="40" y2="270"/><circle id="rf-dot" r="7"/><text x="375" y="318" text-anchor="middle">运算强度（FLOP/Byte，对数刻度）</text><text transform="translate(20 160) rotate(-90)" text-anchor="middle">吞吐上界（TFLOP/s，对数刻度）</text><text x="75" y="292" text-anchor="middle">0.25</text><text x="226" y="292" text-anchor="middle">1</text><text x="378" y="292" text-anchor="middle">4</text><text x="529" y="292" text-anchor="middle">16</text><text x="680" y="292" text-anchor="middle">64</text><text id="rf-ridge-label" x="0" y="0" text-anchor="middle">ridge</text><text id="rf-point-label" x="0" y="0">workload</text><text x="30" y="274.000">0.005</text><text x="30" y="230.783">0.02</text><text x="30" y="159.000">0.2</text><text x="30" y="87.217">2</text></svg></div>
+  <div class="arch-plot-wrap"><svg id="rf-plot" viewBox="0 0 720 330" role="img" aria-label="Roofline 性能模型交互图"><g class="rf-grid"><path d="M75 40V270H680M75 226.783H680M75 155.000H680M75 83.217H680"/></g><path id="rf-band" class="rf-band"/><path id="rf-roof" class="rf-roof"/><line id="rf-ridge" class="rf-ridge" y1="40" y2="270"/><circle id="rf-dot" r="7"/><text x="375" y="318" text-anchor="middle">运算强度（FLOP/Byte，对数刻度）</text><text transform="translate(20 160) rotate(-90)" text-anchor="middle">吞吐上界（TFLOP/s，对数刻度）</text><text x="75" y="292" text-anchor="middle">0.25</text><text x="226" y="292" text-anchor="middle">1</text><text x="378" y="292" text-anchor="middle">4</text><text x="529" y="292" text-anchor="middle">16</text><text x="680" y="292" text-anchor="middle">64</text><text id="rf-ridge-label" x="0" y="0" dx="-30" dy="-30" text-anchor="middle">ridge</text><text id="rf-point-label" x="0" y="0" stroke="var(--surface-card)" stroke-width="4" paint-order="stroke">workload</text><text x="30" y="274.000">0.005</text><text x="30" y="230.783">0.02</text><text x="30" y="159.000">0.2</text><text x="30" y="87.217">2</text></svg></div>
   <p class="arch-result" id="rf-result" aria-live="polite"></p>
-  <p class="v-caption">教学模型，未对应具体芯片。实际峰值需按数据类型与可用指令计算；带宽应采用该工作负载、该内存层级的持续值，而非只抄接口标称速率。</p>
+  <p class="v-caption">圆点标出当前上界，竖虚线标出折点。调节峰值算力时，留意折点和圆点的相对位置。</p>
 </div>
 {% endraw %}
 
-交互面板中的圆点表示当前工作负载，竖向虚线表示 ridge point。增加数据复用、通过分块提高缓存命中，或改变算法以减少访存字节数，可以提高运算强度，使圆点右移；增加计算资源或提高对应精度的执行吞吐，则抬高水平上界。两类变化对应不同的优化对象。
+圆点停在了 1.6 TFLOP/s。每秒搬 200 GB，每搬 1 B 做 8 次浮点运算，正好是 1600 GFLOP/s。这时候再加计算单元，水平线还会往上走，圆点不动了。
 
-工作负载仍处于带宽约束区域时，单独提高计算峰值并不改变带宽给出的上界。这也解释了增加执行单元为何未必转化为同比例的程序加速。
+现在把运算强度调到 10 FLOP/Byte。折点就在这里，圆点刚好够到 2 TFLOP/s。写程序时能让圆点往右走的办法之一，就是把刚搬来的数据多用几次。
 
 ### 2.1 硬件对应
 
@@ -86,18 +92,18 @@ $$I_{\mathrm{ridge}} = \frac{P_{\text{peak}}}{B}$$
 | $B$ | L1/L2/LLC、片上 SRAM、HBM/DDR | 命中率、访问合并、读写比例、竞争访问 |
 | $I$ | 算法与数据布局 | 分块、复用距离、工作集大小、访存粒度 |
 
-计算峰值取决于数据精度和可用指令。同一矩阵单元在 FP16、BF16 与 FP32 下可能具有不同吞吐；即使指令和精度匹配，也需要持续提供足够的独立操作，才能接近执行资源上限。
+同一矩阵单元算 FP16、BF16 和 FP32 时，吞吐可能不同。即使精度相同，也得看代码用了哪种指令。[矩阵乘法那篇](/2026/11/03/gemm-languages-to-architecture/)里，A100 的常规 FP64 和 Tensor Core FP64 就得画两条不同的水平线。
 
-带宽分析必须指定存储层级。缓存命中和访问合并改变流向下一级的字节数，读写比例与并发竞争则影响持续带宽。因此，运算强度应以实际穿过所选层级的数据量为分母，不能直接使用数组的逻辑容量。GEMM 将矩阵块保留在缓存或片上 SRAM 中复用，通常能够提高相对 DRAM 的运算强度。
+带宽也得按实际访问方式来量。读写比例、并发竞争会影响持续带宽，缓存命中和访问合并又会改变流向下一级的字节数。GEMM 把矩阵块留在缓存或片上 SRAM 里多用几次，矩阵大小没变，穿过 DRAM 接口的字节数却可能少了。算 DRAM 这一层的运算强度，分母要用后者。
 
-下图将四类模型映射到典型 SoC 的功能块。模型选择按钮用于高亮直接相关的资源类型，便于核对公式参数与结构约束。图中位置仅为逻辑示意，不表示具体芯片的物理布局。
+下面点一下 BDP / Little，看看开头那 64 个请求可能在哪儿排队。
 
 {% raw %}
-<div class="v-figure arch-map v-chart-scroll"><div class="arch-map-picker" role="group" aria-label="选择公式查看芯片落点"><button type="button" data-map="roofline" aria-pressed="true">Roofline</button><button type="button" data-map="amdahl" aria-pressed="false">Amdahl</button><button type="button" data-map="cpi" aria-pressed="false">CPI</button><button type="button" data-map="bdp" aria-pressed="false">BDP / Little</button></div><p class="arch-map-note" id="map-note">Roofline：计算单元、缓存与内存带宽共同决定屋顶。</p><p class="v-scroll-hint">左右滑动查看完整芯片结构图；键盘聚焦后可用方向键。</p><div class="v-chart-viewport" tabindex="0" role="region" aria-label="可横向滚动的芯片结构图"><svg viewBox="0 0 900 470" role="img" aria-label="性能公式在真实芯片结构上的落点"><text x="26" y="30" font-size="20" class="v-ink">同一颗芯片，四种限制同时存在</text><text x="26" y="52" font-size="12" class="v-sub">这些公式各自指向不同的资源与等待来源。</text><rect x="48" y="72" width="804" height="330" rx="16" class="am-die"/><rect x="70" y="92" width="250" height="120" rx="10" class="am-block am-cpu"/><text x="86" y="114" font-size="13" class="v-ink">CPU cluster</text><rect x="86" y="126" width="46" height="42" rx="4" class="am-core"/><rect x="140" y="126" width="46" height="42" rx="4" class="am-core"/><rect x="194" y="126" width="46" height="42" rx="4" class="am-core"/><rect x="248" y="126" width="46" height="42" rx="4" class="am-core"/><text x="86" y="196" font-size="11" class="am-tag">Amdahl · CPI · 分支与依赖</text><rect x="338" y="92" width="250" height="120" rx="10" class="am-block am-gpu"/><text x="354" y="114" font-size="13" class="v-ink">GPU / SIMT</text><rect x="354" y="128" width="24" height="24" rx="3" class="am-core"/><rect x="386" y="128" width="24" height="24" rx="3" class="am-core"/><rect x="418" y="128" width="24" height="24" rx="3" class="am-core"/><rect x="450" y="128" width="24" height="24" rx="3" class="am-core"/><rect x="482" y="128" width="24" height="24" rx="3" class="am-core"/><rect x="514" y="128" width="24" height="24" rx="3" class="am-core"/><rect x="354" y="160" width="24" height="24" rx="3" class="am-core"/><rect x="386" y="160" width="24" height="24" rx="3" class="am-core"/><rect x="418" y="160" width="24" height="24" rx="3" class="am-core"/><rect x="450" y="160" width="24" height="24" rx="3" class="am-core"/><rect x="482" y="160" width="24" height="24" rx="3" class="am-core"/><rect x="514" y="160" width="24" height="24" rx="3" class="am-core"/><text x="354" y="196" font-size="11" class="am-tag">Roofline · 并行度 · 占用率</text><rect x="606" y="92" width="228" height="120" rx="10" class="am-block am-matrix"/><text x="622" y="114" font-size="13" class="v-ink">Matrix / Vector</text><rect x="622" y="126" width="196" height="54" fill="none" stroke="var(--chart-amber)" stroke-width="1.1" opacity=".8"/><path d="M671 126V180M720 126V180M769 126V180M622 144H818M622 162H818" fill="none" stroke="var(--chart-amber)" stroke-width=".8" opacity=".55"/><text x="622" y="196" font-size="11" class="am-tag">P peak · 数据类型 · FMA</text><rect x="70" y="228" width="360" height="58" rx="8" class="am-block am-cache"/><text x="86" y="250" font-size="13" class="v-ink">L1 / L2 / 末级缓存</text><text x="86" y="270" font-size="11" class="v-sub">命中率决定实际流向 DRAM 的字节数</text><rect x="448" y="228" width="386" height="58" rx="8" class="am-block am-mem"/><text x="464" y="250" font-size="13" class="v-ink">内存控制器 · HBM / DDR PHY</text><text x="464" y="270" font-size="11" class="v-sub">持续带宽 B · 访存延迟 L · 读写比例</text><rect x="70" y="302" width="764" height="48" rx="8" class="am-block am-noc"/><text x="86" y="324" font-size="13" class="v-ink">片上互连 NoC</text><text x="196" y="324" font-size="11" class="v-sub">队列深度 / credit / MSHR / load-store queue</text><text x="650" y="324" font-size="11" class="am-tag">Little 定律 · BDP</text><text x="70" y="378" font-size="12" class="v-sub">同一个程序会同时受多层限制；优化前先找出当前的主导项。</text></svg></div><p class="v-caption">这是逻辑示意，不按任何芯片的物理布局绘制。缓存、内存控制器与互连的具体数量和位置随产品差异很大；箭头所指的是模型最直接作用的资源类型。</p>
+<div class="v-figure arch-map v-chart-scroll"><div class="arch-map-picker" role="group" aria-label="选择公式查看芯片落点"><button type="button" data-map="roofline" aria-pressed="true">Roofline</button><button type="button" data-map="amdahl" aria-pressed="false">Amdahl</button><button type="button" data-map="cpi" aria-pressed="false">CPI</button><button type="button" data-map="bdp" aria-pressed="false">BDP / Little</button></div><p class="arch-map-note" id="map-note">Roofline：计算单元、缓存与内存带宽共同决定屋顶。</p><p class="v-scroll-hint">左右滑动查看完整芯片结构图；键盘聚焦后可用方向键。</p><div class="v-chart-viewport" tabindex="0" role="region" aria-label="可横向滚动的芯片结构图"><svg viewBox="0 0 900 470" role="img" aria-label="性能模型与芯片功能块的对应关系"><text x="26" y="30" font-size="20" class="v-ink">同一颗芯片，四种限制同时存在</text><text x="26" y="52" font-size="12" class="v-sub">这些公式各自指向不同的资源与等待来源。</text><rect x="48" y="72" width="804" height="330" rx="16" class="am-die"/><rect x="70" y="92" width="250" height="120" rx="10" class="am-block am-cpu"/><text x="86" y="114" font-size="13" class="v-ink">CPU cluster</text><rect x="86" y="126" width="46" height="42" rx="4" class="am-core"/><rect x="140" y="126" width="46" height="42" rx="4" class="am-core"/><rect x="194" y="126" width="46" height="42" rx="4" class="am-core"/><rect x="248" y="126" width="46" height="42" rx="4" class="am-core"/><text x="86" y="196" font-size="11" class="am-tag">Amdahl · CPI · 分支与依赖</text><rect x="338" y="92" width="250" height="120" rx="10" class="am-block am-gpu"/><text x="354" y="114" font-size="13" class="v-ink">GPU / SIMT</text><rect x="354" y="128" width="24" height="24" rx="3" class="am-core"/><rect x="386" y="128" width="24" height="24" rx="3" class="am-core"/><rect x="418" y="128" width="24" height="24" rx="3" class="am-core"/><rect x="450" y="128" width="24" height="24" rx="3" class="am-core"/><rect x="482" y="128" width="24" height="24" rx="3" class="am-core"/><rect x="514" y="128" width="24" height="24" rx="3" class="am-core"/><rect x="354" y="160" width="24" height="24" rx="3" class="am-core"/><rect x="386" y="160" width="24" height="24" rx="3" class="am-core"/><rect x="418" y="160" width="24" height="24" rx="3" class="am-core"/><rect x="450" y="160" width="24" height="24" rx="3" class="am-core"/><rect x="482" y="160" width="24" height="24" rx="3" class="am-core"/><rect x="514" y="160" width="24" height="24" rx="3" class="am-core"/><text x="354" y="196" font-size="11" class="am-tag">Roofline · 并行度 · 占用率</text><rect x="606" y="92" width="228" height="120" rx="10" class="am-block am-matrix"/><text x="622" y="114" font-size="13" class="v-ink">Matrix / Vector</text><rect x="622" y="126" width="196" height="54" fill="none" stroke="var(--chart-amber)" stroke-width="1.1" opacity=".8"/><path d="M671 126V180M720 126V180M769 126V180M622 144H818M622 162H818" fill="none" stroke="var(--chart-amber)" stroke-width=".8" opacity=".55"/><text x="622" y="196" font-size="11" class="am-tag">P peak · 数据类型 · FMA</text><rect x="70" y="228" width="360" height="58" rx="8" class="am-block am-cache"/><text x="86" y="250" font-size="13" class="v-ink">L1 / L2 / 末级缓存</text><text x="86" y="270" font-size="11" class="v-sub">缓存命中会减少下一级的读流量</text><rect x="448" y="228" width="386" height="58" rx="8" class="am-block am-mem"/><text x="464" y="250" font-size="13" class="v-ink">内存控制器 · HBM / DDR PHY</text><text x="464" y="270" font-size="11" class="v-sub">持续带宽 B · 访存延迟 L · 读写比例</text><rect x="70" y="302" width="764" height="48" rx="8" class="am-block am-noc"/><text x="86" y="324" font-size="13" class="v-ink">片上互连 NoC</text><text x="196" y="324" font-size="11" class="v-sub">队列深度 / credit / 在途 flit</text><text x="650" y="324" font-size="11" class="am-tag">Little 定律 · BDP</text><text x="70" y="378" font-size="12" class="v-sub">主存读请求可能先受限于缓存的 MSHR，再受限于互连上的 credit。</text></svg></div><p class="v-caption">点按模型名称，查看相关的功能块。此图按功能分组，位置与面积均为示意。</p>
 </div>
 {% endraw %}
 
-标准 Roofline 未显式建模依赖链、分支、指令前端、同步、并行度不足和数据布局开销。扩展这些约束可以提高描述精度，但也增加参数需求和误差归因的难度。因此，Roofline 更适合瓶颈分类与上界估计；实际性能为何偏离上界，仍需结合测量解释。
+实测吞吐比 Roofline 图上的圆点低一大截时，我会先查有没有足够多的独立操作能同时执行，再看分支、指令前端、同步和布局转换的开销。这些都可能让执行单元空等。
 
 ## 3. 存储层次：多级 Roofline 与 AMAT
 
@@ -107,7 +113,7 @@ $$P_{\ell} \le \min\left(P_{\text{peak}}, I_{\ell} B_{\ell}\right)$$
 
 对同一计算量 $W$，分别统计穿过各层边界的流量 $Q_{\ell}$，定义 $I_{\ell} = W/Q_{\ell}$。缓存复用使下层流量减少，各层的横坐标也随之不同；整体吞吐上界取所有层级约束与计算峰值的最小值。[NERSC 的分层 Roofline 说明](https://docs.nersc.gov/tools/performance/roofline/)采用了这种按层级统计流量的方法。
 
-下方预设将计算量归一为 1 GFLOP：流式访问假设四层流量相同；LLC 复用让 HBM 流量降为 L1 的 1/16；L2 分块让 LLC 与 HBM 流量分别降为 L1 的 1/8、1/64。它们是说明流量关系的教学假设，未模拟容量、写回、预取及访存重叠。表格列出每层流量、运算强度和独立上界，图上的四个点分别使用各自的横坐标。
+下面固定算 1 GFLOP，换三种访存方式。「流式访问」假设四层流量相同。「LLC 复用」让 HBM 流量降为 L1 的 1/16。「L2 分块」让 LLC 与 HBM 流量分别降为 L1 的 1/8、1/64。图上的四个点各用各的横坐标，先不考虑容量、写回、预取及访存重叠。
 
 {% raw %}
 <div class="v-figure arch-lab" id="multi-roofline-lab">
@@ -124,14 +130,16 @@ $$P_{\ell} \le \min\left(P_{\text{peak}}, I_{\ell} B_{\ell}\right)$$
     <button type="button" data-level="hbm" aria-pressed="true">HBM · 100 GB/s</button>
   </div>
   <p class="v-scroll-hint">图表可横向滚动；键盘聚焦后可用方向键浏览。</p>
-  <div class="arch-plot-wrap"><svg id="ml-plot" viewBox="0 0 720 340" role="img" aria-label="多级 Roofline 交互图"><g class="ml-grid"><path d="M75 40V280H680M75 240.748H680M75 175.553H680M75 110.358H680M75 45.162H680"/></g><path id="ml-roof-l1" class="ml-roof ml-l1"/><path id="ml-roof-l2" class="ml-roof ml-l2"/><path id="ml-roof-llc" class="ml-roof ml-llc"/><path id="ml-roof-hbm" class="ml-roof ml-hbm"/><circle id="ml-dot-l1" class="ml-dot ml-l1" r="5"/><circle id="ml-dot-l2" class="ml-dot ml-l2" r="5"/><circle id="ml-dot-llc" class="ml-dot ml-llc" r="5"/><circle id="ml-dot-hbm" class="ml-dot ml-hbm" r="5"/><text id="ml-point-label" x="0" y="0">HBM</text><text x="375" y="326" text-anchor="middle">运算强度（FLOP/Byte，对数刻度）</text><text transform="translate(20 170) rotate(-90)" text-anchor="middle">吞吐（TFLOP/s，对数刻度）</text><text x="75" y="300" text-anchor="middle">0.25</text><text x="195" y="300" text-anchor="middle">2</text><text x="315" y="300" text-anchor="middle">16</text><text x="435" y="300" text-anchor="middle">128</text><text x="555" y="300" text-anchor="middle">1024</text><text x="675" y="300" text-anchor="middle">8192</text><text x="30" y="284.000">0.005</text><text x="30" y="244.748">0.02</text><text x="30" y="179.553">0.2</text><text x="30" y="114.358">2</text><text x="30" y="49.162">20</text></svg></div>
+  <div class="arch-plot-wrap"><svg id="ml-plot" viewBox="0 0 720 340" role="img" aria-label="多级 Roofline 交互图"><g class="ml-grid"><path d="M75 40V280H680M75 240.748H680M75 175.553H680M75 110.358H680M75 45.162H680"/></g><path id="ml-roof-l1" class="ml-roof ml-l1"/><path id="ml-roof-l2" class="ml-roof ml-l2"/><path id="ml-roof-llc" class="ml-roof ml-llc"/><path id="ml-roof-hbm" class="ml-roof ml-hbm"/><circle id="ml-dot-l1" class="ml-dot ml-l1" r="5"/><circle id="ml-dot-l2" class="ml-dot ml-l2" r="5"/><circle id="ml-dot-llc" class="ml-dot ml-llc" r="5"/><circle id="ml-dot-hbm" class="ml-dot ml-hbm" r="5"/><text id="ml-point-label" x="0" y="0" stroke="var(--surface-card)" stroke-width="4" paint-order="stroke">HBM</text><text x="375" y="326" text-anchor="middle">运算强度（FLOP/Byte，对数刻度）</text><text transform="translate(20 170) rotate(-90)" text-anchor="middle">吞吐（TFLOP/s，对数刻度）</text><text x="75" y="300" text-anchor="middle">0.25</text><text x="195" y="300" text-anchor="middle">2</text><text x="315" y="300" text-anchor="middle">16</text><text x="435" y="300" text-anchor="middle">128</text><text x="555" y="300" text-anchor="middle">1024</text><text x="675" y="300" text-anchor="middle">8192</text><text x="30" y="284.000">0.005</text><text x="30" y="244.748">0.02</text><text x="30" y="179.553">0.2</text><text x="30" y="114.358">2</text><text x="30" y="49.162">20</text></svg></div>
   <div class="table-container"><table class="arch-flow-table"><caption>归一计算量 W = 1 GFLOP；流量采用十进制 MB</caption><thead><tr><th>层级</th><th>流量 Q（MB）</th><th>I（FLOP/Byte）</th><th>上界（TFLOP/s）</th></tr></thead><tbody id="ml-flows"></tbody></table></div>
   <p class="arch-result" id="ml-result" aria-live="polite"></p>
-  <p class="v-caption">带宽为教学示例，不对应具体产品。实际应使用该层级、该访问模式的持续带宽；接口标称值不能替代该值。</p>
+  <p class="v-caption">保留默认算力和 L1 运算强度，切到「LLC 复用」。HBM 流量降到了原来的 1/16，这回是哪一层的上界最低？</p>
 </div>
 {% endraw %}
 
-Roofline 描述稳态吞吐上界，AMAT 描述单次访存的平均延迟。设命中时间为 $t_{\text{hit}}$，缺失率为 $m$，一次缺失的代价为 $t_{\text{miss}}$，则单级近似为：
+「流式访问」时，HBM 把上界压到了 0.8 TFLOP/s。切到「LLC 复用」，HBM 的带宽没变，按 HBM 流量算的运算强度从 8 涨到了 128 FLOP/Byte。现在最先碰到的是 LLC 的上界，300 GB/s × 8 FLOP/Byte = 2.4 TFLOP/s。
+
+要算一次访存平均等多久，用平均访存时间（AMAT）。设命中时间为 $t_{\text{hit}}$，缺失率为 $m$，一次缺失的代价为 $t_{\text{miss}}$，则单级近似为：
 
 $$AMAT = t_{\text{hit}} + m \times t_{\text{miss}}$$
 
@@ -141,7 +149,7 @@ $$AMAT_{L1} = t_{L1} + m_{L1}\left(t_{L2} + m_{L2} t_{\text{mem}}\right)$$
 
 式中的缺失率均为局部缺失率：$m_{L1}$ 以全部 L1 访问为分母，$m_{L2}$ 以到达 L2 的访问为分母。$t_{\text{miss}}$ 表示命中查询之外额外增加的平均代价；多级式中的 $t_{\text{mem}}$ 同样是在计入 L2 查询后额外增加的内存代价。
 
-该近似假定缺失事件可以按平均值处理，各级代价能够直接相加。乱序执行可能重叠多个 miss，使实际停滞时间不等于 AMAT 的累加。因此，AMAT 可用于比较缓存配置的相对代价；若要预测程序运行时间，还需要考虑访存重叠，并与其他模型及实测结果对照。
+面板默认一次查询花 1 ns，5% 的访问还要多等 100 ns，平均下来是 6 ns。拿它乘访问次数去估计 CPU 停了多久，就容易算错。两个独立的 miss 可以同时等，直接相加会多算一遍重叠的时间。反过来，若这 100 ns 只量了空载延迟，忙起来还要排队，又会少算。
 
 {% raw %}
 <div class="v-figure arch-lab" id="amat-lab">
@@ -160,7 +168,7 @@ $$AMAT_{L1} = t_{L1} + m_{L1}\left(t_{L2} + m_{L2} t_{\text{mem}}\right)$$
 </div>
 {% endraw %}
 
-AMAT 与 Roofline 分别描述同一存储系统的延迟和吞吐。提高命中率可能同时降低平均访问时间、减少下层流量，进而改变限制吞吐的层级；提高带宽则未必缩短单次访问延迟。这两种改进不能相互替代。
+提高命中率可能同时降低平均访问时间、减少下层流量，进而改变限制吞吐的层级。提高带宽则未必缩短单次访问延迟。
 
 ## 4. Amdahl 定律与扩展性
 
@@ -168,7 +176,7 @@ AMAT 与 Roofline 分别描述同一存储系统的延迟和吞吐。提高命�
 
 $$S = \frac{1}{s + \frac{1-s}{k}}$$
 
-当 $k \to \infty$ 时，$S \to 1/s$。不可加速部分因此给出整体加速上限：即使被优化部分持续提速，其对总执行时间的边际收益也会下降。
+当 $s > 0$ 且 $k \to \infty$ 时，$S \to 1/s$。试着把下面的不可加速部分保持在 20%，再把其余部分的加速倍数拖到头，看看总加速比能不能到 5。
 
 {% raw %}
 <div class="v-figure arch-lab" id="amdahl-lab">
@@ -179,19 +187,19 @@ $$S = \frac{1}{s + \frac{1-s}{k}}$$
   </div>
   <div class="arch-amdahl-track" aria-hidden="true"><span id="am-serial"></span><span id="am-parallel"></span></div>
   <p class="arch-result" id="am-result" aria-live="polite"></p>
-  <p class="v-caption">Amdahl 的“串行部分”是对当前优化而言不能随之加速的时间，不一定等同于源代码中写成单线程的那几行。</p>
+  <p class="v-caption">色条按优化前的时间分配。“串行部分”指这次优化省不掉的时间，哪怕那段代码开了很多线程。</p>
 </div>
 {% endraw %}
 
-$s$ 必须相对于当前优化定义，并不等于源代码中串行语句的比例。锁竞争、同步、串行初始化、内存带宽饱和和设备启动，都可能构成该优化无法缩短的时间。
+按默认的 4 倍算，原来跑 100 ms 的程序，20 ms 没动，80 ms 缩到 20 ms，合起来要 40 ms，整体加速比是 2.5。把滑块拖到 32 倍，那 20 ms 还在，总时间剩 22.5 ms，整体加速比也只有 4.44。
 
-增加 CPU 核数主要改善可并行工作；增加 GPU 计算单元并不自动缩短主机准备、kernel launch、数据传输或串行依赖。专用矩阵单元也只加速运算形状与数据类型匹配的部分。评估硬件收益时，需要先识别被加速的时间范围。
+加 CPU 核数，锁竞争、同步、初始化和饱和的内存带宽都可能拖住进度。换更快的 GPU，主机准备、kernel launch 和数据传输也可能一毫秒都省不下来。换专用矩阵单元，还得看运算形状和数据类型能不能用上它。
 
-固定工作量假设并非唯一场景。Gustafson 定律考虑问题规模随处理器数量增长的情况。若并行执行时间中串行比例为 $s$，处理器数为 $k$，则固定时间模型下的加速比可写为：
+要是总时间仍给 100 ms，多加处理器以后，能把问题做大多少？Gustafson 定律固定运行时间，让问题规模随处理器数 $k$ 增长。把并行运行时间记作 1，其中串行部分占 $s$，其余工作由 $k$ 个处理器均分。以单个处理器完成同样多的工作为基准，理想加速比为
 
 $$S_{G} = s + k(1-s)$$
 
-Amdahl 估计固定工作量下的加速上限，Gustafson 则估计固定时间内扩大问题规模的收益。两者采用不同的规模假设，适用于不同的扩展性问题。
+比如用 4 个处理器跑完，前 20 ms 串行，后 80 ms 四个处理器都在做事。按这个模型，换回单个处理器就要 20 + 4 × 80 = 340 ms，加速比为 3.4。两道题都写了 20%，Amdahl 用的是优化前的时间占比，这里用的是并行运行后的占比。
 
 ## 5. CPU 时间方程与 CPI
 
@@ -201,7 +209,7 @@ $$T_{\text{CPU}} = IC \times CPI \times T_{\text{cycle}} = \frac{IC \times CPI}{
 
 $IC$ 为动态执行的指令数，$CPI$ 为总周期数与 $IC$ 之比，$f$ 为时钟频率。CPI 由程序、输入与微架构共同决定，不能视为某颗 CPU 的固定属性。分支行为、缓存命中、依赖关系和可利用的指令级并行度，都会改变总周期数。
 
-按指令类别分解时，微基准中的孤立 CPI 与混合程序的实际 CPI 应分别解释。停顿事件可能重叠，各类孤立 CPI 因而不能简单相加。进一步归因需要性能计数器，对前端供给、后端执行、分支和内存停顿进行分析。
+单独测一段访存，再单独测一段算术，把两段的每条指令平均周期数按指令数加权，能算出混在一起跑时的 CPI 吗？上面提到的两个 miss 可以重叠，等内存的时间里还可能做完了别的计算。要查这次到底停在哪儿，可以用性能计数器分别看前端供给、后端执行、分支和内存停顿。
 
 在结构上，$IC \times CPI$ 对应动态指令经过前端与后端的执行过程：取指和译码提供操作，重命名与调度窗口选择就绪指令，执行端口完成运算，加载/存储单元与缓存提供数据。分支预测减少前端供给中断；乱序执行重叠独立操作，但不能消除真实数据依赖。
 
@@ -217,15 +225,15 @@ $$D_{\text{in-flight}} = B \times L$$
 
 $$D = 200 \times 10^{9} \times 100 \times 10^{-9} = 20{,}000\;\text{Byte}$$
 
-即 20.0 KB（约 19.5 KiB）。单位检查为 Byte/s × s = Byte。
+也就是 20.0 KB（约 19.5 KiB）。每笔搬 64 B，平均要有 20,000 / 64 = 312.5 笔在途。平均数可以有小数，硬件得同时容得下至少 313 笔请求。只留 312 个位置，最多装 19,968 B，对应 199.68 GB/s。面板把 99.84% 四舍五入成了 100%，这时其实还差 0.32 GB/s。
 
-BDP 还需要由具体硬件资源支撑。MSHR 限制同时追踪的 cache miss，load queue 限制在途访存操作，互连 buffer 与 credit 则限制在途 flit。容量不足会降低链路利用率；若请求之间存在地址依赖，增加队列深度也未必提高有效并发。
+313 笔请求要占多少个队列项，得分层算。CPU 的加载队列（load queue）跟踪加载指令，缓存用 MSHR 跟踪尚未处理完的缺失。例如在 [gem5 的缓存模型](https://www.gem5.org/documentation/general_docs/memory_system/gem5_memory_system/)里，多条加载指令在等同一条缓存行，可以共用一个 MSHR。再往外，片上互连的缓冲区和 credit 限制在途的 flit。要给哪一级加容量，先得看哪一级在等空位。
 
 [Little 定律](https://doi.org/10.1287/opre.9.3.383)给出更一般的稳态关系。设系统平均吞吐率为 $\lambda$，每个请求平均停留时间为 $W$，则系统内平均工作量为：
 
 $$N = \lambda W$$
 
-对于内存事务，$N$ 为平均在途请求数，$\lambda$ 为完成率，$W$ 为平均停留时间。Little 定律适用于稳定系统，不能直接描述瞬态行为；BDP 则以字节数刻画链路填充量。二者共同要求并发资源足以覆盖延迟，否则高带宽无法持续转化为有效吞吐。
+这里的 $W$ 是平均停留时间，单位为秒。以开头的内存事务为例，200 GB/s 除以 64 B，每秒要完成 31.25 亿笔请求。乘上 100 ns，平均在途请求数 $N$ 还是 312.5。这个关系说的是稳态平均值。
 
 {% raw %}
 <div class="v-figure arch-lab" id="memory-lab">
@@ -247,22 +255,20 @@ $$N = \lambda W$$
 
 ## 7. 模型的适用边界
 
-上述模型都省略了部分系统细节，其误差主要来自工作量边界、参数来源和未建模约束。表 3 列出了常见误差及其影响，便于区分模型失配与实现低效。
+碰上预测和实测对不上，我会先按表 3 查一遍。光把 GB 和 GiB 看成同一个单位，就能差出约 7%。
 
 | 误差来源 | 对模型的影响 |
 |---|---|
 | 工作量边界不一致 | 吞吐率与加速比无法直接比较 |
 | 单位与计数口径不一致 | FLOP 与 MAC、GB 与 GiB、单程与往返延迟产生系统性偏差 |
 | 参数取自规格峰值 | 忽略频率调节、功耗限制和实际指令组合 |
-| 未建模的并行度限制 | Roofline 高估可达吞吐，Amdahl 低估串行比例 |
-| 未建模的队列与依赖 | BDP 高估可填充的并发，AMAT 低估实际停滞 |
+| 高估可用并行度 | 执行单元吃不满，实际吞吐低于 Roofline 上界，也达不到代入 Amdahl 公式的局部加速比 |
+| 排队和访存重叠 | 用空载延迟会漏掉排队，逐次加总又会重复计算重叠的等待 |
 | 瞬态与尾延迟 | 稳态平均值掩盖最慢请求和启动阶段 |
-
-模型结论应转化为可检验的瓶颈假设。Roofline 指向 DRAM 时，应核查实际流量、命中率与持续带宽；Amdahl 指向串行占比时，应分阶段计时。CPI 升高则需要继续定位停顿来源，不能以指标变化本身代替原因解释。
 
 ## 8. 观测现象与结构归因
 
-表 4 将常见观测映射到可优先检查的模型、代码组织和硬件结构。该对应关系用于缩小诊断范围，具体因果仍需测量验证。
+比如加了几个核，程序只快了一点，我会分阶段计时，看看原先打算加速的那一段到底缩短了多少。要是时间都花在等内存上，就得再查实际流量、命中率和持续带宽。表 4 列了几种常见情况。
 
 | 观测现象 | 可先检查的模型 | 代码方向 | 硬件结构 |
 |---|---|---|---|
@@ -274,13 +280,7 @@ $$N = \lambda W$$
 
 表 4 最后一行可表示为 $T = T_{\text{fixed}} + T_{\text{work}}$。工作量较小时，固定开销占比较高，提高执行单元峰值对总时间的影响因而有限。
 
-诊断可以从界定工作量与计时口径开始，使用 Roofline 识别吞吐约束、Amdahl 估计局部优化收益，再通过周期与吞吐计数定位微架构停顿。BDP 和 Little 定律则用于检查并发资源是否足以维持目标数据通路吞吐。
-
-## 9. 性能模型与测量证据
-
-这些模型的最小值、乘积和加权和形式可以相似，约束对象与时间尺度却不相同。吞吐上界、平均访问代价与总执行时间需要分别解释，不能互作替代。
-
-性能模型的用途，是将系统压缩为可以推理、也可以被测量否定的变量关系。参数来源、工作量边界和未建模约束决定其解释力，数值精度不能弥补这些条件的缺失。进一步联系数字 IC 实现时，动态功耗、时序、面积与良率仍需要各自的模型与证据。
+真给开头的队列留了 313 个位置，带宽还是上不去，我会先量两件事。忙的时候，一笔请求往返还是 100 ns 吗？再看每个周期实际挂着多少个请求。要是队列一直空着大半，下一次访存的地址又得等上一次读回来才知道，再加几百个位置也没用。
 
 ## 参考资料
 

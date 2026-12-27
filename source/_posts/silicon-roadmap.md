@@ -10,114 +10,86 @@ tags:
   - CPU
   - ArrowLake
   - Silicon
-description: "围绕 Intel Binary Optimisation Tool（IBOT）与 Arrow Lake Refresh 的互连调整，分析二进制优化、数据供给和资源争用的关系，区分公开说明、机制推导与实测收益。"
-keywords: Intel iBot, Intel Binary Optimisation Tool, Arrow Lake Refresh, 处理器架构优化, 二进制优化, P-Core E-Core 调度
+description: "Core Ultra 200S Plus 的片间互连最多提频 900 MHz，部分游戏还能开启 IBOT。用两次链表访问，看看缩短一次访存的延迟和让两次访存重叠各能省下多少时间。"
+keywords: Intel IBOT, Intel Binary Optimization Tool, Arrow Lake Refresh, 处理器架构优化, 二进制优化, P-Core E-Core 调度
 ---
 
-## Arrow Lake Refresh 的接口与软件优化
+{% note primary %}
+我想知道在同一颗 270K Plus 上，开关 IBOT 能差多少。Intel 发布时给出的 15% 比的是两颗不同的 CPU。
+{% endnote %}
 
-Intel 的 Arrow Lake Refresh，即 [Core Ultra 200S PLUS CPUs](https://overclock3d.net/reviews/cpu_mainboard/intel-delivers-a-value-boost-with-its-core-ultra-200s-plus-cpus/)，保留核心架构并微调频率，D2D 互连频率最多增加 900 MHz，内存支持提升至 DDR5-7200。与这些硬件调整同时出现的，是 Intel Binary Optimisation Tool（IBOT）。
+<!-- more -->
 
-本文关注二进制优化与资源供给之间的关系：IPC 改善需要哪些执行条件，互连调整又可能改变哪些限制。
-![](silicon-roadmap-20260318.png)
+## 先看那 15% 是怎么算的
+
+[Intel 发布稿的脚注 3](https://www.intel.com/content/www/us/en/newsroom/news/client-computing/intel-announces-new-intel-core-ultra-200s-plus-series-desktop-processors.html)列了测试条件。Core Ultra 7 270K Plus 和 265K 各跑 38 款游戏，1080p 高画质，取各款游戏平均帧率的几何平均。270K Plus 在支持的游戏里还打开了 Intel Binary Optimization Tool（IBOT）。Intel 报告的提升最高为 15%。
+
+两颗 CPU 的硬件也有差异。270K Plus 比 265K 多了四个 E-Core，CPU 和内存控制器之间的片间互连（Die-to-Die，D2D）频率最多提高 900 MHz，官方支持的 DDR5 速率也从 6400 提到了 7200 MT/s。
+
+[OC3D 的配图](https://media.overclock3d.net/2026/03/Intel-Binary-Optimisation-IBOT-Gains.jpg)把“10–40%”写在了 IBOT 旁边。要是只看图，我会把这个数读成开关 IBOT 的差值。[报道里的游戏对照](https://overclock3d.net/reviews/cpu_mainboard/intel-delivers-a-value-boost-with-its-core-ultra-200s-plus-cpus/)换了处理器，还是没法单独看出 IBOT 的贡献。
 
 ---
 
 ## 二进制优化介入的执行层次
 
-增加核心与缩小制程，不能单独消除异构执行中的资源争用。AI 负载及终端应用对能效的要求，也使软件利用硬件资源的方式成为性能分析的一部分。
+Intel 在[发布材料](https://download.intel.com/newsroom/2026/ClientComputing/Intel-core-ultra-200s-plus.pdf)里用俄罗斯方块解释 IBOT。左右两边的方块一样多，右边摞得更紧。按 Intel 的说法，工具利用编译器和性能分析技术减少执行时的资源争用，用更少的周期完成同样的工作。
 
-Intel 将 IBOT 描述为改善已有二进制执行的软件优化层。下文以 Profiling、指令变换和资源争用为分析框架，讨论其可能的实现条件；这些机制解释不应视为已公开确认的内部实现。[Intel 官方说明](https://www.intel.com/content/www/us/en/support/articles/000102604/processors.html)
+![Intel 用方块的排列示意同样的工作如何占用更少的周期](silicon-roadmap-20260318.png)
 
-与运行前的编译器优化相比，动态二进制优化依据执行情况识别低效代码，再结合 Arrow Lake 微架构调整指令组织。这里区分的是优化所处阶段，具体能力仍应以对应工具版本为准。
+游戏发布前，编译器可以用前一次运行收集的分支计数做反馈优化（PGO）。游戏发布以后，手里只有可执行文件，少了编译时的中间表示，却能直接看到链接器最终把哪几个基本块排在了一起。
+
 ### 表 1：编译期与二进制层优化的比较
 
-| 特性       | 编译器优化             | iBot 底层优化                   |
-| :------- | :---------------- | :-------------------------- |
-| **作用对象** | 源代码（C++/C# ）      | 编译后的二进制文件（.exe / .dll）      |
-| **获取信息** | 静态语法树、数据流分析       | 实际运行时的分析数据 (Profiling Data) |
-| **针对性**  | 针对指令集架构（如 x86-64） | 针对**特定微架构**（如流水线深度解码宽度等）    |
-| **典型手段** | 循环展开、函数内联、寄存器分配   | 代码块重排、去除无效指令、优化指令对齐         |
-| **灵活性**  | 开发者控制，发布后即固定      | 用户侧控制，可针对新发布的 CPU 进行二次优化    |
-
-预期收益来自减少停顿（Stalls），提高单位周期完成的有效工作，而非仅依赖更高时钟频率。
+| 比较项 | 编译器优化 | 二进制优化的可能做法 |
+| :--- | :--- | :--- |
+| 处理对象 | 源码和中间表示 | 可执行文件和动态库里的机器码 |
+| 可用信息 | 类型、数据流、运行剖面 | 指令地址、实际布局、热点采样 |
+| 典型变换 | 循环展开、函数内联、寄存器分配 | 重排基本块、调整热点入口的对齐 |
+| 目标处理器 | 编译时可指定指令集和微架构 | 可对已发布的程序再做针对性调整 |
 
 ---
 
 ## Profiling、指令变换与资源争用
 
-以下三个环节用于分析二进制优化的工程条件，不表示该工具对所有应用持续执行同一套运行时流程。
+假如要我找一处值得改的地方，我会先用性能监控单元（PMU）采样，看看慢帧里时间花在哪段代码上，分支预测失败和缓存未命中又集中在哪儿。
 
-若采用基于性能监控单元（PMU）的 Profiling，可以分析分支预测失败、Cache Miss 等瓶颈并定位代码。其作用是为后续变换提供运行特征，而非直接改变执行资源。
+比如一条条件分支几乎总往同一边跳，可以试着把常走的路径排成顺序执行，把很少走的分支挪远一点。这样一来，同一条指令缓存行里能多放几条接下来要执行的指令。要是热点在等数据缓存未命中的那次读，光改代码布局就帮不上多少忙。
 
-在 Dynamic Transformation 的分析中，内存中二进制序列的替换和数据读取重排，分别对应指令组合与数据供给的适配。变换效果仍取决于目标代码和资源限制。
-
-Contention Reduction 关注不同执行资源间的竞争。分 Tile 结构增加了跨单元访问，减少相关等待是指令组织优化的目标之一。
+取指跟不上、操作数迟迟没到，都可能拉低每周期完成的指令数（IPC）。只看 IPC 分不出这两种情况。上面是我会查的两处，Intel 的方块图没有交代 IBOT 具体采哪些事件，又会改哪些指令。
 
 ---
 
-## D2D 通信与优化开销的资源关系
+## D2D 提频能省掉哪段等待
 
-Core Ultra 200S 采用分 Tile 结构，经 Foveros 3D 封装连接 Compute Tile 与 SoC Tile。前者承担计算，后者承担内存控制，访存因而涉及跨模块通信，与 AMD Chiplet 同样存在分块互连的系统问题。
+Core Ultra 200S 采用分 Tile 结构，Compute Tile 和 SoC Tile 经 Foveros 封装连接。核心要去内存取数，得跨过这段互连，去找 SoC Tile 上的内存控制器。D2D 提频有机会缩短这趟往返。
 
-本文采用的初代 200S 内存延迟比较范围为 80ns–100ns，上一代约 60ns。跨 Tile 通信参与形成延迟，但这些数字不能单独分离 D2D 对总访存时间的贡献。
+有多少等待时间会算进整段程序的耗时，还得看指令之间的依赖。遍历一条链表，读出当前节点的 `next` 才知道下一个地址。交替遍历两条独立的链表，第一条的读请求还没返回，第二条的请求就可以发出去了。
 
-Compute Tile 的 Ring Bus 与 D2D 频率存在同步或比例约束时，D2D 的限制也可能影响环形总线，进一步影响 L3 带宽与响应。该关系应按具体实现理解。
-
-若优化在运行时进行，分析和指令重写本身也消耗带宽。基础互连已经饱和时，优化收益需要扣除这些额外资源成本。
-
-最多 900 MHz 的 D2D 提频，可作为改善通信及预留优化资源的一种解释。但硬件提频与 IBOT 的因果收益，仍需分别测量，不能由两者同时发布直接确定。
-
-更快的跨模块传输可能降低基础等待，并为分析与重写提供额外带宽。实际余量还取决于前台负载对同一互连的占用。
-
-若重排跨片取数相关指令，目标是减少 Architectural Contention，使就绪操作与数据到达时间更匹配。其有效性取决于是否存在可重叠工作。
-
----
-
-<div class="v-figure">
-<svg viewBox="0 0 1000 360" role="img" aria-label="IBOT 机制链"><defs><marker id="sA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#5d7f96"/></marker></defs><text x="25" y="38" font-size="11" fill="#7b8b99" letter-spacing="2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">INTEL IBOT · MECHANISM CHAIN</text><text x="25" y="62" font-size="11" fill="#7b8b99" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">D2D 提频先腾出带宽预算，IBOT 再在二进制层减少指令气泡</text><ellipse cx="109" cy="250" rx="86" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="25,144 185,144 167,126 7,126" fill="#7aa6c6"/><polygon points="25,144 185,144 185,240 25,240" fill="#3f6f96"/><polygon points="185,144 167,126 167,222 185,240" fill="#2b5578"/><line x1="25" y1="144" x2="185" y2="144" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="45" cy="164" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="45" y="168" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">01</text><text x="105" y="188" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">D2D +900MHz</text><text x="105" y="207" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">释放跨 Tile 带宽</text><path d="M189,214 L211,214" fill="none" stroke="#5d7f96" stroke-width="2" marker-end="url(#sA)"/><ellipse cx="299" cy="250" rx="86" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="215,144 375,144 357,126 197,126" fill="#78b7ae"/><polygon points="215,144 375,144 375,240 215,240" fill="#2f7f7a"/><polygon points="375,144 357,126 357,222 375,240" fill="#1f5f5b"/><line x1="215" y1="144" x2="375" y2="144" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="235" cy="164" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="235" y="168" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">02</text><text x="295" y="188" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">PMU Profiling</text><text x="295" y="207" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">定位分支与 Cache 瓶颈</text><path d="M379,214 L401,214" fill="none" stroke="#5d7f96" stroke-width="2" marker-end="url(#sA)"/><ellipse cx="489" cy="250" rx="86" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="405,144 565,144 547,126 387,126" fill="#d2ad72"/><polygon points="405,144 565,144 565,240 405,240" fill="#9a7434"/><polygon points="565,144 547,126 547,222 565,240" fill="#77551f"/><line x1="405" y1="144" x2="565" y2="144" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="425" cy="164" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="425" y="168" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">03</text><text x="485" y="188" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">动态重写</text><text x="485" y="207" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">内存中重排二进制</text><path d="M569,214 L591,214" fill="none" stroke="#5d7f96" stroke-width="2" marker-end="url(#sA)"/><ellipse cx="679" cy="250" rx="86" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="595,144 755,144 737,126 577,126" fill="#8fa7b6"/><polygon points="595,144 755,144 755,240 595,240" fill="#5c7383"/><polygon points="755,144 737,126 737,222 755,240" fill="#455c6c"/><line x1="595" y1="144" x2="755" y2="144" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="615" cy="164" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="615" y="168" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">04</text><text x="675" y="188" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">P/E 调度</text><text x="675" y="207" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">减少切换与争用</text><path d="M759,214 L781,214" fill="none" stroke="#5d7f96" stroke-width="2" marker-end="url(#sA)"/><ellipse cx="869" cy="250" rx="86" ry="12" fill="rgba(25,52,72,.10)"/><polygon points="785,144 945,144 927,126 767,126" fill="#8fc0a9"/><polygon points="785,144 945,144 945,240 785,240" fill="#4f8a6f"/><polygon points="945,144 927,126 927,222 945,240" fill="#356a51"/><line x1="785" y1="144" x2="945" y2="144" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><circle cx="805" cy="164" r="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.35)"/><text x="805" y="168" text-anchor="middle" font-size="9" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">05</text><text x="865" y="188" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">IPC / 1% Low</text><text x="865" y="207" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.80)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">真实帧与执行确定性</text><text x="25" y="330" font-size="10" fill="#7b8b99" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">D2D 提频不是目的，而是为实时优化支付的性能税。</text></svg>
-<p class="v-caption">图 1：二进制优化与互连资源的分析框架。D2D、PMU Profiling 和动态重写之间的关系为机制示意，不代表已公开确认的 IBOT 内部执行流程。</p>
+{% raw %}
+<div class="v-figure v-chart-scroll">
+<div class="v-chart-viewport" tabindex="0" role="region" aria-label="串行与重叠访存的时间示意">
+<svg viewBox="0 0 720 270" role="img" aria-label="同一条链先取 A 再取 A 的后继。两条独立的链可以分别取 A 和 B，两次访存的等待时间部分重叠。"><g class="v-ink" font-size="17"><text x="18" y="34">同一条链</text><text x="18" y="147">两条独立的链</text><text x="596" y="253">时间 →</text></g><g fill="var(--chart-blue)" fill-opacity=".14" stroke="var(--chart-blue)"><rect x="158" y="48" width="242" height="40" rx="5"/><rect x="158" y="128" width="242" height="40" rx="5"/></g><g fill="var(--chart-teal)" fill-opacity=".14" stroke="var(--chart-teal)"><rect x="407" y="48" width="242" height="40" rx="5"/><rect x="215" y="176" width="242" height="40" rx="5"/></g><g class="v-ink" font-size="17" text-anchor="middle"><text x="279" y="74">读 A</text><text x="528" y="74">读 A 的后继</text><text x="279" y="154">读 A</text><text x="336" y="202">读 B</text></g><path d="M400 34V108M158 231H670" stroke="var(--text-muted)" fill="none" stroke-dasharray="5 4"/><text class="v-sub" x="413" y="32" font-size="15">拿到 next</text></svg>
 </div>
+<p class="v-caption">图 1｜假设每次访存一样慢。下半行的两次等待有一段重叠，单次访存的延迟没变。方框长度仅示意。</p>
+</div>
+{% endraw %}
 
-## 性能评价的负载与计时口径
+假设图中每次读从发出请求到数据返回都要 `L` 个周期。沿同一条链读，第一次返回后立刻发出第二次请求，两次合计 `2L`。换成两条独立的链，第二次请求晚 `d` 个周期发出，若 `d < L`，从第一次发出到两次都返回只用 `L + d` 个周期。重排指令可以让第二次读早些发出，D2D 提频则可能缩短 `L` 里花在片间传输上的那一段。
 
-评价应区分帧时间、有效 IPC 与总体吞吐，而非将机制解释直接视为已实现收益。
+那 900 MHz 又能多给多少带宽？把通路位宽、每周期传输次数和增加的频率相乘，算出的是理论带宽的增量。要估计还有多少余量，得测游戏本身的流量。至于分析和改写指令的开销，还得先弄清哪些工作在运行时做，其中有多少请求要跨 Tile。
+
+## 我会怎么测
 
 ### 游戏
 
-[![](https://media.overclock3d.net/2026/03/Intel-Binary-Optimisation-IBOT-Gains.jpg)](https://media.overclock3d.net/2026/03/Intel-Binary-Optimisation-IBOT-Gains.jpg)
-这里关注旧架构游戏、单核效率敏感任务及 Switch/PS5 移植作。1% Low FPS 可用于观察低帧区间，但改善幅度需要对应具体负载、版本与测量条件。
+[Intel 的说明](https://www.intel.com/content/www/us/en/support/articles/000102604/processors.html)里，IBOT 的开关在 Intel Application Optimization（APO）的高级模式下。先挑一款在这台机器上能单独切换 IBOT 的游戏。固定游戏版本、内存设置、画质和 APO 的其他选项，关掉帧生成，开、关 IBOT 各重复跑几遍同一段场景。
 
-DLSS、FSR 的 Frame Generation 和 Upscaling 处理呈现效率；本文更关注 CPU 原生计算的完成时间。这是评价目标的选择，不能仅由显示帧数推断指令执行改善。
+我想先看原生帧的耗时分布，再看平均 FPS 和 1% Low。帧生成能增加屏幕上显示的帧数，我关心的是游戏线程算完原来那一帧花了多久。要是两次都在同一个场景掉帧，就把这几帧的 CPU 采样拿出来对照。
 
-IBOT 所讨论的二进制执行优化，不通过增加生成帧或省略原有必要计算来改变呈现数量。
+这样测，D2D 频率始终是同一个设置。要单独量出那 900 MHz 的贡献，还得固定 IBOT 和内存参数，只改 D2D 频率。
 
-旧作或移植程序可能未充分适配异构核心，形成无效周期。二进制重排的目标是减少相应停顿，但不能据此认定所有卡顿均来自同一原因。
+### 编译和工程加载
 
-帧生成不能直接消除底层计算等待。若指令优化有效，应体现为原生帧完成时间和响应的改善，其幅度应与呈现端技术分开评估。
+编译代码和加载大型工程都不在这份游戏支持列表里。我对这两类负载感兴趣，主要想知道长时间停顿出在哪儿。
 
----
-
-### 专业负载
-
-生产力分析则需要区分 P-Core/E-Core 迁移与跨 Tile 访存对吞吐波动的影响。
-
-代码编译和大型工程加载可能频繁迁移核心；微架构差异与流水线清空可能增加切换成本。据此可以讨论指令预对齐的优化目标，是否降低实际迁移抖动仍需测量。
-
-预取和重排序可以尝试用独立工作覆盖 D2D 等待，但收益受到依赖关系和数据到达时间限制，不能将跨 Tile 延迟视为已被消除。
-
-对于未适配异构架构的旧软件，二进制优化提供运行平台相关的执行调整。能否接近原生优化效果，需要与具体实现比较。
-
----
-
-## 结论：区分资源改善、机制解释与实测收益
-
-Core Ultra 200S PLUS 将 D2D 频率调整与二进制优化同时引入，分别涉及数据供给和程序执行组织。
-
-两者可能作用于不同等待来源，但总体性能取决于负载原有瓶颈、优化开销及资源竞争，不能仅由参数增加推导。
-
-游戏场景应检查 1% Low FPS 与原生帧响应，专业负载则检查吞吐和执行波动；相应对照需要保持输入、版本和计时边界一致。
-
-硬件参数的变化与特定负载的收益需要分别报告；机制分析用于提出可检验的解释，不能替代开关优化前后的对照测量。
-
-![](silicon-roadmap-20260318-2.png)
+编译时我会固定源码、并行度和缓存状态，先量整次构建花了多久。遇到某个编译任务特别慢，就把它的运行时间线和 P-Core、E-Core 之间的线程迁移记录对起来。加载大型工程时，我会先把等磁盘的时间分出去，再看 CPU 上的停顿。
