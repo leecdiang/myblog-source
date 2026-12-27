@@ -20,6 +20,6 @@
   <path d="M 49 55 L 458 175" fill="none" stroke="var(--chart-teal, #2b7975)" stroke-width="3.5" opacity="1"/>
   <circle cx="49" cy="55" r="5" fill="var(--chart-teal, #2b7975)" stroke="var(--paper, #fff)" stroke-width="1.4"/>
   <circle cx="321.67" cy="135" r="5" fill="var(--chart-teal, #2b7975)" stroke="var(--paper, #fff)" stroke-width="1.4"/>
-  <text x="164" y="69" font-size="18" font-weight="540" text-anchor="start" fill="var(--ink, #293441)">Assumed exponent  −¼</text>
+  <text x="458" y="46" font-size="18" font-weight="540" text-anchor="end" fill="var(--ink, #293441)">Assumed exponent  −¼</text>
   <text x="245" y="276" font-size="19" font-weight="620" text-anchor="middle" fill="var(--heading, #102b56)">Relative training compute   C / C₀</text>
 </svg>

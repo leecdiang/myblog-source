@@ -111,7 +111,7 @@ d.text(30,439,'缓冲占用',20,INK,weight=600)
 d.rect(160,418,630,54,rx=5)
 d.rect(160,418,400,54,fill=BLUE,stroke=BLUE,rx=4,opacity=.14)
 d.rect(560,418,230,54,fill=AMBER,stroke=AMBER,rx=4,opacity=.15)
-d.text(360,452,'已占用 / 常规缓冲',19,BLUE,'middle');d.text(675,452,'headroom',20,AMBER,'middle')
+d.text(295,452,'已占用 / 常规缓冲',19,BLUE,'middle');d.text(675,452,'headroom',20,AMBER,'middle')
 d.line(430,409,430,481,TEAL);d.line(560,409,560,481,RED);d.text(430,510,'XON',18,TEAL,'middle');d.text(560,510,'XOFF',18,RED,'middle');d.text(790,510,'容量边界',18,SUB,'middle')
 d.text(450,550,'缓冲分区示意。占用量降到较低的 XON 阈值时，通知上游恢复发送。',17,SUB,'middle')
 d.save()
@@ -138,8 +138,8 @@ for r,c,dash in [(100,TEAL,'2 5'),(200,AMBER,'8 5'),(400,BLUE,''),(800,RED,'12 4
     d.path(f'M{X(0)} {Y(0)}L{X(4)} {Y(r*4*125/1024)}',c,3,dash)
     d.text(735,Y(r*4*125/1024)+6,f'{r} Gb/s',19,c)
 h=400*2*125/1024
-d.circle(X(2),Y(h),6,BLUE);d.path(f'M{X(2)} {Y(h)-8}V{Y(h)-69}H{X(2)+175}',BLUE,1.5)
-d.text(X(2)+10,Y(h)-82,'2 μs → 97.7 KiB',19,BLUE,weight=600)
+d.circle(X(2),Y(h),6,BLUE);d.path(f'M{X(2)} {Y(h)-8}V{Y(h)-60}H{X(2)+195}',BLUE,1.5)
+d.text(X(2)+42,Y(h)-70,'2 μs → 97.7 KiB',19,BLUE,weight=600)
 d.save()
 
 # 5. Victim flow and backpressure propagation.
@@ -166,7 +166,7 @@ for x,t,sub,c in [(140,'发送端 RP','Reaction Point',BLUE),(450,'交换机 CP'
     d.text(x,122,t,22,c,'middle',600);d.text(x,149,sub,17,SUB,'middle');d.line(x,167,x,495,DIV,2,'6 6')
 d.arrow(148,207,442,238,BLUE);d.text(290,199,'① 发送 RoCEv2 数据',18,BLUE,'middle')
 d.rect(362,248,176,54,stroke=AMBER);d.text(450,281,'② 拥塞时标 CE',18,AMBER,'middle')
-d.arrow(458,315,752,345,TEAL);d.text(620,306,'③ 带标记的数据继续前进',18,TEAL,'middle')
+d.arrow(458,315,752,345,TEAL);d.text(650,303,'③ 转发带 CE 标记的包',18,TEAL,'middle')
 d.arrow(752,385,148,430,RED);d.text(445,384,'④ 接收端返回 CNP（可限制反馈频率）',19,RED,'middle')
 d.rect(42,449,196,57,stroke=BLUE);d.text(140,484,'⑤ 更新发送速率',19,BLUE,'middle')
 d.text(450,547,'PFC 不在这条端到端反馈链里；它可以作为独立的逐跳保护机制同时运行。',17,SUB,'middle')
@@ -217,7 +217,7 @@ d.text(90,112,'发送速率上界 / Gb/s',19,SUB);d.text(440,516,'额度循环�
 d.line(90,Y(400),790,Y(400),AMBER,2,'9 5');d.text(794,Y(400)+6,'400G',17,AMBER)
 pts=' '.join(('M' if i==0 else 'L')+f'{X(row["return_delay_us"]):.3f} {Y(row["upper_bound_gbps"]):.3f}' for i,row in enumerate(credits))
 d.path(pts,BLUE,3)
-for t,r,label,offx,offy in [(2,400,'2 μs：仍受链路限速',25,53),(4,262.144,'4 μs：262.1 Gb/s',30,-23)]:
+for t,r,label,offx,offy in [(2,400,'2 μs：仍受链路限速',-154,47),(4,262.144,'4 μs：262.1 Gb/s',30,-34)]:
     d.circle(X(t),Y(r),6,BLUE);d.text(X(t)+offx,Y(r)+offy,label,19,BLUE)
 d.save()
 
@@ -243,7 +243,7 @@ d=Diagram('fig11_receiver_resources','接收端资源不足，也有不同的含
 d.rect(30,116,400,378,stroke=BLUE);d.rect(470,116,400,378,stroke=TEAL)
 d.text(230,152,'TCP：两道窗口约束',22,BLUE,'middle',600)
 for y,name,val,w,c in [(197,'rwnd',64,75,BLUE),(272,'cwnd',256,300,TEAL)]:
-    d.text(55,y,name,20,INK);d.rect(75,y+15,300,25,rx=3);d.rect(75,y+15,w,25,rx=3,fill=c,stroke=c,opacity=.25);d.text(390,y+35,f'{val}',17,c,'end')
+    d.text(55,y,name,20,INK);d.rect(75,y+15,300,25,rx=3);d.rect(75,y+15,w,25,rx=3,fill=c,stroke=c,opacity=.25);d.text(385,y+35,f'{val}',17,c)
 d.lines(230,365,['单位：KiB','有效窗口 = min(64, 256) = 64','已在途 48，新增余量 16'],18,SUB,'middle',32)
 d.text(670,152,'RC RDMA：接收 WQE',22,TEAL,'middle',600)
 d.box(510,180,320,82,'SEND / WRITE_WITH_IMM',[],TEAL)
