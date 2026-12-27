@@ -87,13 +87,13 @@ In the joint readout we use the log probabilities of the four option labels. In 
 
 The diagonal in the opening example changes two things at once. To isolate how the choice of channel changes the gain, we score both endpoints under both channels and subtract the gains.
 
-$$
+{% raw %}<div>$$
 \begin{aligned}
-\Omega &= G^{\rho_1} - G^{\rho_0} \\
-&= [F_{\rho_1}(x^+) - F_{\rho_1}(x^-)] \\
-&\quad - [F_{\rho_0}(x^+) - F_{\rho_0}(x^-)].
+\Omega &amp;= G^{\rho_1} - G^{\rho_0} \\
+&amp;= [F_{\rho_1}(x^+) - F_{\rho_1}(x^-)] \\
+&amp;\quad - [F_{\rho_0}(x^+) - F_{\rho_0}(x^-)].
 \end{aligned}
-$$
+$$</div>{% endraw %}
 
 Any constant offset within a channel cancels in the first subtraction. With the direct channel as the reference, the interaction in our example is −0.4 − (+0.6) = −1.0. Leave out any of the four scores and we need an extra assumption to compute it.
 

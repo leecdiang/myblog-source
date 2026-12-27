@@ -104,11 +104,15 @@ $$
 
 这里 $P$ 是单卡运行时间中可并行的比例，$N$ 是卡数。固定总工作量，设单卡耗时为 $T_1$。如果可并行部分能均摊到各卡，串行部分仍要花 $(1-P)T_1$。训练时还会多出一些随卡数变化的等待。
 
-$$
-S(N)\approx\frac{T_1}{(1-P)T_1+\frac{PT_1}{N}+T_{\mathrm{comm}}(N)+T_{\mathrm{sync}}(N)+T_{\mathrm{imbalance}}(N)}
-$$
+{% raw %}<div>$$
+\begin{aligned}
+S(N)&amp;\approx\frac{T_1}{(1-P)T_1+\frac{PT_1}{N}+W(N)}\\[4pt]
+W(N)&amp;=T_{\mathrm{comm}}(N)+T_{\mathrm{sync}}(N)\\
+&amp;\quad+T_{\mathrm{imbalance}}(N)
+\end{aligned}
+$$</div>{% endraw %}
 
-最后三项分别记扩展到 $N$ 张卡后，通信、同步和负载不均给关键路径增加的时间。比如有张卡晚交了梯度，其他卡在 AllReduce 里等它，这段时间如果已经记在负载不均里，就别再算一次通信。
+这里把额外的等待时间记作 $W(N)$，分成通信、同步和负载不均三项，只算落在关键路径上的部分。比如有张卡晚交了梯度，其他卡在 AllReduce 里等它，这段时间如果已经记在负载不均里，就别再算一次通信。
 
 这时可以检查扩展效率（Scaling Efficiency）：
 
