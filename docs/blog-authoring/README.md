@@ -14,6 +14,10 @@
 - 新版站点视觉变量：`source/css/studio.css`；NexT 现行实现：`themes/next/`。
 - 用户可见图标：使用仓库现有 Font Awesome 资产（`theme-assets/fontawesome/`），复用 `glass-pill`，**不要再引入一套新的图标库**。
 
+## 逐篇改稿记录
+
+[2026-12-27 · 26 篇博文改稿笔记](EDITORIAL-REVIEW-2026-12-27.md) 按发表日期列出建议，附原文、行号、试写段落和六篇参考博文。
+
 ## 原始包的固定来源（归档，不当作部署工作树）
 
 - ChatGPT Library `/blog-writing-ui-guide-for-ai-2026-11-05.zip`（原始写作规范 + UI Kit 副本）。
