@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一条 x86-64 内存加法按顺序编码为 48、83、07、01，合计四字节。" viewBox="0 0 800 445">
+<text x="26" y="37" font-size="22" class="v-ink" text-anchor="start" font-weight="650">一条 64 位内存加法，里面藏着什么？</text>
+<text x="26" y="63" font-size="16" class="v-sub" text-anchor="start">在 64 位模式下，把 RDI 指向的 64 位整数加一。</text>
+<rect x="24" y="96" width="171" height="124" rx="3" fill="var(--surface-card)" stroke="var(--v-axis)" stroke-width="1.6"/>
+<text x="109.5" y="136" font-size="30" class="v-ink" text-anchor="middle" font-weight="650">48</text>
+<text x="109.5" y="168" font-size="16" class="v-sub" text-anchor="middle">REX.W</text>
+<text x="109.5" y="198" font-size="16" class="v-sub" text-anchor="middle">操作数 64 bit</text>
+<rect x="220" y="96" width="171" height="124" rx="3" fill="var(--surface-card)" stroke="var(--v-axis)" stroke-width="1.6"/>
+<text x="305.5" y="136" font-size="30" class="v-ink" text-anchor="middle" font-weight="650">83</text>
+<text x="305.5" y="168" font-size="16" class="v-sub" text-anchor="middle">Opcode</text>
+<text x="305.5" y="198" font-size="16" class="v-sub" text-anchor="middle">组操作码</text>
+<rect x="416" y="96" width="171" height="124" rx="3" fill="var(--surface-card)" stroke="var(--v-axis)" stroke-width="1.6"/>
+<text x="501.5" y="136" font-size="30" class="v-ink" text-anchor="middle" font-weight="650">07</text>
+<text x="501.5" y="168" font-size="16" class="v-sub" text-anchor="middle">ModR/M</text>
+<text x="501.5" y="198" font-size="16" class="v-sub" text-anchor="middle">[rdi] 与 ADD</text>
+<rect x="612" y="96" width="171" height="124" rx="3" fill="var(--v-soft-blue)" stroke="var(--v-axis)" stroke-width="1.6"/>
+<text x="697.5" y="136" font-size="30" class="v-ink" text-anchor="middle" font-weight="650">01</text>
+<text x="697.5" y="168" font-size="16" class="v-sub" text-anchor="middle">imm8</text>
+<text x="697.5" y="198" font-size="16" class="v-sub" text-anchor="middle">立即数 +1</text>
+<text x="25" y="259" font-size="20" class="v-ink" text-anchor="start" font-weight="600">ADD QWORD PTR [RDI], 1</text>
+<text x="25" y="291" font-size="16" class="v-sub" text-anchor="start">机器码 48 83 07 01 · 共 4 字节</text>
+<path d="M25 320 H772" stroke="var(--divider)" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="25" y="359" font-size="16" class="v-ink" text-anchor="start">其他指令可能用到的字段</text>
+<text x="25" y="386" font-size="16" class="v-sub" text-anchor="start">Legacy prefix / REX2 / VEX / EVEX · ModR/M · SIB · displacement · immediate</text>
+<text x="25" y="418" font-size="16" class="v-sub" text-anchor="start">字段是否存在、占几字节，取决于具体指令、寻址方式和模式。</text>
+</svg>

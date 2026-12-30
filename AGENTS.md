@@ -23,6 +23,7 @@ Hexo 博客。唯一有效项目根目录：`/Users/lee/myblog`。实际地址�
 
 - 正式博文完成后使用当前可用的 `humanizer` 技能；保留事实、数字、公式、引用与证据边界，不编造作者经历。
 - 新博文开头加入与内容相称的 `note primary` 简介；图表与链接复用现有 UI，详见维护文档。
+- 作图前按 `source/_visuals/README.md` 选型。`source/_visuals/templates/` 有机制图、统计图和原生表格。用 `node tools/preview-visuals.cjs > /tmp/blog-figures.html` 查看离线样张。复用时换用真实依据，保留有效分母、失败和反例。生成站点后跑 `npm run check:visuals`，在实际页面核对深浅色和窄屏滚动。
 
 ## 结构速览
 

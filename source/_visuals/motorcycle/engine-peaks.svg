@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 399" role="img" aria-label="2024 年全功率版参数。698 Mono 与 CB650R 的峰值扭矩都是 63 N·m，峰值功率分别是 57 与 70 kW。">
+<text x="12" y="28" fill="var(--ink)" text-anchor="start" font-size="21" font-weight="650">峰值扭矩同为 63 N·m，峰值功率也相同吗？</text>
+<text x="12" y="78" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">车型</text>
+<text x="12" y="118" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">698 Mono · 1 缸</text>
+<path d="M12 138H728" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="12" y="172" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">MT-07 · 2 缸</text>
+<path d="M12 192H728" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="12" y="226" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">Trident 660 · 3 缸</text>
+<path d="M12 246H728" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="12" y="280" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">CB650R · 4 缸</text>
+<path d="M12 300H728" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="169" y="78" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">峰值扭矩（N·m）</text>
+<path d="M169 91V308" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="169" y="332" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">0</text>
+<path d="M217.75 91V308" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="217.75" y="332" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">20</text>
+<path d="M266.5 91V308" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="266.5" y="332" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">40</text>
+<path d="M315.25 91V308" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="315.25" y="332" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">60</text>
+<path d="M364 91V308" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="364" y="332" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">80</text>
+<rect x="169" y="105" width="153.562" height="14" fill="var(--chart-blue)"/>
+<text x="433" y="118" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">63</text>
+<rect x="169" y="159" width="163.312" height="14" fill="var(--chart-blue)"/>
+<text x="433" y="172" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">67</text>
+<rect x="169" y="213" width="156" height="14" fill="var(--chart-blue)"/>
+<text x="433" y="226" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">64</text>
+<rect x="169" y="267" width="153.562" height="14" fill="var(--chart-blue)"/>
+<text x="433" y="280" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">63</text>
+<text x="456" y="78" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">峰值功率（kW）</text>
+<path d="M456 91V308" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="456" y="332" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">0</text>
+<path d="M504.75 91V308" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="504.75" y="332" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">20</text>
+<path d="M553.5 91V308" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="553.5" y="332" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">40</text>
+<path d="M602.25 91V308" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="602.25" y="332" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">60</text>
+<path d="M651 91V308" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="651" y="332" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">80</text>
+<rect x="456" y="105" width="138.938" height="14" fill="var(--chart-teal)"/>
+<text x="720" y="118" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">57</text>
+<rect x="456" y="159" width="131.625" height="14" fill="var(--chart-teal)"/>
+<text x="720" y="172" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">54</text>
+<rect x="456" y="213" width="146.25" height="14" fill="var(--chart-teal)"/>
+<text x="720" y="226" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">60</text>
+<rect x="456" y="267" width="170.625" height="14" fill="var(--chart-teal)"/>
+<text x="720" y="280" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">70</text>
+<text x="12" y="376" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">左右两列的单位不同。两项峰值通常出现在不同转速，不能把它们当成同一工作点。</text>
+</svg>

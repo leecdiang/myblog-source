@@ -9,6 +9,7 @@
     "clean": "hexo clean",
     "deploy": "hexo deploy",
     "server": "hexo server --ip 127.0.0.1",
+    "check:visuals": "node tools/check-visuals.cjs",
     "check:content": "python3 tools/check-content-output.py",
     "check:loading": "python3 tools/check-loading-output.py",
     "audit": "npm audit --omit=dev",

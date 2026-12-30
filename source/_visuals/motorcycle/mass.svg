@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 291" role="img" aria-label="峰值功率相差 22.8%。取两辆车满油质量 160 与 205 kg，分别加 85 kg 骑手，功率质量比相差约 3.8%。">
+<text x="12" y="28" fill="var(--ink)" text-anchor="start" font-size="21" font-weight="650">加上车重与骑手，峰值功率相差多少？</text>
+<text x="12" y="78" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">车型</text>
+<text x="12" y="118" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">698 Mono</text>
+<path d="M12 138H728" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="12" y="172" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">CB650R</text>
+<path d="M12 192H728" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="169" y="78" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">峰值功率（kW）</text>
+<path d="M169 91V200" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="169" y="224" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">0</text>
+<path d="M217.75 91V200" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="217.75" y="224" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">20</text>
+<path d="M266.5 91V200" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="266.5" y="224" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">40</text>
+<path d="M315.25 91V200" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="315.25" y="224" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">60</text>
+<path d="M364 91V200" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="364" y="224" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">80</text>
+<rect x="169" y="105" width="138.938" height="14" fill="var(--chart-blue)"/>
+<text x="433" y="118" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">57</text>
+<rect x="169" y="159" width="170.625" height="14" fill="var(--chart-blue)"/>
+<text x="433" y="172" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">70</text>
+<text x="456" y="78" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">功率质量比（kW/kg）</text>
+<path d="M456 91V200" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="456" y="224" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">0</text>
+<path d="M521 91V200" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="521" y="224" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">0.1</text>
+<path d="M586 91V200" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="586" y="224" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">0.2</text>
+<path d="M651 91V200" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="651" y="224" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">0.3</text>
+<rect x="456" y="105" width="151.224" height="14" fill="var(--chart-teal)"/>
+<text x="720" y="118" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">0.233</text>
+<rect x="456" y="159" width="156.897" height="14" fill="var(--chart-teal)"/>
+<text x="720" y="172" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">0.241</text>
+<text x="12" y="268" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">每辆车都加 85 kg 骑手。698 Mono 按满油约 160 kg 估算，CB650R 为 205 kg。</text>
+</svg>

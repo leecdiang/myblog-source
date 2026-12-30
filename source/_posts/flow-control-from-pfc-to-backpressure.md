@@ -41,7 +41,7 @@ mathjax: true
 {% endvisual_svg %}
 
 {% raw %}
-<div class="v-figure"><table class="v-matrix"><thead><tr><th>问题</th><th>控制依据</th><th>典型机制</th></tr></thead><tbody><tr><td>流量控制</td><td>接收资源还能承受多少</td><td>PAUSE / PFC、buffer credit、rwnd</td></tr><tr><td>拥塞控制</td><td>共享网络是否正在积压</td><td>DCQCN、DCTCP、TIMELY、HPCC</td></tr><tr><td>流量整形</td><td>本端设定的速率与突发预算</td><td>Token Bucket、发送 pacing</td></tr></tbody></table><p class="v-caption">表 1｜按主要控制目标分类。pacing 是发包节奏的执行手段，也可以接受拥塞控制器给出的目标速率；三个类别并非互斥的硬件分区。</p></div>
+<div class="v-figure"><table class="v-matrix"><thead><tr><th scope="col">问题</th><th scope="col">控制依据</th><th scope="col">典型机制</th></tr></thead><tbody><tr><th scope="row">流量控制</th><td>接收资源还能承受多少</td><td>PAUSE / PFC、buffer credit、rwnd</td></tr><tr><th scope="row">拥塞控制</th><td>共享网络是否正在积压</td><td>DCQCN、DCTCP、TIMELY、HPCC</td></tr><tr><th scope="row">流量整形</th><td>本端设定的速率与突发预算</td><td>Token Bucket、发送 pacing</td></tr></tbody></table><p class="v-caption">表 1｜按主要控制目标分类。pacing 是发包节奏的执行手段，也可以接受拥塞控制器给出的目标速率；三个类别并非互斥的硬件分区。</p></div>
 {% endraw %}
 
 PAUSE、PFC 让上一跳停发。ECN 标记告诉端点路径上有拥塞，减多少由端点算法决定。固定限速的整形器（shaper）则可以在网络空闲时照样限速。只看发送速率下降，分辨不出是哪一种机制在起作用。<sup class="cite"><a href="#ref-1">[1]</a></sup><sup class="cite"><a href="#ref-6">[6]</a></sup><sup class="cite"><a href="#ref-20">[20]</a></sup>
@@ -82,7 +82,7 @@ H 是预留的字节数，R<sub>in</sub> 是每秒流入这个缓冲区的字节
 400 Gb/s 换算成字节速率是 50 GB/s。假设 T<sub>stop</sub> 为 2 μs，从触发 XOFF 起还要接住 **100,000 B，约 97.7 KiB**，另加上式里的实现裕量。
 
 {% visual_svg flow-control/fig04_headroom_theory %}
-图 4｜理论缓冲需求 H = R × T。两轴均为线性刻度，GB 与 Gb 使用十进制，KiB = 1024 B。假设输入保持标称速率、暂停生效前没有排空，不含额外裕量。<a href="reproduce/headroom_theory.csv">查看各点的计算值（CSV）</a>
+图 4｜400 Gb/s 的输入持续 2 μs，需要预留约 97.7 KiB。理论缓冲需求 H = R × T。两轴均为线性刻度，GB 与 Gb 使用十进制，KiB = 1024 B。假设输入保持标称速率、暂停生效前没有排空，不含额外裕量。<a href="reproduce/headroom_theory.csv">查看各点的计算值（CSV）</a>
 {% endvisual_svg %}
 
 换成开头那两个 400G 输入，假设它们共用一个缓冲池，同时触发暂停，2 μs 后最后一批数据抵达。这期间一共流入 200,000 B。要是 400G 出口一直在发，正好能送走 100,000 B，共享池净增 100,000 B。要是出口也被暂停，就得留出全部 200,000 B。实际配置还要考虑缓冲区的分配粒度和控制帧的排队时间。
@@ -175,7 +175,7 @@ PAUSE 和 PFC 都是先发数据，等接收端快装不下了再叫停。改用
 假设接收端有 8 个等大的缓冲槽，其中 5 个已经占用。此时没有在途数据，双方状态也已同步，发送端手里就有 3 个 credit。每发一份数据，消耗一个 credit。接收端释放槽位并把可用额度反馈回来，发送方才能再次使用它。
 
 {% visual_svg flow-control/fig08_credit_ledger %}
-图 8｜以一个 credit 对应一个固定槽位的教学模型说明空间许可。真实协议可能按字节、块或不同报文类别计数，并通过累计计数更新额度；“返还 credit”不要求逐条发送确认。参考 <a href="#ref-12">[12]</a>、<a href="#ref-13">[13]</a>。
+图 8｜接收端释放了第 5 个槽位，发送端要等更新到达后才能把可用额度从 3 增到 4。这个教学模型假定一个 credit 对应一个固定槽位。真实协议可能按字节、块或不同报文类别计数，并通过累计计数更新额度；“返还 credit”不要求逐条发送确认。参考 <a href="#ref-12">[12]</a>、<a href="#ref-13">[13]</a>。
 {% endvisual_svg %}
 
 回到图 8。接收端又腾出一个槽，现在有 4 个空位。更新还在路上，发送端看到的仍然是 3。反过来，发送端用掉一个 credit，包还没到，接收端也得替它留好那个位置。
@@ -195,7 +195,7 @@ InfiniBand 的数据虚拟通道按链路管理 credit。PCIe 也有接收流控
 前面的 97.7 KiB 是触发 XOFF 后接收端还得留出的缓冲。这里的 128 KiB 决定发送端在等反馈时，最多能先发出去多少字节。
 
 {% visual_svg flow-control/fig09_credit_window %}
-图 9｜128 KiB 循环额度的理论速率上界。沿横轴从 4 μs 往左看，回到 2 μs 时，额度本身允许约 524.3 Gb/s，曲线却停在了 400 Gb/s。两轴均为线性刻度。<a href="reproduce/credit_window_theory.csv">对照限速前后的计算值（CSV）</a>
+图 9｜在 400 Gb/s 链路上，128 KiB 的额度最多能维持约 2.62 μs 的连续线速发送。沿横轴从 4 μs 往左看，回到 2 μs 时，额度本身允许约 524.3 Gb/s，曲线却停在了 400 Gb/s。两轴均为线性刻度。<a href="reproduce/credit_window_theory.csv">对照限速前后的计算值（CSV）</a>
 {% endvisual_svg %}
 
 ### 延伸阅读：跨链路的 credit 控制
@@ -303,13 +303,13 @@ IRN 的作者评估了关掉 PFC 之后的性能。仿真里的网卡支持选�
 假如图 9 那条链路只能跑到 262 Gb/s，我会把 `credit` 耗尽和下一次加回来的时刻标在波形上。要是每发 2.62 μs 就停 1.38 μs，正好可以对照这段空档和额度返回的时间。要是剩下的额度一直够发下一个包，就再看同一时段的 `ready`、队列调度和 PFC 暂停信号。
 
 {% raw %}
-<div class="v-figure"><table class="v-matrix"><thead><tr><th>观察到什么</th><th>优先追问</th><th>一起查什么</th></tr></thead><tbody>
-<tr><td>某优先级暂停时间增加</td><td>哪一跳、哪个池触发 XOFF？</td><td>相邻端口的 PFC 收发计数、缓冲占用</td></tr>
-<tr><td>CNP 或 CE 标记增加</td><td>哪条路径积压，源端降速了吗？</td><td>出口队列长度、源端发送速率</td></tr>
-<tr><td>credit 经常耗尽</td><td>下游未释放，还是更新还在路上？</td><td>下游出队、额度返还和入账时刻</td></tr>
-<tr><td>内部 ready 长时间为低</td><td>从哪个模块开始无法排空？</td><td>各级 FIFO 水位、握手次数</td></tr>
-<tr><td>RNR 重试增加</td><td>哪些操作要消耗接收 WQE？</td><td>接收队列余量、软件补充速度</td></tr>
-<tr><td>吞吐稳定停在某个值</td><td>是否命中 shaper、窗口或处理上限？</td><td>限速值、在途字节数、每拍处理量</td></tr>
+<div class="v-figure"><table class="v-matrix"><thead><tr><th scope="col">观察到什么</th><th scope="col">优先追问</th><th scope="col">一起查什么</th></tr></thead><tbody>
+<tr><th scope="row">某优先级暂停时间增加</th><td>哪一跳、哪个池触发 XOFF？</td><td>相邻端口的 PFC 收发计数、缓冲占用</td></tr>
+<tr><th scope="row">CNP 或 CE 标记增加</th><td>哪条路径积压，源端降速了吗？</td><td>出口队列长度、源端发送速率</td></tr>
+<tr><th scope="row">credit 经常耗尽</th><td>下游未释放，还是更新还在路上？</td><td>下游出队、额度返还和入账时刻</td></tr>
+<tr><th scope="row">内部 ready 长时间为低</th><td>从哪个模块开始无法排空？</td><td>各级 FIFO 水位、握手次数</td></tr>
+<tr><th scope="row">RNR 重试增加</th><td>哪些操作要消耗接收 WQE？</td><td>接收队列余量、软件补充速度</td></tr>
+<tr><th scope="row">吞吐稳定停在某个值</th><td>是否命中 shaper、窗口或处理上限？</td><td>限速值、在途字节数、每拍处理量</td></tr>
 </tbody></table><p class="v-caption">表 2｜排查发送停顿时，把同一时段的信号放在一起看。跨设备比较前，先对齐采样窗口和计数单位。</p></div>
 {% endraw %}
 

@@ -13,7 +13,7 @@ description: Beyond the Clock 博客的 Markdown 写作规范与可用元素速�
 keywords: 写作模板, markdown, hexo, next-theme, tag plugins
 ---
 
-## 维护规范入口（2026-11-01）
+## 维护规范入口
 
 当前部署流程见项目根 `README.md`，图表组件见 `source/_visuals/README.md`。新文章开头复用 `note primary` 简介卡片，资料入口复用 `glass-pill` 图标按钮；图表跟随主题变量，照片保留原色。
 
@@ -264,6 +264,21 @@ INFO  38 files generated in 264 ms
 {% endtabs %}{% endraw %}
 ```
 
+## 科研图与表格
+
+在根目录执行 `node tools/preview-visuals.cjs > /tmp/blog-figures.html`，打开样张选图并复制写法。具体用法见 `source/_visuals/README.md`。模板里的数据仅作演示。
+
+- 比较同一输入的两种做法可用 `mapping`、`timeline`、`trace-diff`。握手、回退和恢复可用 `state-machine`、`recovery`。
+- 配对结果看 `paired` 和 `interval`，时限内的完成比例看 `ecdf`，互不重叠的阶段用 `breakdown`。配置扫描用 `coverage` 和 `frontier`。
+- 查数用 `booktabs.html`，比较多行检查状态用 `matrix.html`。连同外层 `figure` 复制，放在 raw 块里。
+- 独立 SVG 的组名和图名对应 `source/_visuals/<组名>/<图名>.svg`。正文只写下面的标签及图注。示例外的 raw 用来在本模板中显示源码，粘贴到新文章时去掉它。补上真实数据与出处。
+
+```text
+{% raw %}{% visual_svg flow-control/fig10_ready_valid %}
+图 10｜第 2、3 个上升沿，B 在等待。第 4 个沿完成传输。<a href="#ref-15">协议依据</a>
+{% endvisual_svg %}{% endraw %}
+```
+
 ## 5. 流程图 / 序列图 mermaid
 
 ```markdown
@@ -372,4 +387,5 @@ $$
 - [ ] 代码块标识了语言
 - [ ] 专有名词首次出现时写全称
 - [ ] `hexo generate` 无报错
+- [ ] `npm run check:visuals` 通过。图表的来源、单位、基线、有效样本和例外清楚，深浅色及手机滚动已在文章中复核。
 - [ ] `hexo server` 本地预览内容排版正常

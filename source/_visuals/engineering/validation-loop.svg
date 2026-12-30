@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 384" role="img" aria-label="固定设计版本、目标和验收条件。回归失败或超时就携日志返回分析，通过后交给工程师复核和 CI 检查。" font-size="16" fill="var(--text-primary)">
+  <desc>执行前锁定设计和预算。运行结果须独立验证。失败和超时不自动重跑，成功的候选修改仍需复核。</desc>
+  <defs>
+    <marker id="reg-next" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8Z" fill="var(--chart-blue)"/></marker>
+    <marker id="reg-back" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8Z" fill="var(--chart-amber)"/></marker>
+  </defs>
+  <text x="12" y="28" font-size="21" font-weight="650">回归超时，下一步看什么？</text>
+  <text x="12" y="61" fill="var(--text-secondary)">运行前固定设计版本、约束、时间预算和验收条件。</text>
+  <g fill="var(--surface-soft)" stroke="var(--chart-blue)" stroke-width="1.4">
+    <rect x="16" y="103" width="178" height="84" rx="3"/>
+    <rect x="280" y="103" width="178" height="84" rx="3"/>
+    <rect x="544" y="103" width="178" height="84" rx="3"/>
+  </g>
+  <g text-anchor="middle">
+    <g font-size="18" font-weight="600">
+      <text x="105" y="137">Agent 分析</text><text x="369" y="137">EDA 工具执行</text><text x="633" y="137">独立验证</text>
+    </g>
+    <g fill="var(--text-secondary)">
+      <text x="105" y="164">定位问题</text><text x="369" y="164">仿真或综合</text><text x="633" y="164">查报告和退出状态</text>
+      <text x="237" y="133">提交</text><text x="500" y="133">取证</text>
+    </g>
+  </g>
+  <g stroke="var(--chart-blue)" stroke-width="2.2" fill="none" marker-end="url(#reg-next)">
+    <path d="M194 146H278"/><path d="M458 146H542"/>
+  </g>
+  <path d="M588 187V252H105V189" fill="none" stroke="var(--chart-amber)" stroke-width="2.2" stroke-dasharray="7 4" marker-end="url(#reg-back)"/>
+  <text x="342" y="237" fill="var(--chart-amber)" text-anchor="middle" font-weight="600">失败或超时，带着退出状态和日志回查</text>
+  <path d="M673 187V321H497" fill="none" stroke="var(--chart-blue)" stroke-width="2.2" marker-end="url(#reg-next)"/>
+  <text x="655" y="303" text-anchor="end" fill="var(--chart-blue)">通过</text>
+  <text x="480" y="327" text-anchor="end" font-size="18" font-weight="600">复核候选修改</text>
+  <path d="M346 321H240" fill="none" stroke="var(--chart-blue)" stroke-width="2.2" marker-end="url(#reg-next)"/>
+  <text x="221" y="327" text-anchor="end" font-size="18" font-weight="600">CI 检查</text>
+  <text x="480" y="354" text-anchor="end" fill="var(--text-secondary)">工程师确认</text>
+</svg>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 412" role="img" aria-label="合成数据。1、8、64 KiB 的配对平均差依次为 −2、+1、−5 ms。8 KiB 组既有加速也有减速。">
+<text x="12" y="28" text-anchor="start" font-size="21" fill="var(--ink)" font-weight="650">平均耗时降低了吗？同组里有没有反例？</text>
+<text x="12" y="69" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">输入</text>
+<text x="94" y="69" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">完整对</text>
+<text x="257" y="69" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="600">平均耗时（ms）</text>
+<text x="560" y="69" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="600">逐对差值（改动 − 对照，ms）</text>
+<path d="M150 91V287" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="150" y="311" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">0</text>
+<path d="M220 91V287" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="220" y="311" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">10</text>
+<path d="M290 91V287" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="290" y="311" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">20</text>
+<path d="M360 91V287" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="360" y="311" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">30</text>
+<path d="M432 91V287" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="432" y="311" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">−6</text>
+<path d="M482 91V287" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="482" y="311" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">−4</text>
+<path d="M532 91V287" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="532" y="311" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">−2</text>
+<path d="M582 91V287" fill="none" stroke="var(--v-axis)" stroke-width="1.5"/>
+<text x="582" y="311" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">0</text>
+<path d="M632 91V287" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="632" y="311" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">+2</text>
+<path d="M682 91V287" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="682" y="311" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">+4</text>
+<text x="12" y="131" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="400">1 KiB</text>
+<text x="94" y="131" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">4 / 4</text>
+<rect x="208" y="110" width="10" height="10" fill="var(--chart-blue)"/>
+<circle cx="199" cy="137" r="5" fill="var(--chart-teal)"/>
+<g paint-order="stroke" stroke="var(--paper)" stroke-width="4">
+<text x="225" y="120" text-anchor="start" font-size="16" fill="var(--chart-blue)" font-weight="400">9</text>
+<text x="211" y="142" text-anchor="start" font-size="16" fill="var(--chart-teal)" font-weight="400">7</text>
+</g>
+<path d="M482 126H582" fill="none" stroke="var(--chart-teal)" stroke-width="2.5"/>
+<path d="M482 120v12M582 120v12" fill="none" stroke="var(--chart-teal)" stroke-width="1.8"/>
+<circle cx="532" cy="126" r="6" fill="var(--chart-teal)"/>
+<text x="719" y="131" text-anchor="end" font-size="17" fill="var(--chart-teal)" font-weight="650">−2</text>
+<text x="12" y="195" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="400">8 KiB</text>
+<text x="94" y="195" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">4 / 4</text>
+<rect x="264" y="174" width="10" height="10" fill="var(--chart-blue)"/>
+<circle cx="276" cy="201" r="5" fill="var(--chart-teal)"/>
+<g paint-order="stroke" stroke="var(--paper)" stroke-width="4">
+<text x="281" y="184" text-anchor="start" font-size="16" fill="var(--chart-blue)" font-weight="400">17</text>
+<text x="288" y="206" text-anchor="start" font-size="16" fill="var(--chart-teal)" font-weight="400">18</text>
+</g>
+<path d="M532 190H657" fill="none" stroke="var(--chart-amber)" stroke-width="2.5"/>
+<path d="M532 184v12M657 184v12" fill="none" stroke="var(--chart-amber)" stroke-width="1.8"/>
+<circle cx="607" cy="190" r="6" fill="var(--chart-amber)"/>
+<text x="719" y="195" text-anchor="end" font-size="17" fill="var(--chart-amber)" font-weight="650">+1</text>
+<text x="12" y="259" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="400">64 KiB</text>
+<text x="94" y="259" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">3 / 4</text>
+<rect x="313" y="238" width="10" height="10" fill="var(--chart-blue)"/>
+<circle cx="283" cy="265" r="5" fill="var(--chart-teal)"/>
+<g paint-order="stroke" stroke="var(--paper)" stroke-width="4">
+<text x="330" y="248" text-anchor="start" font-size="16" fill="var(--chart-blue)" font-weight="400">24</text>
+<text x="295" y="270" text-anchor="start" font-size="16" fill="var(--chart-teal)" font-weight="400">19</text>
+</g>
+<path d="M432 254H507" fill="none" stroke="var(--chart-teal)" stroke-width="2.5"/>
+<path d="M432 248v12M507 248v12" fill="none" stroke="var(--chart-teal)" stroke-width="1.8"/>
+<circle cx="457" cy="254" r="6" fill="var(--chart-teal)"/>
+<text x="719" y="259" text-anchor="end" font-size="17" fill="var(--chart-teal)" font-weight="650">−5</text>
+<rect x="29" y="345" width="10" height="10" fill="var(--chart-blue)"/>
+<text x="49" y="355" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="400">对照</text>
+<circle cx="127" cy="350" r="5" fill="var(--chart-teal)"/>
+<text x="142" y="355" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="400">改动</text>
+<text x="388" y="355" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">右图的点为均值，横线为最小值至最大值</text>
+<text x="12" y="393" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">合成示例 · 11 / 12 对完整，改动版超时 1 次。差值为正表示变慢。</text>
+</svg>

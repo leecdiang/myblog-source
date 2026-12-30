@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 374" role="img" aria-label="两块数据依次搬运和计算，串行在第 10 拍结束。双缓冲把第二块的搬运与第一块的计算重叠，总耗时 8 拍。" font-size="16" fill="var(--text-primary)">
+  <desc>示意时钟。每次搬运占两拍，计算占三拍。横轴表示从开始起已过的周期数，区间左闭右开。两条路径处理相同的 A、B。</desc>
+  <text x="12" y="28" font-size="21" font-weight="650">搬运 B 能藏在计算 A 的哪一段？</text>
+  <g font-size="17" font-weight="600">
+    <text x="12" y="73">串行</text><text x="12" y="203">双缓冲</text>
+  </g>
+  <g fill="var(--text-secondary)">
+    <text x="35" y="109">搬运</text><text x="35" y="153">计算</text>
+    <text x="35" y="239">搬运</text><text x="35" y="283">计算</text>
+  </g>
+  <g stroke="var(--divider)">
+    <path d="M132 79V311M248 79V311M364 79V311M480 79V311M596 79V311M712 79V311"/>
+    <path d="M12 178H728"/>
+  </g>
+  <g fill="var(--v-soft-blue)" stroke="var(--chart-blue)" stroke-width="1.4">
+    <rect x="132" y="84" width="116" height="38"/><rect x="422" y="84" width="116" height="38"/>
+    <rect x="132" y="214" width="116" height="38"/><rect x="248" y="214" width="116" height="38"/>
+  </g>
+  <g fill="var(--v-soft-teal)" stroke="var(--chart-teal)" stroke-width="1.4">
+    <rect x="248" y="128" width="174" height="38"/><rect x="538" y="128" width="174" height="38"/>
+    <rect x="248" y="258" width="174" height="38"/><rect x="422" y="258" width="174" height="38"/>
+  </g>
+  <g text-anchor="middle" font-weight="600">
+    <text x="190" y="109">A</text><text x="480" y="109">B</text>
+    <text x="335" y="153">A</text><text x="625" y="153">B</text>
+    <text x="190" y="239">A</text><text x="306" y="239">B</text>
+    <text x="335" y="283">A</text><text x="509" y="283">B</text>
+  </g>
+  <path d="M248 208V298M364 208V298M596 248V311M712 122V311" stroke="var(--v-axis)" stroke-dasharray="5 4" fill="none"/>
+  <path d="M248 205v-8H364v8M596 232H712m-116-6v12m116-12v12" fill="none" stroke="var(--chart-amber)" stroke-width="1.8"/>
+  <g fill="var(--chart-amber)" font-weight="600"><text x="376" y="203">重叠 2 拍</text><text x="654" y="219" text-anchor="middle">提前 2 拍</text></g>
+  <path d="M132 311H712" stroke="var(--v-axis)" stroke-width="1.4"/>
+  <g text-anchor="middle" fill="var(--text-secondary)">
+    <text x="132" y="335">0</text><text x="248" y="335">2</text><text x="364" y="335">4</text><text x="480" y="335">6</text><text x="596" y="335">8</text><text x="712" y="335">10</text>
+    <text x="422" y="365">已过周期数（示意）</text>
+  </g>
+</svg>

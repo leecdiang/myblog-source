@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 500" role="img" aria-label="合成示例。11 / 12 对完整，改动版超时 1 次。改动后变快 7 对，持平 1 对，变慢 3 对。">
+<text x="12" y="28" text-anchor="start" font-size="21" fill="var(--ink)" font-weight="650">哪些输入在改动后变慢了？</text>
+<text x="12" y="69" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">改动版耗时（ms）</text>
+<path d="M58 89V419M58 419H388" fill="none" stroke="var(--v-axis)" stroke-width="1"/>
+<text x="58" y="445" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">0</text>
+<text x="43" y="424" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="400">0</text>
+<path d="M113 89V419M58 364H388" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="113" y="445" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">5</text>
+<text x="43" y="369" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="400">5</text>
+<path d="M168 89V419M58 309H388" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="168" y="445" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">10</text>
+<text x="43" y="314" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="400">10</text>
+<path d="M223 89V419M58 254H388" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="223" y="445" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">15</text>
+<text x="43" y="259" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="400">15</text>
+<path d="M278 89V419M58 199H388" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="278" y="445" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">20</text>
+<text x="43" y="204" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="400">20</text>
+<path d="M333 89V419M58 144H388" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="333" y="445" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">25</text>
+<text x="43" y="149" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="400">25</text>
+<path d="M388 89V419M58 89H388" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="388" y="445" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">30</text>
+<text x="43" y="94" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="400">30</text>
+<path d="M58 419L388 89" fill="none" stroke="var(--v-axis)" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="223" y="478" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">对照耗时（ms）</text>
+<text x="440" y="118" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="600">每个点是一对相同输入</text>
+<text x="440" y="148" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">虚线上方表示改动后更慢。</text>
+<circle cx="124" cy="375" r="6" fill="var(--chart-teal)"/>
+<circle cx="146" cy="353" r="6" fill="var(--chart-teal)"/>
+<rect x="162" y="303" width="12" height="12" fill="var(--chart-blue)"/>
+<circle cx="190" cy="331" r="6" fill="var(--chart-teal)"/>
+<circle cx="212" cy="287" r="6" fill="var(--chart-teal)"/>
+<path d="M234 225l7 13h-14Z" fill="var(--chart-amber)"/>
+<path d="M256 192l7 13h-14Z" fill="var(--chart-amber)"/>
+<path d="M278 159l7 13h-14Z" fill="var(--chart-amber)"/>
+<circle cx="300" cy="243" r="6" fill="var(--chart-teal)"/>
+<circle cx="322" cy="221" r="6" fill="var(--chart-teal)"/>
+<circle cx="344" cy="166" r="6" fill="var(--chart-teal)"/>
+<circle cx="448" cy="198" r="6" fill="var(--chart-teal)"/>
+<text x="470" y="203" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="400">变快</text>
+<text x="661" y="203" text-anchor="end" font-size="18" fill="var(--chart-teal)" font-weight="650">7 / 11</text>
+<rect x="442" y="234" width="12" height="12" fill="var(--chart-blue)"/>
+<text x="470" y="245" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="400">相同</text>
+<text x="661" y="245" text-anchor="end" font-size="18" fill="var(--chart-blue)" font-weight="650">1 / 11</text>
+<path d="M448 275l7 13h-14Z" fill="var(--chart-amber)"/>
+<text x="470" y="287" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="400">变慢</text>
+<text x="661" y="287" text-anchor="end" font-size="18" fill="var(--chart-amber)" font-weight="650">3 / 11</text>
+<path d="M440 318H695" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="440" y="356" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="600">完整配对 11 / 12</text>
+<text x="440" y="386" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">另有一对的改动版超时。</text>
+<text x="440" y="416" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">它没有可比较的完成时间。</text>
+</svg>

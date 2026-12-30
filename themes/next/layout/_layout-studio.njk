@@ -53,7 +53,7 @@
   {{ partial('_third-party/analytics/index.njk', {}, {cache: theme.cache.enable}) }}
   {% if rich_content and studio_has_math(page) %}{{ next_data('enableMath', true) }}{%- include '_third-party/math/mathjax.njk' -%}{% endif %}
   {% if page.content and 'mermaid' in page.content %}{%- include '_third-party/tags/mermaid-studio.njk' -%}{% endif %}
-  {% if page.content and 'v-chart-viewport' in page.content %}<script defer src="/js/visual-diagrams.js"></script>{% endif %}
+  {% if page.content and ('v-chart-viewport' in page.content or 'arch-plot-wrap' in page.content) %}<script defer src="/js/visual-diagrams.js?v=20261229-figures"></script>{% endif %}
   <script defer src="{{ studio_asset('core') }}"></script>
   {% if page.path === 'links/index.html' or page.path === 'about/index.html' %}<script defer src="{{ studio_asset('orrery') }}"></script>{% endif %}
   {% if page.layout === 'homepage' %}<link rel="preload" as="image" href="/images/home-portrait-1280.webp" imagesrcset="/images/home-portrait-640.webp 640w, /images/home-portrait-1280.webp 1280w, /images/home-portrait-1920.webp 1920w" media="not all and (max-width:700px) and (max-aspect-ratio:3/4)" imagesizes="(max-width:700px) and (orientation:portrait) max(100vw, 816px, 151svh), (max-width: 700px) calc(151svh - 193px), (max-width: 1000px) 50vw, 560px">{% endif %}

@@ -1,10 +1,16 @@
-<div class="v-figure">
-<table class="v-matrix">
-<thead><tr><th>维度</th><th>方案 A</th><th>方案 B</th><th>方案 C</th></tr></thead>
-<tbody>
-<tr><td>生态成熟度</td><td class="lv4">高</td><td class="lv1">有限</td><td class="lv2">建设中</td></tr>
-<tr><td>可靠性思路</td><td class="lv3">强无损</td><td class="lv3">端点保证</td><td class="lv4">容损恢复</td></tr>
-</tbody>
-</table>
-<p class="v-caption">图 1：矩阵示例。lv0–lv4 表示从弱到强。</p>
-</div>
+<figure class="v-figure">
+  <div class="table-container" role="region" aria-label="三种队列深度的检查进度" tabindex="0">
+    <table class="v-matrix">
+      <caption>在各个队列深度下，完成了多少项检查？</caption>
+      <thead>
+        <tr><th scope="col">队列深度</th><th scope="col">正常收发</th><th scope="col">连续背压</th><th scope="col">复位恢复</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">2</th><td class="lv4">4 / 4</td><td class="lv3">3 / 4</td><td class="lv1">1 / 4</td></tr>
+        <tr><th scope="row">4</th><td class="lv4">4 / 4</td><td class="lv2">2 / 4</td><td class="lv0">0 / 4</td></tr>
+        <tr><th scope="row">8</th><td class="lv3">3 / 4</td><td class="lv2">2 / 4</td><td>未安排</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figcaption class="v-caption">合成示例｜深度为 4 时，复位恢复的四项检查都未完成。底色对应完成数 0–4，未安排的格子没有分母。完成数不能用作通过数。</figcaption>
+</figure>

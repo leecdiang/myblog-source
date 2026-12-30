@@ -1,299 +1,269 @@
-<svg role="img" aria-label="同一简化模型下，总输出吞吐随批量增加，而每条序列的解码速率下降；长上下文进一步增加 KV 读取。" xmlns:xlink="http://www.w3.org/1999/xlink" width="877.95875pt" height="412.757812pt" viewBox="0 0 877.95875 412.757812" xmlns="http://www.w3.org/2000/svg" version="1.1"><defs><style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style></defs><g id="fig05_batching-figure_1"><g id="fig05_batching-patch_1"><path d="M 0 412.757812 
-L 877.95875 412.757812 
-L 877.95875 0 
-L 0 0 
+<svg role="img" style="--v-min:700px" aria-label="同一简化模型下，总输出吞吐随批量增加，而每条序列的解码速率下降；长上下文进一步增加 KV 读取。" stroke-linejoin="round" stroke-linecap="butt" xmlns:xlink="http://www.w3.org/1999/xlink" width="801.179754pt" height="429.977344pt" viewBox="0 0 801.179754 429.977344" xmlns="http://www.w3.org/2000/svg" version="1.1"><defs></defs><g id="fig05_batching-figure_1"><g id="fig05_batching-patch_1"><path d="M 0 429.977344
+L 801.179754 429.977344
+L 801.179754 0
+L 0 0
 z
-" style="fill: var(--surface-card)"/></g><g id="fig05_batching-axes_1"><g id="fig05_batching-patch_2"><path d="M 66.44875 307.941812 
-L 435.96875 307.941812 
-L 435.96875 32.477812 
-L 66.44875 32.477812 
+" style="fill: var(--surface-card)"/></g><g id="fig05_batching-axes_1"><g id="fig05_batching-patch_2"><path d="M 75.019375 312.805344
+L 394.109754 312.805344
+L 394.109754 34.757344
+L 75.019375 34.757344
 z
-" style="fill: var(--surface-card)"/></g><g id="fig05_batching-matplotlib.axis_1"><g id="fig05_batching-xtick_1"><g id="fig05_batching-line2d_1"><path d="M 121.73127 307.941812 
-L 121.73127 32.477812 
-" clip-path="url(#fig05_batching-pa0f17cd56d)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_2"><defs><path id="fig05_batching-mefd133d758" d="M 0 0 
-L 0 3.5 
-" style="stroke: var(--text-primary); stroke-width: 0.8"/></defs><g><use xlink:href="#fig05_batching-mefd133d758" x="121.73127" y="307.941812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_1"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="121.73127" y="323.300094" transform="rotate(-0 121.73127 323.300094)">20</text></g></g><g id="fig05_batching-xtick_2"><g id="fig05_batching-line2d_3"><path d="M 179.923396 307.941812 
-L 179.923396 32.477812 
-" clip-path="url(#fig05_batching-pa0f17cd56d)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_4"><g><use xlink:href="#fig05_batching-mefd133d758" x="179.923396" y="307.941812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_2"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="179.923396" y="323.300094" transform="rotate(-0 179.923396 323.300094)">40</text></g></g><g id="fig05_batching-xtick_3"><g id="fig05_batching-line2d_5"><path d="M 238.115522 307.941812 
-L 238.115522 32.477812 
-" clip-path="url(#fig05_batching-pa0f17cd56d)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_6"><g><use xlink:href="#fig05_batching-mefd133d758" x="238.115522" y="307.941812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_3"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="238.115522" y="323.300094" transform="rotate(-0 238.115522 323.300094)">60</text></g></g><g id="fig05_batching-xtick_4"><g id="fig05_batching-line2d_7"><path d="M 296.307648 307.941812 
-L 296.307648 32.477812 
-" clip-path="url(#fig05_batching-pa0f17cd56d)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_8"><g><use xlink:href="#fig05_batching-mefd133d758" x="296.307648" y="307.941812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_4"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="296.307648" y="323.300094" transform="rotate(-0 296.307648 323.300094)">80</text></g></g><g id="fig05_batching-xtick_5"><g id="fig05_batching-line2d_9"><path d="M 354.499774 307.941812 
-L 354.499774 32.477812 
-" clip-path="url(#fig05_batching-pa0f17cd56d)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_10"><g><use xlink:href="#fig05_batching-mefd133d758" x="354.499774" y="307.941812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_5"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="354.499774" y="323.300094" transform="rotate(-0 354.499774 323.300094)">100</text></g></g><g id="fig05_batching-xtick_6"><g id="fig05_batching-line2d_11"><path d="M 412.6919 307.941812 
-L 412.6919 32.477812 
-" clip-path="url(#fig05_batching-pa0f17cd56d)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_12"><g><use xlink:href="#fig05_batching-mefd133d758" x="412.6919" y="307.941812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_6"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="412.6919" y="323.300094" transform="rotate(-0 412.6919 323.300094)">120</text></g></g><g id="fig05_batching-text_7"><text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="251.20875" y="338.705875" transform="rotate(-0 251.20875 338.705875)">Active decode sequences B</text></g></g><g id="fig05_batching-matplotlib.axis_2"><g id="fig05_batching-ytick_1"><g id="fig05_batching-line2d_13"><path d="M 66.44875 300.347942 
-L 435.96875 300.347942 
-" clip-path="url(#fig05_batching-pa0f17cd56d)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_14"><defs><path id="fig05_batching-m3a17e3de4c" d="M 0 0 
-L -3.5 0 
-" style="stroke: var(--text-primary); stroke-width: 0.8"/></defs><g><use xlink:href="#fig05_batching-m3a17e3de4c" x="66.44875" y="300.347942" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_8"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="59.44875" y="304.527083" transform="rotate(-0 59.44875 304.527083)">0</text></g></g><g id="fig05_batching-ytick_2"><g id="fig05_batching-line2d_15"><path d="M 66.44875 248.879152 
-L 435.96875 248.879152 
-" clip-path="url(#fig05_batching-pa0f17cd56d)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_16"><g><use xlink:href="#fig05_batching-m3a17e3de4c" x="66.44875" y="248.879152" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_9"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="59.44875" y="253.058292" transform="rotate(-0 59.44875 253.058292)">1000</text></g></g><g id="fig05_batching-ytick_3"><g id="fig05_batching-line2d_17"><path d="M 66.44875 197.410361 
-L 435.96875 197.410361 
-" clip-path="url(#fig05_batching-pa0f17cd56d)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_18"><g><use xlink:href="#fig05_batching-m3a17e3de4c" x="66.44875" y="197.410361" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_10"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="59.44875" y="201.589502" transform="rotate(-0 59.44875 201.589502)">2000</text></g></g><g id="fig05_batching-ytick_4"><g id="fig05_batching-line2d_19"><path d="M 66.44875 145.94157 
-L 435.96875 145.94157 
-" clip-path="url(#fig05_batching-pa0f17cd56d)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_20"><g><use xlink:href="#fig05_batching-m3a17e3de4c" x="66.44875" y="145.94157" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_11"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="59.44875" y="150.120711" transform="rotate(-0 59.44875 150.120711)">3000</text></g></g><g id="fig05_batching-ytick_5"><g id="fig05_batching-line2d_21"><path d="M 66.44875 94.47278 
-L 435.96875 94.47278 
-" clip-path="url(#fig05_batching-pa0f17cd56d)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_22"><g><use xlink:href="#fig05_batching-m3a17e3de4c" x="66.44875" y="94.47278" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_12"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="59.44875" y="98.65192" transform="rotate(-0 59.44875 98.65192)">4000</text></g></g><g id="fig05_batching-ytick_6"><g id="fig05_batching-line2d_23"><path d="M 66.44875 43.003989 
-L 435.96875 43.003989 
-" clip-path="url(#fig05_batching-pa0f17cd56d)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_24"><g><use xlink:href="#fig05_batching-m3a17e3de4c" x="66.44875" y="43.003989" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_13"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="59.44875" y="47.18313" transform="rotate(-0 59.44875 47.18313)">5000</text></g></g><g id="fig05_batching-text_14"><text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="24.958125" y="170.209812" transform="rotate(-90 24.958125 170.209812)">Aggregate output throughput [tokens/s]</text></g></g><g id="fig05_batching-line2d_25"><path d="M 66.44875 292.882886 
-L 75.177569 270.846656 
-L 83.906388 249.333911 
-L 92.635207 228.326218 
-L 101.364026 207.805997 
-L 110.092844 187.756474 
-L 118.821663 168.161639 
-L 127.550482 149.006198 
-L 136.279301 130.275534 
-L 145.00812 111.955674 
-L 153.736939 94.033249 
-L 162.465758 76.495466 
-L 174.104183 53.688985 
-L 177.013789 49.437588 
-L 194.471427 48.598423 
-L 214.838671 47.859535 
-L 241.025128 47.154698 
-L 273.030797 46.529249 
-L 313.765285 45.961966 
-L 369.047805 45.431762 
-L 435.96875 44.998903 
-L 435.96875 44.998903 
-" clip-path="url(#fig05_batching-pa0f17cd56d)" style="fill: none; stroke: var(--chart-blue); stroke-width: 2.4; stroke-linecap: square"/></g><g id="fig05_batching-line2d_26"><path d="M 66.44875 293.310975 
-L 69.358356 287.085271 
-L 72.267963 281.538184 
-L 75.177569 276.564492 
-L 78.087175 272.079659 
-L 80.996781 268.014987 
-L 83.906388 264.314073 
-L 86.815994 260.930178 
-L 89.7256 257.824241 
-L 92.635207 254.963367 
-L 95.544813 252.319651 
-L 98.454419 249.869273 
-L 101.364026 247.591772 
-L 104.273632 245.469477 
-L 110.092844 241.63109 
-L 115.912057 238.253105 
-L 121.73127 235.257372 
-L 127.550482 232.582483 
-L 133.369695 230.179514 
-L 139.188907 228.009006 
-L 145.00812 226.038785 
-L 150.827333 224.242349 
-L 159.556152 221.826367 
-L 168.28497 219.692691 
-L 177.013789 217.794572 
-L 185.742608 216.095041 
-L 197.381033 214.087561 
-L 209.019459 212.32584 
-L 220.657884 210.76735 
-L 235.205915 209.055061 
-L 249.753947 207.558567 
-L 267.211585 205.994222 
-L 287.578829 204.42607 
-L 307.946073 203.078901 
-L 331.222923 201.754413 
-L 357.40938 200.48208 
-L 386.505443 199.280967 
-L 421.420719 198.068831 
-L 435.96875 197.62367 
-L 435.96875 197.62367 
-" clip-path="url(#fig05_batching-pa0f17cd56d)" style="fill: none; stroke-dasharray: 8.88,3.84; stroke-dashoffset: 0; stroke: var(--chart-teal); stroke-width: 2.4"/></g><g id="fig05_batching-line2d_27"><path d="M 66.44875 295.420722 
-L 69.358356 293.008336 
-L 72.267963 291.576889 
-L 75.177569 290.629159 
-L 78.087175 289.955398 
-L 80.996781 289.451811 
-L 86.815994 288.74927 
-L 92.635207 288.282511 
-L 101.364026 287.817026 
-L 113.002451 287.426023 
-L 130.460089 287.074888 
-L 159.556152 286.757819 
-L 206.109852 286.509551 
-L 290.488435 286.31294 
-L 435.96875 286.180083 
-L 435.96875 286.180083 
-" clip-path="url(#fig05_batching-pa0f17cd56d)" style="fill: none; stroke-dasharray: 2.4,3.96; stroke-dashoffset: 0; stroke: var(--chart-amber); stroke-width: 2.4"/></g><g id="fig05_batching-patch_3"><path d="M 66.44875 307.941812 
-L 66.44875 32.477813 
-" style="fill: none; stroke: var(--divider); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/></g><g id="fig05_batching-patch_4"><path d="M 66.44875 307.941812 
-L 435.96875 307.941812 
-" style="fill: none; stroke: var(--divider); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/></g><g id="fig05_batching-text_15"><text style="font-weight: 500; font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-primary)" x="66.44875" y="26.477812" transform="rotate(-0 66.44875 26.477812)">More outputs per step</text></g></g><g id="fig05_batching-axes_2"><g id="fig05_batching-patch_5"><path d="M 492.59875 307.941812 
-L 862.11875 307.941812 
-L 862.11875 32.477812 
-L 492.59875 32.477812 
+" style="fill: var(--surface-card)"/></g><g id="fig05_batching-matplotlib.axis_1"><g id="fig05_batching-xtick_1"><g id="fig05_batching-line2d_1"><defs><path id="fig05_batching-m04383ce09b" d="M 0 0
+L 0 -4
+" style="stroke: var(--text-primary); stroke-width: 0.8"/></defs><g><use xlink:href="#fig05_batching-m04383ce09b" x="122.757306" y="312.805344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_1"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="122.757306" y="329.443156" transform="rotate(-0 122.757306 329.443156)">20</text></g></g><g id="fig05_batching-xtick_2"><g id="fig05_batching-line2d_2"><g><use xlink:href="#fig05_batching-m04383ce09b" x="173.007759" y="312.805344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_2"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="173.007759" y="329.443156" transform="rotate(-0 173.007759 329.443156)">40</text></g></g><g id="fig05_batching-xtick_3"><g id="fig05_batching-line2d_3"><g><use xlink:href="#fig05_batching-m04383ce09b" x="223.258213" y="312.805344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_3"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="223.258213" y="329.443156" transform="rotate(-0 223.258213 329.443156)">60</text></g></g><g id="fig05_batching-xtick_4"><g id="fig05_batching-line2d_4"><g><use xlink:href="#fig05_batching-m04383ce09b" x="273.508666" y="312.805344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_4"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="273.508666" y="329.443156" transform="rotate(-0 273.508666 329.443156)">80</text></g></g><g id="fig05_batching-xtick_5"><g id="fig05_batching-line2d_5"><g><use xlink:href="#fig05_batching-m04383ce09b" x="323.75912" y="312.805344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_5"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="323.75912" y="329.443156" transform="rotate(-0 323.75912 329.443156)">100</text></g></g><g id="fig05_batching-xtick_6"><g id="fig05_batching-line2d_6"><g><use xlink:href="#fig05_batching-m04383ce09b" x="374.009573" y="312.805344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_6"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="374.009573" y="329.443156" transform="rotate(-0 374.009573 329.443156)">120</text></g></g><g id="fig05_batching-text_7"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="234.564565" y="346.992531" transform="rotate(-0 234.564565 346.992531)">Active decode sequences B</text></g></g><g id="fig05_batching-matplotlib.axis_2"><g id="fig05_batching-ytick_1"><g id="fig05_batching-line2d_7"><path d="M 75.019375 305.140239
+L 394.109754 305.140239
+" clip-path="url(#fig05_batching-p3e483cfb75)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig05_batching-line2d_8"><defs><path id="fig05_batching-m31296bd729" d="M 0 0
+L 4 0
+" style="stroke: var(--text-primary); stroke-width: 0.8"/></defs><g><use xlink:href="#fig05_batching-m31296bd729" x="75.019375" y="305.140239" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_8"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="69.019375" y="310.459145" transform="rotate(-0 69.019375 310.459145)">0</text></g></g><g id="fig05_batching-ytick_2"><g id="fig05_batching-line2d_9"><path d="M 75.019375 253.188643
+L 394.109754 253.188643
+" clip-path="url(#fig05_batching-p3e483cfb75)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig05_batching-line2d_10"><g><use xlink:href="#fig05_batching-m31296bd729" x="75.019375" y="253.188643" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_9"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="69.019375" y="258.50755" transform="rotate(-0 69.019375 258.50755)">1000</text></g></g><g id="fig05_batching-ytick_3"><g id="fig05_batching-line2d_11"><path d="M 75.019375 201.237048
+L 394.109754 201.237048
+" clip-path="url(#fig05_batching-p3e483cfb75)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig05_batching-line2d_12"><g><use xlink:href="#fig05_batching-m31296bd729" x="75.019375" y="201.237048" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_10"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="69.019375" y="206.555954" transform="rotate(-0 69.019375 206.555954)">2000</text></g></g><g id="fig05_batching-ytick_4"><g id="fig05_batching-line2d_13"><path d="M 75.019375 149.285452
+L 394.109754 149.285452
+" clip-path="url(#fig05_batching-p3e483cfb75)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig05_batching-line2d_14"><g><use xlink:href="#fig05_batching-m31296bd729" x="75.019375" y="149.285452" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_11"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="69.019375" y="154.604359" transform="rotate(-0 69.019375 154.604359)">3000</text></g></g><g id="fig05_batching-ytick_5"><g id="fig05_batching-line2d_15"><path d="M 75.019375 97.333857
+L 394.109754 97.333857
+" clip-path="url(#fig05_batching-p3e483cfb75)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig05_batching-line2d_16"><g><use xlink:href="#fig05_batching-m31296bd729" x="75.019375" y="97.333857" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_12"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="69.019375" y="102.652763" transform="rotate(-0 69.019375 102.652763)">4000</text></g></g><g id="fig05_batching-ytick_6"><g id="fig05_batching-line2d_17"><path d="M 75.019375 45.382261
+L 394.109754 45.382261
+" clip-path="url(#fig05_batching-p3e483cfb75)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig05_batching-line2d_18"><g><use xlink:href="#fig05_batching-m31296bd729" x="75.019375" y="45.382261" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_13"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="69.019375" y="50.701168" transform="rotate(-0 69.019375 50.701168)">5000</text></g></g><g id="fig05_batching-text_14"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="26.477813" y="173.781344" transform="rotate(-90 26.477813 173.781344)">Aggregate output [tokens/s]</text></g></g><g id="fig05_batching-line2d_19"><path d="M 75.019375 297.605156
+L 82.556943 275.362215
+L 90.094511 253.647669
+L 100.144602 225.484856
+L 110.194692 198.186691
+L 120.244783 171.713958
+L 130.294874 146.029774
+L 140.344964 121.099426
+L 150.395055 96.890204
+L 160.445146 73.371265
+L 167.982714 56.167488
+L 170.495237 51.876211
+L 185.570373 51.029174
+L 203.158031 50.283355
+L 225.770735 49.571906
+L 253.408485 48.94059
+L 288.583802 48.367985
+L 336.321733 47.832808
+L 394.109754 47.395889
+L 394.109754 47.395889
+" clip-path="url(#fig05_batching-p3e483cfb75)" style="fill: none; stroke: var(--chart-blue); stroke-width: 2.4; stroke-linecap: square"/></g><g id="fig05_batching-line2d_20"><path d="M 75.019375 298.037262
+L 77.531898 291.753156
+L 80.04442 286.154035
+L 82.556943 281.133688
+L 85.069466 276.606784
+L 87.581988 272.503983
+L 90.094511 268.768352
+L 92.607034 265.352714
+L 95.119556 262.217643
+L 97.632079 259.329932
+L 100.144602 256.661417
+L 102.657124 254.188053
+L 105.169647 251.889188
+L 110.194692 247.745955
+L 115.219738 244.115052
+L 120.244783 240.906984
+L 125.269828 238.051953
+L 130.294874 235.494723
+L 135.319919 233.191009
+L 140.344964 231.104893
+L 145.37001 229.206934
+L 152.907578 226.660635
+L 160.445146 224.417778
+L 167.982714 222.427173
+L 175.520282 220.648529
+L 185.570373 218.552084
+L 195.620463 216.716278
+L 205.670554 215.095348
+L 218.233167 213.317801
+L 230.795781 211.767132
+L 245.870917 210.149
+L 260.946053 208.745787
+L 278.533711 207.327323
+L 298.633893 205.937042
+L 321.246597 204.605504
+L 346.371824 203.352077
+L 376.522096 202.090657
+L 394.109754 201.452358
+L 394.109754 201.452358
+" clip-path="url(#fig05_batching-p3e483cfb75)" style="fill: none; stroke-dasharray: 8.88,3.84; stroke-dashoffset: 0; stroke: var(--chart-teal); stroke-width: 2.4"/></g><g id="fig05_batching-line2d_21"><path d="M 75.019375 300.166798
+L 77.531898 297.731783
+L 80.04442 296.286908
+L 82.556943 295.330288
+L 85.069466 294.650207
+L 87.581988 294.141896
+L 92.607034 293.432765
+L 97.632079 292.961627
+L 105.169647 292.491776
+L 115.219738 292.097106
+L 130.294874 291.742676
+L 152.907578 291.446145
+L 190.595418 291.194395
+L 258.43353 290.99194
+L 394.109754 290.839477
+L 394.109754 290.839477
+" clip-path="url(#fig05_batching-p3e483cfb75)" style="fill: none; stroke-dasharray: 2.4,3.96; stroke-dashoffset: 0; stroke: var(--chart-amber); stroke-width: 2.4"/></g><g id="fig05_batching-patch_3"><path d="M 75.019375 312.805344
+L 75.019375 34.757344
+" style="fill: none; stroke: var(--text-muted); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/></g><g id="fig05_batching-patch_4"><path d="M 75.019375 312.805344
+L 394.109754 312.805344
+" style="fill: none; stroke: var(--text-muted); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/></g><g id="fig05_batching-text_15"><text style="font-weight: 500; font-size: 17px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: start; fill: var(--text-primary)" x="75.019375" y="28.757344" transform="rotate(-0 75.019375 28.757344)">More outputs per step</text></g></g><g id="fig05_batching-axes_2"><g id="fig05_batching-patch_5"><path d="M 466.249375 312.805344
+L 785.339754 312.805344
+L 785.339754 34.757344
+L 466.249375 34.757344
 z
-" style="fill: var(--surface-card)"/></g><g id="fig05_batching-matplotlib.axis_3"><g id="fig05_batching-xtick_7"><g id="fig05_batching-line2d_28"><path d="M 547.88127 307.941812 
-L 547.88127 32.477812 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_29"><g><use xlink:href="#fig05_batching-mefd133d758" x="547.88127" y="307.941812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_16"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="547.88127" y="323.300094" transform="rotate(-0 547.88127 323.300094)">20</text></g></g><g id="fig05_batching-xtick_8"><g id="fig05_batching-line2d_30"><path d="M 606.073396 307.941812 
-L 606.073396 32.477812 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_31"><g><use xlink:href="#fig05_batching-mefd133d758" x="606.073396" y="307.941812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_17"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="606.073396" y="323.300094" transform="rotate(-0 606.073396 323.300094)">40</text></g></g><g id="fig05_batching-xtick_9"><g id="fig05_batching-line2d_32"><path d="M 664.265522 307.941812 
-L 664.265522 32.477812 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_33"><g><use xlink:href="#fig05_batching-mefd133d758" x="664.265522" y="307.941812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_18"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="664.265522" y="323.300094" transform="rotate(-0 664.265522 323.300094)">60</text></g></g><g id="fig05_batching-xtick_10"><g id="fig05_batching-line2d_34"><path d="M 722.457648 307.941812 
-L 722.457648 32.477812 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_35"><g><use xlink:href="#fig05_batching-mefd133d758" x="722.457648" y="307.941812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_19"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="722.457648" y="323.300094" transform="rotate(-0 722.457648 323.300094)">80</text></g></g><g id="fig05_batching-xtick_11"><g id="fig05_batching-line2d_36"><path d="M 780.649774 307.941812 
-L 780.649774 32.477812 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_37"><g><use xlink:href="#fig05_batching-mefd133d758" x="780.649774" y="307.941812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_20"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="780.649774" y="323.300094" transform="rotate(-0 780.649774 323.300094)">100</text></g></g><g id="fig05_batching-xtick_12"><g id="fig05_batching-line2d_38"><path d="M 838.8419 307.941812 
-L 838.8419 32.477812 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_39"><g><use xlink:href="#fig05_batching-mefd133d758" x="838.8419" y="307.941812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_21"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="838.8419" y="323.300094" transform="rotate(-0 838.8419 323.300094)">120</text></g></g><g id="fig05_batching-text_22"><text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="677.35875" y="338.705875" transform="rotate(-0 677.35875 338.705875)">Active decode sequences B</text></g></g><g id="fig05_batching-matplotlib.axis_4"><g id="fig05_batching-ytick_7"><g id="fig05_batching-line2d_40"><path d="M 492.59875 299.189677 
-L 862.11875 299.189677 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_41"><g><use xlink:href="#fig05_batching-m3a17e3de4c" x="492.59875" y="299.189677" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_23"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="485.59875" y="303.368817" transform="rotate(-0 485.59875 303.368817)">0</text></g></g><g id="fig05_batching-ytick_8"><g id="fig05_batching-line2d_42"><path d="M 492.59875 264.138657 
-L 862.11875 264.138657 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_43"><g><use xlink:href="#fig05_batching-m3a17e3de4c" x="492.59875" y="264.138657" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_24"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="485.59875" y="268.317797" transform="rotate(-0 485.59875 268.317797)">20</text></g></g><g id="fig05_batching-ytick_9"><g id="fig05_batching-line2d_44"><path d="M 492.59875 229.087637 
-L 862.11875 229.087637 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_45"><g><use xlink:href="#fig05_batching-m3a17e3de4c" x="492.59875" y="229.087637" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_25"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="485.59875" y="233.266777" transform="rotate(-0 485.59875 233.266777)">40</text></g></g><g id="fig05_batching-ytick_10"><g id="fig05_batching-line2d_46"><path d="M 492.59875 194.036617 
-L 862.11875 194.036617 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_47"><g><use xlink:href="#fig05_batching-m3a17e3de4c" x="492.59875" y="194.036617" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_26"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="485.59875" y="198.215757" transform="rotate(-0 485.59875 198.215757)">60</text></g></g><g id="fig05_batching-ytick_11"><g id="fig05_batching-line2d_48"><path d="M 492.59875 158.985597 
-L 862.11875 158.985597 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_49"><g><use xlink:href="#fig05_batching-m3a17e3de4c" x="492.59875" y="158.985597" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_27"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="485.59875" y="163.164737" transform="rotate(-0 485.59875 163.164737)">80</text></g></g><g id="fig05_batching-ytick_12"><g id="fig05_batching-line2d_50"><path d="M 492.59875 123.934577 
-L 862.11875 123.934577 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_51"><g><use xlink:href="#fig05_batching-m3a17e3de4c" x="492.59875" y="123.934577" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_28"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="485.59875" y="128.113717" transform="rotate(-0 485.59875 128.113717)">100</text></g></g><g id="fig05_batching-ytick_13"><g id="fig05_batching-line2d_52"><path d="M 492.59875 88.883557 
-L 862.11875 88.883557 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_53"><g><use xlink:href="#fig05_batching-m3a17e3de4c" x="492.59875" y="88.883557" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_29"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="485.59875" y="93.062697" transform="rotate(-0 485.59875 93.062697)">120</text></g></g><g id="fig05_batching-ytick_14"><g id="fig05_batching-line2d_54"><path d="M 492.59875 53.832537 
-L 862.11875 53.832537 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig05_batching-line2d_55"><g><use xlink:href="#fig05_batching-m3a17e3de4c" x="492.59875" y="53.832537" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_30"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="485.59875" y="58.011677" transform="rotate(-0 485.59875 58.011677)">140</text></g></g><g id="fig05_batching-text_31"><text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="458.106875" y="170.209812" transform="rotate(-90 458.106875 170.209812)">Output rate per sequence [tokens/s]</text></g></g><g id="fig05_batching-line2d_56"><path d="M 492.59875 44.998903 
-L 507.146781 50.050969 
-L 524.604419 55.854539 
-L 542.062057 61.393882 
-L 559.519695 66.68664 
-L 576.977333 71.74892 
-L 594.43497 76.595455 
-L 600.254183 78.165391 
-L 603.163789 80.120802 
-L 606.073396 85.463945 
-L 608.983002 90.552653 
-L 611.892608 95.404677 
-L 617.711821 104.461788 
-L 623.531033 112.748081 
-L 629.350246 120.357942 
-L 635.169459 127.370951 
-L 640.988671 133.854677 
-L 646.807884 139.866859 
-L 652.627096 145.457133 
-L 658.446309 150.668406 
-L 664.265522 155.537955 
-L 670.084734 160.098328 
-L 675.903947 164.378061 
-L 681.723159 168.402289 
-L 687.542372 172.193228 
-L 693.361585 175.770592 
-L 699.180797 179.151937 
-L 705.00001 182.352943 
-L 713.728829 186.846664 
-L 722.457648 191.007516 
-L 731.186467 194.871165 
-L 739.915285 198.468355 
-L 748.644104 201.825732 
-L 757.372923 204.966505 
-L 766.101742 207.910979 
-L 777.740167 211.562127 
-L 789.378593 214.932417 
-L 801.017018 218.053056 
-L 812.655443 220.950793 
-L 824.293868 223.648685 
-L 838.8419 226.770214 
-L 853.389931 229.644002 
-L 862.11875 231.261343 
-L 862.11875 231.261343 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke: var(--chart-blue); stroke-width: 2.4; stroke-linecap: square"/></g><g id="fig05_batching-line2d_57"><path d="M 492.59875 59.575671 
-L 495.508356 73.387712 
-L 498.417963 85.694206 
-L 501.327569 96.728593 
-L 504.237175 106.678422 
-L 507.146781 115.696105 
-L 510.056388 123.906771 
-L 512.965994 131.414113 
-L 515.8756 138.304791 
-L 518.785207 144.651786 
-L 521.694813 150.517003 
-L 524.604419 155.953292 
-L 527.514026 161.006043 
-L 530.423632 165.714463 
-L 533.333238 170.11259 
-L 536.242844 174.230118 
-L 539.152451 178.093071 
-L 542.062057 181.72435 
-L 544.971663 185.14419 
-L 547.88127 188.370535 
-L 550.790876 191.419356 
-L 556.610089 197.039976 
-L 562.429301 202.103385 
-L 568.248514 206.688529 
-L 574.067726 210.860115 
-L 579.886939 214.671679 
-L 585.706152 218.1679 
-L 591.525364 221.386358 
-L 597.344577 224.358889 
-L 603.163789 227.112643 
-L 608.983002 229.670916 
-L 614.802215 232.05381 
-L 623.531033 235.336834 
-L 632.259852 238.31374 
-L 640.988671 241.025435 
-L 649.71749 243.50585 
-L 658.446309 245.783363 
-L 670.084734 248.545228 
-L 681.723159 251.035484 
-L 693.361585 253.292318 
-L 705.00001 255.347082 
-L 719.548041 257.670528 
-L 734.096073 259.760106 
-L 751.553711 262.005777 
-L 769.011348 264.009432 
-L 789.378593 266.090256 
-L 809.745837 267.938675 
-L 833.022687 269.813526 
-L 859.209144 271.67084 
-L 862.11875 271.862812 
-L 862.11875 271.862812 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke-dasharray: 8.88,3.84; stroke-dashoffset: 0; stroke: var(--chart-teal); stroke-width: 2.4"/></g><g id="fig05_batching-line2d_58"><path d="M 492.59875 131.414113 
-L 495.508356 174.230118 
-L 498.417963 199.636022 
-L 501.327569 216.45671 
-L 504.237175 228.414891 
-L 507.146781 237.352766 
-L 510.056388 244.286302 
-L 512.965994 249.82174 
-L 515.8756 254.343224 
-L 518.785207 258.105976 
-L 521.694813 261.286192 
-L 524.604419 264.009432 
-L 527.514026 266.367591 
-L 530.423632 268.429471 
-L 533.333238 270.247608 
-L 536.242844 271.862812 
-L 539.152451 273.307262 
-L 542.062057 274.606677 
-L 547.88127 276.849802 
-L 553.700482 278.7178 
-L 559.519695 280.29751 
-L 565.338907 281.650888 
-L 571.15812 282.823325 
-L 579.886939 284.314858 
-L 588.615758 285.557238 
-L 600.254183 286.923264 
-L 611.892608 288.040461 
-L 626.44064 289.180031 
-L 643.898278 290.273613 
-L 664.265522 291.28159 
-L 687.542372 292.186424 
-L 713.728829 292.985087 
-L 745.734498 293.744113 
-L 786.468986 294.477744 
-L 835.932293 295.140197 
-L 862.11875 295.420722 
-L 862.11875 295.420722 
-" clip-path="url(#fig05_batching-pd87e5b9e95)" style="fill: none; stroke-dasharray: 2.4,3.96; stroke-dashoffset: 0; stroke: var(--chart-amber); stroke-width: 2.4"/></g><g id="fig05_batching-patch_6"><path d="M 492.59875 307.941812 
-L 492.59875 32.477813 
-" style="fill: none; stroke: var(--divider); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/></g><g id="fig05_batching-patch_7"><path d="M 492.59875 307.941812 
-L 862.11875 307.941812 
-" style="fill: none; stroke: var(--divider); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/></g><g id="fig05_batching-text_32"><text style="font-weight: 500; font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-primary)" x="492.59875" y="26.477812" transform="rotate(-0 492.59875 26.477812)">A longer step for each user</text></g><g id="fig05_batching-legend_1"><g id="fig05_batching-line2d_59"><path d="M 743.877187 44.528375 
-L 753.077187 44.528375 
-L 762.277187 44.528375 
-" style="fill: none; stroke: var(--chart-blue); stroke-width: 2.4; stroke-linecap: square"/></g><g id="fig05_batching-text_33"><text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-primary)" x="769.637187" y="47.748375" transform="rotate(-0 769.637187 47.748375)">128-token context</text></g><g id="fig05_batching-line2d_60"><path d="M 743.877187 58.03225 
-L 753.077187 58.03225 
-L 762.277187 58.03225 
-" style="fill: none; stroke-dasharray: 8.88,3.84; stroke-dashoffset: 0; stroke: var(--chart-teal); stroke-width: 2.4"/></g><g id="fig05_batching-text_34"><text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-primary)" x="769.637187" y="61.25225" transform="rotate(-0 769.637187 61.25225)">2k-token context</text></g><g id="fig05_batching-line2d_61"><path d="M 743.877187 71.536125 
-L 753.077187 71.536125 
-L 762.277187 71.536125 
-" style="fill: none; stroke-dasharray: 2.4,3.96; stroke-dashoffset: 0; stroke: var(--chart-amber); stroke-width: 2.4"/></g><g id="fig05_batching-text_35"><text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-primary)" x="769.637187" y="74.756125" transform="rotate(-0 769.637187 74.756125)">16k-token context</text></g></g></g><g id="fig05_batching-text_36"><text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: var(--text-muted)" transform="translate(81.20675 384.702512)">Toy model: W=4 GB; linear work=16 GFLOP/token; L=32, Hkv=8, dh=128, BF16 KV. Capacity is unconstrained.</text><text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: var(--text-muted)" transform="translate(81.20675 395.0045)">tstep = max[(W + B·KV)/600 GB/s, B·16 GFLOP / 80 TFLOP/s] + 0.2 ms. Attention FLOPs and queueing omitted.</text></g></g><defs><clipPath id="fig05_batching-pa0f17cd56d"><rect x="66.44875" y="32.477812" width="369.52" height="275.464"/></clipPath><clipPath id="fig05_batching-pd87e5b9e95"><rect x="492.59875" y="32.477812" width="369.52" height="275.464"/></clipPath></defs></svg>
+" style="fill: var(--surface-card)"/></g><g id="fig05_batching-matplotlib.axis_3"><g id="fig05_batching-xtick_7"><g id="fig05_batching-line2d_22"><g><use xlink:href="#fig05_batching-m04383ce09b" x="513.987306" y="312.805344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_16"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="513.987306" y="329.443156" transform="rotate(-0 513.987306 329.443156)">20</text></g></g><g id="fig05_batching-xtick_8"><g id="fig05_batching-line2d_23"><g><use xlink:href="#fig05_batching-m04383ce09b" x="564.237759" y="312.805344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_17"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="564.237759" y="329.443156" transform="rotate(-0 564.237759 329.443156)">40</text></g></g><g id="fig05_batching-xtick_9"><g id="fig05_batching-line2d_24"><g><use xlink:href="#fig05_batching-m04383ce09b" x="614.488213" y="312.805344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_18"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="614.488213" y="329.443156" transform="rotate(-0 614.488213 329.443156)">60</text></g></g><g id="fig05_batching-xtick_10"><g id="fig05_batching-line2d_25"><g><use xlink:href="#fig05_batching-m04383ce09b" x="664.738666" y="312.805344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_19"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="664.738666" y="329.443156" transform="rotate(-0 664.738666 329.443156)">80</text></g></g><g id="fig05_batching-xtick_11"><g id="fig05_batching-line2d_26"><g><use xlink:href="#fig05_batching-m04383ce09b" x="714.98912" y="312.805344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_20"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="714.98912" y="329.443156" transform="rotate(-0 714.98912 329.443156)">100</text></g></g><g id="fig05_batching-xtick_12"><g id="fig05_batching-line2d_27"><g><use xlink:href="#fig05_batching-m04383ce09b" x="765.239573" y="312.805344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_21"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="765.239573" y="329.443156" transform="rotate(-0 765.239573 329.443156)">120</text></g></g><g id="fig05_batching-text_22"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="625.794565" y="346.992531" transform="rotate(-0 625.794565 346.992531)">Active decode sequences B</text></g></g><g id="fig05_batching-matplotlib.axis_4"><g id="fig05_batching-ytick_7"><g id="fig05_batching-line2d_28"><path d="M 466.249375 303.971108
+L 785.339754 303.971108
+" clip-path="url(#fig05_batching-pacaee6ef38)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig05_batching-line2d_29"><g><use xlink:href="#fig05_batching-m31296bd729" x="466.249375" y="303.971108" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_23"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="460.249375" y="309.290015" transform="rotate(-0 460.249375 309.290015)">0</text></g></g><g id="fig05_batching-ytick_8"><g id="fig05_batching-line2d_30"><path d="M 466.249375 268.591291
+L 785.339754 268.591291
+" clip-path="url(#fig05_batching-pacaee6ef38)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig05_batching-line2d_31"><g><use xlink:href="#fig05_batching-m31296bd729" x="466.249375" y="268.591291" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_24"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="460.249375" y="273.910197" transform="rotate(-0 460.249375 273.910197)">20</text></g></g><g id="fig05_batching-ytick_9"><g id="fig05_batching-line2d_32"><path d="M 466.249375 233.211474
+L 785.339754 233.211474
+" clip-path="url(#fig05_batching-pacaee6ef38)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig05_batching-line2d_33"><g><use xlink:href="#fig05_batching-m31296bd729" x="466.249375" y="233.211474" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_25"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="460.249375" y="238.53038" transform="rotate(-0 460.249375 238.53038)">40</text></g></g><g id="fig05_batching-ytick_10"><g id="fig05_batching-line2d_34"><path d="M 466.249375 197.831656
+L 785.339754 197.831656
+" clip-path="url(#fig05_batching-pacaee6ef38)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig05_batching-line2d_35"><g><use xlink:href="#fig05_batching-m31296bd729" x="466.249375" y="197.831656" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_26"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="460.249375" y="203.150562" transform="rotate(-0 460.249375 203.150562)">60</text></g></g><g id="fig05_batching-ytick_11"><g id="fig05_batching-line2d_36"><path d="M 466.249375 162.451839
+L 785.339754 162.451839
+" clip-path="url(#fig05_batching-pacaee6ef38)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig05_batching-line2d_37"><g><use xlink:href="#fig05_batching-m31296bd729" x="466.249375" y="162.451839" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_27"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="460.249375" y="167.770745" transform="rotate(-0 460.249375 167.770745)">80</text></g></g><g id="fig05_batching-ytick_12"><g id="fig05_batching-line2d_38"><path d="M 466.249375 127.072022
+L 785.339754 127.072022
+" clip-path="url(#fig05_batching-pacaee6ef38)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig05_batching-line2d_39"><g><use xlink:href="#fig05_batching-m31296bd729" x="466.249375" y="127.072022" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_28"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="460.249375" y="132.390928" transform="rotate(-0 460.249375 132.390928)">100</text></g></g><g id="fig05_batching-ytick_13"><g id="fig05_batching-line2d_40"><path d="M 466.249375 91.692204
+L 785.339754 91.692204
+" clip-path="url(#fig05_batching-pacaee6ef38)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig05_batching-line2d_41"><g><use xlink:href="#fig05_batching-m31296bd729" x="466.249375" y="91.692204" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_29"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="460.249375" y="97.01111" transform="rotate(-0 460.249375 97.01111)">120</text></g></g><g id="fig05_batching-ytick_14"><g id="fig05_batching-line2d_42"><path d="M 466.249375 56.312387
+L 785.339754 56.312387
+" clip-path="url(#fig05_batching-pacaee6ef38)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig05_batching-line2d_43"><g><use xlink:href="#fig05_batching-m31296bd729" x="466.249375" y="56.312387" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig05_batching-text_30"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="460.249375" y="61.631293" transform="rotate(-0 460.249375 61.631293)">140</text></g></g><g id="fig05_batching-text_31"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="426.615312" y="173.781344" transform="rotate(-90 426.615312 173.781344)">Per sequence [tokens/s]</text></g></g><g id="fig05_batching-line2d_44"><path d="M 466.249375 47.395889
+L 478.811988 52.495346
+L 493.887124 58.353357
+L 508.96226 63.944662
+L 524.037396 69.287068
+L 539.112532 74.396835
+L 554.187669 79.288834
+L 559.212714 80.873496
+L 561.725237 82.84725
+L 566.750282 93.376957
+L 571.775327 102.949419
+L 576.800373 111.689492
+L 581.825418 119.701226
+L 586.850463 127.072022
+L 591.875509 133.875833
+L 596.900554 140.175658
+L 601.925599 146.025495
+L 606.950645 151.471896
+L 611.97569 156.555203
+L 617.000735 161.310554
+L 622.025781 165.768697
+L 627.050826 169.956649
+L 632.075871 173.89825
+L 637.100917 177.614618
+L 642.125962 181.12452
+L 647.151007 184.444698
+L 654.688575 189.101571
+L 662.226143 193.409179
+L 669.763711 197.405393
+L 677.301279 201.122802
+L 684.838847 204.589599
+L 692.376416 207.8303
+L 699.913984 210.866326
+L 709.964074 214.628135
+L 720.014165 218.097765
+L 730.064256 221.307984
+L 740.114346 224.286835
+L 750.164437 227.058462
+L 762.72705 230.263155
+L 775.289664 233.211474
+L 785.339754 235.405571
+L 785.339754 235.405571
+" clip-path="url(#fig05_batching-pacaee6ef38)" style="fill: none; stroke: var(--chart-blue); stroke-width: 2.4; stroke-linecap: square"/></g><g id="fig05_batching-line2d_45"><path d="M 466.249375 62.109394
+L 468.761898 76.051
+L 471.27442 88.472936
+L 473.786943 99.610831
+L 476.299466 109.653995
+L 478.811988 118.756268
+L 481.324511 127.043955
+L 483.837034 134.62172
+L 486.349556 141.577036
+L 488.862079 147.98357
+L 491.374602 153.903806
+L 493.887124 159.391089
+L 496.399647 164.491238
+L 498.91217 169.243825
+L 501.424692 173.683209
+L 503.937215 177.839362
+L 506.449738 181.738551
+L 508.96226 185.403894
+L 511.474783 188.855814
+L 516.499828 195.189844
+L 521.524874 200.863189
+L 526.549919 205.974095
+L 531.574964 210.60225
+L 536.60001 214.812967
+L 541.625055 218.660286
+L 546.650101 222.189304
+L 551.675146 225.437953
+L 556.700191 228.438368
+L 561.725237 231.217954
+L 566.750282 233.800225
+L 571.775327 236.205471
+L 579.312895 239.519291
+L 586.850463 242.524122
+L 594.388031 245.261255
+L 601.925599 247.764938
+L 609.463167 250.063815
+L 619.513258 252.851588
+L 629.563349 255.365203
+L 639.613439 257.643208
+L 649.66353 259.717247
+L 662.226143 262.062488
+L 674.788757 264.171667
+L 687.35137 266.078717
+L 702.426506 268.139053
+L 717.501642 269.986888
+L 735.089301 271.91549
+L 755.189482 273.867895
+L 775.289664 275.596125
+L 785.339754 276.387903
+L 785.339754 276.387903
+" clip-path="url(#fig05_batching-pacaee6ef38)" style="fill: none; stroke-dasharray: 8.88,3.84; stroke-dashoffset: 0; stroke: var(--chart-teal); stroke-width: 2.4"/></g><g id="fig05_batching-line2d_46"><path d="M 466.249375 134.62172
+L 468.761898 177.839362
+L 471.27442 203.483586
+L 473.786943 220.462062
+L 476.299466 232.532417
+L 478.811988 241.554134
+L 481.324511 248.55271
+L 483.837034 254.140074
+L 486.349556 258.703972
+L 488.862079 262.502021
+L 491.374602 265.712069
+L 493.887124 268.460854
+L 496.399647 270.841134
+L 498.91217 272.922355
+L 501.424692 274.757548
+L 503.937215 276.387903
+L 506.449738 277.845903
+L 508.96226 279.157506
+L 513.987306 281.421673
+L 519.012351 283.307194
+L 524.037396 284.901723
+L 529.062442 286.267797
+L 534.087487 287.451231
+L 541.625055 288.956756
+L 549.162623 290.21079
+L 559.212714 291.58963
+L 569.262805 292.717307
+L 581.825418 293.867567
+L 596.900554 294.971407
+L 614.488213 295.988839
+L 634.588394 296.902161
+L 657.201098 297.708316
+L 684.838847 298.474462
+L 720.014165 299.214975
+L 762.72705 299.883642
+L 785.339754 300.166798
+L 785.339754 300.166798
+" clip-path="url(#fig05_batching-pacaee6ef38)" style="fill: none; stroke-dasharray: 2.4,3.96; stroke-dashoffset: 0; stroke: var(--chart-amber); stroke-width: 2.4"/></g><g id="fig05_batching-patch_6"><path d="M 466.249375 312.805344
+L 466.249375 34.757344
+" style="fill: none; stroke: var(--text-muted); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/></g><g id="fig05_batching-patch_7"><path d="M 466.249375 312.805344
+L 785.339754 312.805344
+" style="fill: none; stroke: var(--text-muted); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/></g><g id="fig05_batching-text_32"><text style="font-weight: 500; font-size: 17px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: start; fill: var(--text-primary)" x="466.249375" y="28.757344" transform="rotate(-0 466.249375 28.757344)">A longer step for each user</text></g><g id="fig05_batching-legend_1"><g id="fig05_batching-line2d_47"><path d="M 618.259286 51.785312
+L 631.259286 51.785312
+L 644.259286 51.785312
+" style="fill: none; stroke: var(--chart-blue); stroke-width: 2.4; stroke-linecap: square"/></g><g id="fig05_batching-text_33"><text style="font-size: 13px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: start; fill: var(--text-primary)" x="654.659286" y="56.335312" transform="rotate(-0 654.659286 56.335312)">128-token context</text></g><g id="fig05_batching-line2d_48"><path d="M 618.259286 70.866875
+L 631.259286 70.866875
+L 644.259286 70.866875
+" style="fill: none; stroke-dasharray: 8.88,3.84; stroke-dashoffset: 0; stroke: var(--chart-teal); stroke-width: 2.4"/></g><g id="fig05_batching-text_34"><text style="font-size: 13px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: start; fill: var(--text-primary)" x="654.659286" y="75.416875" transform="rotate(-0 654.659286 75.416875)">2k-token context</text></g><g id="fig05_batching-line2d_49"><path d="M 618.259286 89.948437
+L 631.259286 89.948437
+L 644.259286 89.948437
+" style="fill: none; stroke-dasharray: 2.4,3.96; stroke-dashoffset: 0; stroke: var(--chart-amber); stroke-width: 2.4"/></g><g id="fig05_batching-text_35"><text style="font-size: 13px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: start; fill: var(--text-primary)" x="654.659286" y="94.498437" transform="rotate(-0 654.659286 94.498437)">16k-token context</text></g></g></g><g id="fig05_batching-text_36"><text style="font-size: 13px; font-family: 'DejaVu Sans', system-ui, sans-serif; fill: var(--text-muted)" transform="translate(37.047375 394.407102)">Toy model: W=4 GB; linear work=16 GFLOP/token; L=32, Hkv=8, dh=128, BF16 KV. Capacity is unconstrained.</text><text style="font-size: 13px; font-family: 'DejaVu Sans', system-ui, sans-serif; fill: var(--text-muted)" transform="translate(37.047375 411.43375)">tstep = max[(W + B·KV)/600 GB/s, B·16 GFLOP / 80 TFLOP/s] + 0.2 ms. Attention FLOPs and queueing omitted.</text></g></g><defs><clipPath id="fig05_batching-p3e483cfb75"><rect x="75.019375" y="34.757344" width="319.090379" height="278.048"/></clipPath><clipPath id="fig05_batching-pacaee6ef38"><rect x="466.249375" y="34.757344" width="319.090379" height="278.048"/></clipPath></defs></svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 427" role="img" aria-label="N 依次为 128、256、512、1024、2048 时，理想运算强度依次为 10.67、21.33、42.67、85.33、170.67 FLOP/Byte。模型假设 2N³ 次运算和 24N² 字节流量。">
+<text x="12" y="28" fill="var(--ink)" text-anchor="start" font-size="21" font-weight="650">边长翻倍，理想运算强度怎样变化？</text>
+<text x="12" y="73" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">矩阵边长 N</text>
+<text x="146" y="73" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">理想运算强度（FLOP/Byte）</text>
+<text x="725" y="73" fill="var(--muted)" text-anchor="end" font-size="16" font-weight="400">N / 12</text>
+<path d="M146 92V336" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="146" y="362" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">0</text>
+<path d="M245.2 92V336" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="245.2" y="362" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">40</text>
+<path d="M344.4 92V336" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="344.4" y="362" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">80</text>
+<path d="M443.6 92V336" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="443.6" y="362" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">120</text>
+<path d="M542.8 92V336" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="542.8" y="362" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">160</text>
+<path d="M642 92V336" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="642" y="362" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">200</text>
+<text x="12" y="124" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">128</text>
+<path d="M146 118H172.453" stroke="var(--chart-blue)" stroke-width="2.5" fill="none"/>
+<circle cx="172.453" cy="118" r="6" fill="var(--chart-blue)"/>
+<text x="725" y="124" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="600">10.67</text>
+<text x="12" y="172" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">256</text>
+<path d="M146 166H198.907" stroke="var(--chart-blue)" stroke-width="2.5" fill="none"/>
+<circle cx="198.907" cy="166" r="6" fill="var(--chart-blue)"/>
+<text x="725" y="172" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="600">21.33</text>
+<text x="12" y="220" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">512</text>
+<path d="M146 214H251.813" stroke="var(--chart-blue)" stroke-width="2.5" fill="none"/>
+<circle cx="251.813" cy="214" r="6" fill="var(--chart-blue)"/>
+<text x="725" y="220" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="600">42.67</text>
+<text x="12" y="268" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">1,024</text>
+<path d="M146 262H357.627" stroke="var(--chart-blue)" stroke-width="2.5" fill="none"/>
+<circle cx="357.627" cy="262" r="6" fill="var(--chart-blue)"/>
+<text x="725" y="268" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="600">85.33</text>
+<text x="12" y="316" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">2,048</text>
+<path d="M146 310H569.253" stroke="var(--chart-blue)" stroke-width="2.5" fill="none"/>
+<circle cx="569.253" cy="310" r="6" fill="var(--chart-blue)"/>
+<text x="725" y="316" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="600">170.67</text>
+<text x="12" y="404" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">FP64 方阵。A、B 各读一次，C 写一次，理想流量为 24N² 字节。实际主存流量可能更高。</text>
+</svg>

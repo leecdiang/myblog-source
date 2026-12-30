@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 345" role="img" aria-label="Dueruote 2021 路测。CB650R 从静止到 130 km/h 只用 5.9 秒，最高挡从 80 到 130 km/h 却用时 8.4 秒，在三辆车中最慢。">
+<text x="12" y="28" fill="var(--ink)" text-anchor="start" font-size="21" font-weight="650">相同三辆车，换一种加速任务，谁更快？</text>
+<text x="12" y="78" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">车型</text>
+<text x="12" y="118" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">MT-07</text>
+<path d="M12 138H728" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="12" y="172" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">Trident 660</text>
+<path d="M12 192H728" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="12" y="226" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">CB650R</text>
+<path d="M12 246H728" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="169" y="78" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">起步 0–130 km/h（s）</text>
+<path d="M169 91V254" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="169" y="278" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">0</text>
+<path d="M208 91V254" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="208" y="278" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">2</text>
+<path d="M247 91V254" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="247" y="278" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">4</text>
+<path d="M286 91V254" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="286" y="278" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">6</text>
+<path d="M325 91V254" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="325" y="278" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">8</text>
+<path d="M364 91V254" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="364" y="278" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">10</text>
+<rect x="169" y="105" width="142.35" height="14" fill="var(--chart-blue)"/>
+<text x="433" y="118" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">7.3</text>
+<rect x="169" y="159" width="138.45" height="14" fill="var(--chart-blue)"/>
+<text x="433" y="172" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">7.1</text>
+<rect x="169" y="213" width="115.05" height="14" fill="var(--chart-blue)"/>
+<text x="433" y="226" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">5.9</text>
+<text x="456" y="78" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">最高挡 80–130 km/h（s）</text>
+<path d="M456 91V254" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="456" y="278" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">0</text>
+<path d="M495 91V254" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="495" y="278" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">2</text>
+<path d="M534 91V254" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="534" y="278" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">4</text>
+<path d="M573 91V254" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="573" y="278" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">6</text>
+<path d="M612 91V254" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="612" y="278" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">8</text>
+<path d="M651 91V254" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="651" y="278" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">10</text>
+<rect x="456" y="105" width="140.4" height="14" fill="var(--chart-teal)"/>
+<text x="720" y="118" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">7.2</text>
+<rect x="456" y="159" width="130.65" height="14" fill="var(--chart-teal)"/>
+<text x="720" y="172" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">6.7</text>
+<rect x="456" y="213" width="163.8" height="14" fill="var(--chart-teal)"/>
+<text x="720" y="226" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="550">8.4</text>
+<text x="12" y="322" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">两边用同一刻度，时间越短越快。右图固定在各车的最高挡，不允许降挡。</text>
+</svg>

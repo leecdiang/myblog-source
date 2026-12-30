@@ -274,7 +274,7 @@ $$</div>{% endraw %}
 用八卡 ring AllReduce 估一次。先用 ReduceScatter 让各卡拿到各自负责的和，再用 AllGather 让每张卡拿到全部结果。每个阶段都绕环传 7 轮。每轮都有启动开销，即使消息很短，这 14 轮也要走完。
 
 {% visual_svg llm-communication/02-ring-cost %}
-图 6｜八卡环共走 14 轮，每轮启动 2 µs、单向带宽 50 GB/s。单卡输入达到 800 kB（十进制）时，启动和传输各占 28 µs。两轴均为对数刻度，耗时公式见下方折叠栏。<a href="reproduce/ring-cost.csv">查看各点的耗时（CSV）</a>
+图 6｜八卡环共走 14 轮，每轮启动 2 µs、单向带宽 50 GB/s。单卡输入达到 800 kB（十进制）时，模型给出的启动和传输耗时各为 28 µs，合计 56 µs。两轴均为对数刻度，耗时公式见下方折叠栏。<a href="reproduce/ring-cost.csv">查看各点的耗时（CSV）</a>
 {% endvisual_svg %}
 
 按图 6 的假设，输入 128 KiB，每轮每张卡发 16 KiB，14 轮发 224 KiB。传输耗时约 4.6 µs，加上 14 轮启动的 28 µs，一次归约约需 **32.6 µs**。输入增到 16 MiB，启动仍是 28 µs，传输耗时增至约 587 µs，合计约 615 µs。

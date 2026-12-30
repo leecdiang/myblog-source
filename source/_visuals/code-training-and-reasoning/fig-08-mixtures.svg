@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 357" role="img" aria-label="Code replacement and code addition at a 50 percent mixture" style="min-width:0;max-width:560px;margin-inline:auto;font-variant-numeric:tabular-nums" font-family="system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 357" role="img" aria-label="Code replacement and code addition at a 50 percent mixture" style="--v-min:320px;max-width:560px;font-variant-numeric:tabular-nums" font-family="system-ui, sans-serif">
   <title>Code replacement and code addition at a 50 percent mixture</title>
   <desc>Petty and colleagues compared a 132-billion-token language-only baseline with 66B language plus 66B code, and 132B language plus 132B code. A language-only run with 264B total tokens matches the additive run.</desc>
   <!-- Original rendering of Petty, van Steenkiste & Linzen (TMLR 2025), Fig. 1 and sections 3–4.1. https://openreview.net/forum?id=pxxmUKKgel . Segments encode counts; training sequences were interleaved. -->

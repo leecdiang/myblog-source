@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 418" role="img" aria-label="芯片剖面示意。器件在硅衬底上方，M1 到 M6 通过通孔相连，最上面是钝化层。" font-size="16" fill="var(--text-primary)">
+  <desc>深色折线路径沿 M1 局部互连进入上层金属，再回到另一端器件。层数、线宽、厚度及位置只为说明互连关系，不代表工艺参数。</desc>
+  <text x="12" y="29" font-size="21" font-weight="650">两个器件之间，信号要走多远？</text>
+  <g fill="var(--surface-soft)">
+    <rect x="75" y="66" width="443" height="233"/>
+    <rect x="75" y="325" width="443" height="48"/>
+  </g>
+  <rect x="75" y="58" width="443" height="18" fill="var(--v-soft-teal)" stroke="var(--chart-teal)"/>
+  <g fill="var(--v-soft-amber)" stroke="var(--chart-amber)" stroke-width="1.25">
+    <rect x="95" y="95" width="400" height="20"/>
+    <path d="M111 137h100v14H111zM244 137h89v14h-89zM401 137h72v14h-72z"/>
+    <path d="M143 173h131v13H143zM317 173h125v13H317z"/>
+    <path d="M99 208h60v12H99zM216 208h77v12h-77zM362 208h99v12h-99z"/>
+    <path d="M134 240h87v11h-87zM246 240h34v11h-34zM304 240h62v11h-62zM421 240h64v11h-64z"/>
+    <path d="M99 272h56v10H99zM187 272h40v10h-40zM260 272h103v10H260zM401 272h53v10h-53z"/>
+  </g>
+  <path d="M163 115V137M426 115V137M163 151V173M426 151V173M151 186V208M426 186V208M151 220V240M434 220V240M143 251V272M434 251V272M117 282V303M444 282V303" stroke="var(--v-axis)" stroke-width="7" fill="none"/>
+  <path d="M117 309V277H143V245H151V179H163V105H426V214H434V277H444V309" stroke="var(--chart-blue)" stroke-width="3.5" fill="none"/>
+  <path d="M75 325H518" stroke="var(--v-axis)" stroke-width="1.5"/>
+  <g fill="var(--v-soft-blue)" stroke="var(--chart-blue)" stroke-width="1.4">
+    <path d="M98 325v-22h38v22zM176 325v-22h38v22zM261 325v-22h38v22zM340 325v-22h38v22zM425 325v-22h38v22z"/>
+  </g>
+  <g font-weight="600" text-anchor="end">
+    <text x="59" y="111">M6</text><text x="59" y="150">M5</text><text x="59" y="185">M4</text>
+    <text x="59" y="220">M3</text><text x="59" y="251">M2</text><text x="59" y="282">M1</text>
+  </g>
+  <path d="M518 67H546M495 105H546M432 162H546M454 277H546M463 314H546M518 349H546" stroke="var(--v-axis)" fill="none"/>
+  <text x="557" y="73">钝化层</text><text x="557" y="111">全局互连</text><text x="557" y="168">层间通孔</text>
+  <text x="557" y="283">局部互连</text><text x="557" y="320">晶体管层</text><text x="557" y="355">硅衬底</text>
+  <text x="75" y="404" fill="var(--text-secondary)">粗线跟踪一条互连路径。层数、线宽和厚度仅为示意。</text>
+</svg>

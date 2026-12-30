@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 452" role="img" aria-label="理论时序。4,000 rpm 下，四冲程每 30 ms 一个循环。180° 双缸间隔 7.5 和 22.5 ms，270° 双缸间隔 11.25 和 18.75 ms。">
+<text x="12" y="28" fill="var(--ink)" text-anchor="start" font-size="21" font-weight="650">同样是双缸，相邻两次做功隔多久？</text>
+<text x="12" y="75" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">构型</text>
+<text x="351" y="75" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">一个 720° 循环（ms）</text>
+<text x="724" y="75" fill="var(--muted)" text-anchor="end" font-size="16" font-weight="400">相邻间隔（ms）</text>
+<path d="M151 92V363" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="151" y="390" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">0</text>
+<path d="M253 92V363" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="253" y="390" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">7.5</text>
+<path d="M355 92V363" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="355" y="390" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">15</text>
+<path d="M457 92V363" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="457" y="390" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">22.5</text>
+<path d="M559 92V363" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="559" y="390" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">30</text>
+<text x="12" y="120" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">单缸</text>
+<path d="M151 115H559" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="724" y="120" fill="var(--ink)" text-anchor="end" font-size="16" font-weight="550">30</text>
+<path d="M151 101v28" stroke="var(--chart-blue)" stroke-width="3.4" fill="none"/>
+<circle cx="151" cy="101" r="3.8" fill="var(--chart-blue)"/>
+<path d="M559 101v28" stroke="var(--chart-amber)" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+<text x="12" y="165" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">360° 双缸</text>
+<path d="M151 160H559" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="724" y="165" fill="var(--ink)" text-anchor="end" font-size="16" font-weight="550">15 / 15</text>
+<path d="M151 146v28" stroke="var(--chart-blue)" stroke-width="3.4" fill="none"/>
+<circle cx="151" cy="146" r="3.8" fill="var(--chart-blue)"/>
+<path d="M355 146v28" stroke="var(--chart-blue)" stroke-width="3.4" fill="none"/>
+<circle cx="355" cy="146" r="3.8" fill="var(--chart-blue)"/>
+<path d="M559 146v28" stroke="var(--chart-amber)" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+<text x="12" y="210" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">180° 双缸</text>
+<path d="M151 205H559" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="724" y="210" fill="var(--ink)" text-anchor="end" font-size="16" font-weight="550">7.5 / 22.5</text>
+<path d="M151 191v28" stroke="var(--chart-blue)" stroke-width="3.4" fill="none"/>
+<circle cx="151" cy="191" r="3.8" fill="var(--chart-blue)"/>
+<path d="M253 191v28" stroke="var(--chart-blue)" stroke-width="3.4" fill="none"/>
+<circle cx="253" cy="191" r="3.8" fill="var(--chart-blue)"/>
+<path d="M559 191v28" stroke="var(--chart-amber)" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+<text x="12" y="255" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">270° 双缸</text>
+<path d="M151 250H559" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="724" y="255" fill="var(--ink)" text-anchor="end" font-size="16" font-weight="550">11.25 / 18.75</text>
+<path d="M151 236v28" stroke="var(--chart-blue)" stroke-width="3.4" fill="none"/>
+<circle cx="151" cy="236" r="3.8" fill="var(--chart-blue)"/>
+<path d="M304 236v28" stroke="var(--chart-blue)" stroke-width="3.4" fill="none"/>
+<circle cx="304" cy="236" r="3.8" fill="var(--chart-blue)"/>
+<path d="M559 236v28" stroke="var(--chart-amber)" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+<text x="12" y="300" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">均匀点火三缸</text>
+<path d="M151 295H559" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="724" y="300" fill="var(--ink)" text-anchor="end" font-size="16" font-weight="550">10</text>
+<path d="M151 281v28" stroke="var(--chart-blue)" stroke-width="3.4" fill="none"/>
+<circle cx="151" cy="281" r="3.8" fill="var(--chart-blue)"/>
+<path d="M287 281v28" stroke="var(--chart-blue)" stroke-width="3.4" fill="none"/>
+<circle cx="287" cy="281" r="3.8" fill="var(--chart-blue)"/>
+<path d="M423 281v28" stroke="var(--chart-blue)" stroke-width="3.4" fill="none"/>
+<circle cx="423" cy="281" r="3.8" fill="var(--chart-blue)"/>
+<path d="M559 281v28" stroke="var(--chart-amber)" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+<text x="12" y="345" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">均匀点火四缸</text>
+<path d="M151 340H559" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="724" y="345" fill="var(--ink)" text-anchor="end" font-size="16" font-weight="550">7.5</text>
+<path d="M151 326v28" stroke="var(--chart-blue)" stroke-width="3.4" fill="none"/>
+<circle cx="151" cy="326" r="3.8" fill="var(--chart-blue)"/>
+<path d="M253 326v28" stroke="var(--chart-blue)" stroke-width="3.4" fill="none"/>
+<circle cx="253" cy="326" r="3.8" fill="var(--chart-blue)"/>
+<path d="M355 326v28" stroke="var(--chart-blue)" stroke-width="3.4" fill="none"/>
+<circle cx="355" cy="326" r="3.8" fill="var(--chart-blue)"/>
+<path d="M457 326v28" stroke="var(--chart-blue)" stroke-width="3.4" fill="none"/>
+<circle cx="457" cy="326" r="3.8" fill="var(--chart-blue)"/>
+<path d="M559 326v28" stroke="var(--chart-amber)" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+<text x="12" y="430" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">4,000 rpm 的四冲程发动机。实线标记本循环的事件，右端虚线是下个循环的起点。</text>
+</svg>

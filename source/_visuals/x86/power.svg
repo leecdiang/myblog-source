@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 370" role="img" aria-label="Core i7-4770 特定微基准中的译码器功耗占封装功耗的回归估计为 3% 到 10%。">
+<text x="12" y="28" fill="var(--ink)" text-anchor="start" font-size="21" font-weight="650">在这组微基准里，译码器消耗了多少封装功率？</text>
+<text x="12" y="68" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">Core i7-4770 · USENIX CoolDC 2016 · 特定微基准与 RAPL 回归估计</text>
+<text x="12" y="117" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">译码器占封装功耗的比例（%）</text>
+<rect x="38" y="175" width="660" height="27" fill="var(--surface)"/>
+<rect x="57.8" y="172" width="46.2" height="33" fill="var(--chart-amber)"/>
+<path d="M57.8 165V155H104V165" stroke="var(--chart-amber)" stroke-width="2" fill="none"/>
+<text x="81" y="147" fill="var(--chart-amber)" text-anchor="middle" font-size="17" font-weight="650">3%–10%</text>
+<path d="M38 210v7" stroke="var(--v-axis)" stroke-width="1.6" fill="none"/>
+<text x="38" y="240" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">0</text>
+<path d="M104 210v7" stroke="var(--v-axis)" stroke-width="1.6" fill="none"/>
+<text x="104" y="240" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">10</text>
+<path d="M170 210v7" stroke="var(--v-axis)" stroke-width="1.6" fill="none"/>
+<text x="170" y="240" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">20</text>
+<path d="M302 210v7" stroke="var(--v-axis)" stroke-width="1.6" fill="none"/>
+<text x="302" y="240" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">40</text>
+<path d="M434 210v7" stroke="var(--v-axis)" stroke-width="1.6" fill="none"/>
+<text x="434" y="240" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">60</text>
+<path d="M566 210v7" stroke="var(--v-axis)" stroke-width="1.6" fill="none"/>
+<text x="566" y="240" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">80</text>
+<path d="M698 210v7" stroke="var(--v-axis)" stroke-width="1.6" fill="none"/>
+<text x="698" y="240" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">100</text>
+<path d="M12 277H728" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="12" y="313" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="600">循环展开到微操作缓存放不下时，译码器开始工作。</text>
+<text x="12" y="347" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">图中范围来自该处理器上的特定测试，不能外推到其他处理器或任意程序。</text>
+</svg>

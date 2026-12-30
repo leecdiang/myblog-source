@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 384" role="img" aria-label="RDMA 发送路径。DMA 发起读取，载荷从主机经 PCIe 回到网卡，再由网卡发往链路。" font-size="16" fill="var(--text-primary)">
+  <desc>虚线是方向相反的读请求。实线跟踪同一份载荷，先从左至右读上排，再沿下排读到物理链路。模块是职责示意，省略描述符和队列状态的额外读写。</desc>
+  <defs>
+    <marker id="nic-payload" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8Z" fill="var(--chart-blue)"/></marker>
+    <marker id="nic-request" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8Z" fill="var(--chart-amber)"/></marker>
+  </defs>
+  <text x="12" y="28" font-size="21" font-weight="650">一次 RDMA 发送，谁先发出请求？</text>
+  <path d="M229 51V219M12 235H728" fill="none" stroke="var(--divider)"/>
+  <g font-weight="600" fill="var(--text-secondary)">
+    <text x="12" y="70">主机侧</text><text x="250" y="70">网卡侧</text>
+  </g>
+  <path d="M626 110H104" stroke="var(--chart-amber)" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#nic-request)"/>
+  <text x="390" y="96" fill="var(--chart-amber)" text-anchor="middle">① DMA 发起读请求</text>
+  <g text-anchor="middle">
+    <g font-size="18" font-weight="600">
+      <text x="104" y="152">Host / GPU 内存</text>
+      <text x="365" y="152">PCIe 控制器</text>
+      <text x="626" y="152">DMA 与地址转换</text>
+    </g>
+    <g fill="var(--text-secondary)">
+      <text x="104" y="178">载荷缓冲区</text>
+      <text x="365" y="178">ATS · PASID · SR-IOV</text>
+      <text x="626" y="178">取描述符与载荷</text>
+    </g>
+    <text x="365" y="219" fill="var(--chart-blue)" font-weight="600">② 载荷经 PCIe 返回网卡</text>
+  </g>
+  <g stroke="var(--chart-blue)" stroke-width="2.4" fill="none" marker-end="url(#nic-payload)">
+    <path d="M182 146H292"/><path d="M436 146H541"/>
+  </g>
+  <text x="12" y="267" fill="var(--chart-blue)" font-weight="600">③ 同一份载荷进入发送通路</text>
+  <g text-anchor="middle">
+    <g font-size="17" font-weight="600">
+      <text x="85" y="311">RDMA 传输层</text><text x="274" y="311">报文处理</text>
+      <text x="465" y="311">MAC / PCS / FEC</text><text x="653" y="311">SerDes / PMA</text>
+    </g>
+    <g font-size="15" fill="var(--text-secondary)">
+      <text x="85" y="340">QP · 重传 · 完成事件</text><text x="274" y="340">解析与调度</text>
+      <text x="465" y="340">组帧、编码与纠错</text><text x="653" y="340">112G / 224G</text>
+      <text x="653" y="368">至 DAC 或光模块</text>
+    </g>
+  </g>
+  <g stroke="var(--chart-blue)" stroke-width="2.4" marker-end="url(#nic-payload)">
+    <path d="M153 305H216"/><path d="M331 305H384"/><path d="M548 305H582"/>
+  </g>
+</svg>

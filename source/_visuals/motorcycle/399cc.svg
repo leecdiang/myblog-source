@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 433" role="img" aria-label="欧规车型。ZX-4RR 相对 Ninja 400 的峰值功率高 70.7%，功率峰值转速高 45.0%，峰值扭矩高 5.4%，功率峰值时的平均活塞速度高 9.4%，整备质量高 12.5%。">
+<text x="12" y="28" fill="var(--ink)" text-anchor="start" font-size="21" font-weight="650">同为 399 cc，ZX-4RR 与 Ninja 400 的差距在哪里？</text>
+<text x="12" y="74" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">项目</text>
+<text x="237" y="74" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">ZX-4RR 相对值</text>
+<text x="609" y="74" fill="var(--muted)" text-anchor="end" font-size="16" font-weight="400">指数</text>
+<text x="725" y="74" fill="var(--muted)" text-anchor="end" font-size="16" font-weight="400">相对变化</text>
+<path d="M238 94V340" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="238" y="367" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">0</text>
+<path d="M316 94V340" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="316" y="367" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">50</text>
+<path d="M394 94V340" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="394" y="367" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">100</text>
+<path d="M472 94V340" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="472" y="367" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">150</text>
+<path d="M550 94V340" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="550" y="367" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">200</text>
+<text x="12" y="122" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">峰值功率</text>
+<rect x="238" y="108" width="266.228" height="18" fill="var(--chart-blue)"/>
+<text x="609" y="122" fill="var(--ink)" text-anchor="end" font-size="16" font-weight="400">170.7</text>
+<text x="725" y="122" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="600">+70.7%</text>
+<text x="12" y="172" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">功率峰值转速</text>
+<rect x="238" y="158" width="226.2" height="18" fill="var(--chart-blue)"/>
+<text x="609" y="172" fill="var(--ink)" text-anchor="end" font-size="16" font-weight="400">145.0</text>
+<text x="725" y="172" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="600">+45.0%</text>
+<text x="12" y="222" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">峰值扭矩</text>
+<rect x="238" y="208" width="164.432" height="18" fill="var(--chart-blue)"/>
+<text x="609" y="222" fill="var(--ink)" text-anchor="end" font-size="16" font-weight="400">105.4</text>
+<text x="725" y="222" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="600">+5.4%</text>
+<text x="12" y="272" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">功率峰值时的平均活塞速度</text>
+<rect x="238" y="258" width="170.742" height="18" fill="var(--chart-blue)"/>
+<text x="609" y="272" fill="var(--ink)" text-anchor="end" font-size="16" font-weight="400">109.4</text>
+<text x="725" y="272" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="600">+9.4%</text>
+<text x="12" y="322" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">整备质量</text>
+<rect x="238" y="308" width="175.5" height="18" fill="var(--chart-blue)"/>
+<text x="609" y="322" fill="var(--ink)" text-anchor="end" font-size="16" font-weight="400">112.5</text>
+<text x="725" y="322" fill="var(--ink)" text-anchor="end" font-size="17" font-weight="600">+12.5%</text>
+<path d="M394 87V340" stroke="var(--chart-amber)" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+<path d="M394 107V128M394 157V178M394 207V228M394 257V278M394 307V328" stroke="var(--paper)" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+<text x="12" y="411" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">各项以 Ninja 400 的对应值为 100。两车排量同为 399 cc，ZX-4RR 按 57 kW 计算。</text>
+</svg>

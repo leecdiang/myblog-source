@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 391" role="img" aria-label="合成示例。等待从 4 降到 1 ms，传输从 6 降到 5 ms，计算仍为 10 ms。三个阶段互斥。">
+<text x="12" y="28" text-anchor="start" font-size="21" fill="var(--ink)" font-weight="650">总耗时从 20 ms 降到 16 ms，省在哪个阶段？</text>
+<text x="12" y="68" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">阶段耗时（ms）</text>
+<text x="718" y="68" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="400">合计</text>
+<path d="M92 88V263" fill="none" stroke="var(--v-axis)" stroke-width="1"/>
+<text x="92" y="287" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">0</text>
+<path d="M200 88V263" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="200" y="287" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">4</text>
+<path d="M308 88V263" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="308" y="287" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">8</text>
+<path d="M416 88V263" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="416" y="287" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">12</text>
+<path d="M524 88V263" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="524" y="287" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">16</text>
+<path d="M632 88V263" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="632" y="287" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">20</text>
+<text x="12" y="133" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="600">对照</text>
+<rect x="92" y="102" width="108" height="50" fill="var(--v-soft-amber)" stroke="var(--chart-amber)"/>
+<text x="146" y="133" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="550">等待 4</text>
+<rect x="200" y="102" width="162" height="50" fill="var(--v-soft-blue)" stroke="var(--chart-blue)"/>
+<text x="281" y="133" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="550">传输 6</text>
+<rect x="362" y="102" width="270" height="50" fill="var(--v-soft-teal)" stroke="var(--chart-teal)"/>
+<text x="497" y="133" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="550">计算 10</text>
+<text x="718" y="133" text-anchor="end" font-size="16" fill="var(--ink)" font-weight="650">20</text>
+<text x="12" y="223" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="600">改动</text>
+<rect x="92" y="192" width="27" height="50" fill="var(--v-soft-amber)" stroke="var(--chart-amber)"/>
+<text x="105.5" y="223" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="550">1</text>
+<rect x="119" y="192" width="135" height="50" fill="var(--v-soft-blue)" stroke="var(--chart-blue)"/>
+<text x="186.5" y="223" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="550">传输 5</text>
+<rect x="254" y="192" width="270" height="50" fill="var(--v-soft-teal)" stroke="var(--chart-teal)"/>
+<text x="389" y="223" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="550">计算 10</text>
+<text x="718" y="223" text-anchor="end" font-size="16" fill="var(--ink)" font-weight="650">16</text>
+<text x="12" y="334" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="600">从左到右依次为等待、传输、计算。等待少了 3 ms，传输少了 1 ms。</text>
+<text x="12" y="370" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">合成示例 · 三段互不重叠，合计为端到端耗时。若阶段并行，改用共享时间轴。</text>
+</svg>

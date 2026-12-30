@@ -10,7 +10,7 @@
 - **完整写作/UI 规范（已归档到仓库）**：[`docs/blog-authoring/BLOG_AUTHORING_GUIDE_FOR_AI.md`](docs/blog-authoring/BLOG_AUTHORING_GUIDE_FOR_AI.md)。
 - **目录与原始包来源、图标/图表路径**：[`docs/blog-authoring/README.md`](docs/blog-authoring/README.md)。
 - **博文模板**：[`source/_posts/writing-template.md`](source/_posts/writing-template.md)；创建骨架：[`scaffolds/post.md`](scaffolds/post.md)。
-- **图表/卡片规范**：[`source/_visuals/README.md`](source/_visuals/README.md)；现成组件：[`source/_visuals/templates/figure.html`](source/_visuals/templates/figure.html) 和 [`matrix.html`](source/_visuals/templates/matrix.html)。
+- 绘图先读[科研图表选型与使用方法](source/_visuals/README.md)，再看[可复制的模板](source/_visuals/templates/)与下方[图表维护](#图表维护)。
 - **运行时实现**：`scripts/visual-svg.js`、`source/js/visual-diagrams.js`、`source/css/studio.css`、`theme-assets/fontawesome/`。
 
 2026-11-05 的原始 Library 归档仍在 `/blog-writing-ui-guide-for-ai-2026-11-05.zip` 与 `/blog-template-ui-kit-2026-11-05.zip`；它们只是历史快照，**以当前主仓库实现为准**。新文章只从上述仓库路径读取，不重复寻找 ZIP，亦不可用 ZIP 整包覆盖已更新的主题。
@@ -137,17 +137,23 @@ gh api repos/leecdiang/leecdiang.github.io/pages/builds/latest --jq '{status,com
 
 IndexNow 成功表示提交已接收，不保证已收录。Google/Bing 实际搜索、站长平台索引状态与网络安全网关拦截是不同问题；不要用某一个搜索结果推断全网封禁。
 
-## 图表维护（2026-11-01）
+## 图表维护
 
-- 深浅主题变量统一在 styles.styl 开头；正文、导航、卡片与图表复用 surface 变量。
-- 图表颜色使用 `--chart-blue / amber / red / teal`；多条曲线保留文字图例和不同线型。照片不改色。
-- 胶片文章正文只保存图表标签与图注；SVG 在 `source/_visuals/film/`，数据在文章同名目录的 `data/`。
-- 修改数据后运行 `python3 source/_posts/film-emulation-pipelines/reproduce/make_theme_figures.py`，再构建。生成器只依赖 Python 标准库，不联网、不改正文；旧 make_figures.py 用于原始静态图片。
-- `scripts/visual-svg.js` 在构建时内联 SVG，每幅限制 200 KB，保留主题继承和无脚本可用的键盘滚动。
-- 价格采用 USD 前缀，数学公式保留原分隔符；附件 README 原样保留为 .md 文件。
+先说清读者在比较什么。机制图标出第一次分歧、传输方向或握手时刻。性能图把输入与基线对齐，交代单位、总数、有效数和反例。精确读数优先用 HTML 三线表。可用 `systems-paper-figures` 辅助审图，网页实现以[站点图表手册](source/_visuals/README.md)为准。
 
-本轮修复只在本地构建与预览，发布仍按上面的授权流程执行。
+- [模板目录](source/_visuals/templates/)提供任务映射、时间泳道、状态机、失败恢复、轨迹对照、简图容器、配对散点、均值区间、经验累积分布、三线表、阶段分解、比较矩阵、可行域和帕累托前沿。示例仅供试排。
+- 数据与控制路径、验证回路、接口波形、线性与对数曲线、热图和开放上界另有[文章源图](source/_visuals/README.md#从现有文章复用)。修改生成图先找对应脚本。胶片正文通过 `visual_svg` 引用 `source/_visuals/film/`，改数据后运行 `python3 source/_posts/film-emulation-pipelines/reproduce/make_theme_figures.py`。
+- SVG 使用主题变量并给出 `viewBox`、`role="img"` 和 `aria-label`。`scripts/visual-svg.js` 读取 `source/_visuals/<组名>/<图名>.svg` 并内联，每幅限 200,000 字节。颜色在 `source/css/studio.css` 维护，图注置于滚动区之外，照片保留原色。
+- 在站点目录外生成离线样张。可切换深浅色与灰度，展开样张查看 Hexo 用法。合成示例改动后先运行 `python3 source/_visuals/templates/build_examples.py`。
 
+```sh
+node tools/preview-visuals.cjs > /tmp/blog-figures.html
+open /tmp/blog-figures.html
+./node_modules/.bin/hexo generate
+npm run check:visuals
+```
+
+只改 SVG 也需重新构建。标签插件会让引用图表的文章重新渲染，`check:visuals` 会查出页面中残留的旧图。检查真实文章中生效的哈希 CSS、图注、数据链接、手机端横向滚动和连续主题切换。按上方构建、预览与授权流程发布。价格使用 USD 前缀，数学公式保留原分隔符，附件 README 原样保留为 .md 文件。
 
 ## 2026-11-05 全站设计（本地预览，未发布）
 

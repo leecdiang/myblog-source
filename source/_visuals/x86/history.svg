@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从 8086 到 Intel 停止推进 x86S 的事件顺序，距离不表示年数。" viewBox="0 0 800 437">
+<text x="24" y="39" font-size="21" class="v-ink" text-anchor="start" font-weight="650">从 8086 到 x86S，哪些节点改变了兼容路径？</text>
+<text x="24" y="66" font-size="16" class="v-sub" text-anchor="start">从 16 位到 64 位，老程序要跟着往前走。</text>
+<path d="M70 241 H748" stroke="var(--chart-blue)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="70" cy="241" r="7" fill="var(--chart-teal)"/>
+<path d="M70 236 V181" stroke="var(--chart-teal)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="120" font-size="16" class="v-ink" text-anchor="middle" font-weight="600">1978</text>
+<text x="70" y="144" font-size="16" class="v-sub" text-anchor="middle">8086</text>
+<text x="70" y="164" font-size="16" class="v-sub" text-anchor="middle">16 位起点</text>
+<circle cx="235" cy="241" r="7" fill="var(--chart-teal)"/>
+<path d="M235 248 V288" stroke="var(--chart-teal)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="235" y="314" font-size="16" class="v-ink" text-anchor="middle" font-weight="600">1985</text>
+<text x="235" y="337" font-size="16" class="v-sub" text-anchor="middle">80386</text>
+<text x="235" y="358" font-size="16" class="v-sub" text-anchor="middle">32 位扩展</text>
+<circle cx="407" cy="241" r="7" fill="var(--chart-teal)"/>
+<path d="M407 236 V181" stroke="var(--chart-teal)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="407" y="120" font-size="16" class="v-ink" text-anchor="middle" font-weight="600">2003</text>
+<text x="407" y="144" font-size="16" class="v-sub" text-anchor="middle">AMD64</text>
+<text x="407" y="164" font-size="16" class="v-sub" text-anchor="middle">x86-64 扩展</text>
+<circle cx="580" cy="241" r="7" fill="var(--chart-teal)"/>
+<path d="M580 248 V288" stroke="var(--chart-teal)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="580" y="314" font-size="16" class="v-ink" text-anchor="middle" font-weight="600">2023</text>
+<text x="580" y="337" font-size="16" class="v-sub" text-anchor="middle">x86S</text>
+<text x="580" y="358" font-size="16" class="v-sub" text-anchor="middle">Intel 提案</text>
+<circle cx="748" cy="241" r="7" fill="var(--chart-red)"/>
+<path d="M748 236 V181" stroke="var(--chart-teal)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="748" y="120" font-size="16" class="v-ink" text-anchor="middle" font-weight="600">2024</text>
+<text x="748" y="144" font-size="16" class="v-sub" text-anchor="middle">x86S</text>
+<text x="748" y="164" font-size="16" class="v-sub" text-anchor="middle">不再推进</text>
+<text x="24" y="399" font-size="16" class="v-sub" text-anchor="start">按事件顺序排列，间距不表示年数。</text>
+</svg>

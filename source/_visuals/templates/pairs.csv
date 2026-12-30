@@ -1,0 +1,13 @@
+pair,size_kib,baseline_ms,variant_ms,status
+A,1,6,4,ok
+B,1,8,6,ok
+C,1,10,10,ok
+D,1,12,8,ok
+E,8,14,12,ok
+F,8,16,17,ok
+G,8,18,20,ok
+H,8,20,23,ok
+I,64,22,16,ok
+J,64,24,18,ok
+K,64,26,23,ok
+L,64,28,,timeout

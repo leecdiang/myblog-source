@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 387" role="img" aria-label="只有第 2 步的输入变化。累计状态在第 2、3、4 步不同，第 5 步复位后重新相同。" font-size="16" fill="var(--text-primary)">
+  <desc>初值是零。每步以旧状态加本步输入，复位时直接清零。对照输入是 2、1、0、2、复位、1。另一次仅在第 2 步多加 1。</desc>
+  <text x="12" y="28" font-size="21" font-weight="650">改动一次输入，状态会偏离几步？</text>
+  <path d="M12 88H728M12 194H728M12 299H728" stroke="var(--divider)"/>
+  <text x="12" y="71" fill="var(--text-secondary)">步号</text>
+  <text x="12" y="127">输入 · 对照</text><text x="12" y="172">输入 · 改动</text>
+  <text x="12" y="234">状态 · 对照</text><text x="12" y="279">状态 · 改动</text>
+  <rect x="261" y="143" width="70" height="42" fill="var(--v-soft-amber)" stroke="var(--chart-amber)" stroke-width="2"/>
+  <rect x="261" y="250" width="254" height="42" fill="var(--v-soft-blue)" stroke="var(--chart-blue)" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <g text-anchor="middle" font-size="18">
+    <g fill="var(--text-secondary)" font-size="16">
+      <text x="204" y="71">1</text><text x="296" y="71">2</text><text x="388" y="71">3</text><text x="480" y="71">4</text><text x="572" y="71">5</text><text x="664" y="71">6</text>
+    </g>
+    <text x="204" y="127">2</text><text x="296" y="127">1</text><text x="388" y="127">0</text><text x="480" y="127">2</text><text x="572" y="127">复位</text><text x="664" y="127">1</text>
+    <text x="204" y="172">2</text><text x="296" y="172" font-weight="650">2</text><text x="388" y="172">0</text><text x="480" y="172">2</text><text x="572" y="172">复位</text><text x="664" y="172">1</text>
+    <text x="204" y="234">2</text><text x="296" y="234">3</text><text x="388" y="234">3</text><text x="480" y="234">5</text><text x="572" y="234">0</text><text x="664" y="234">1</text>
+    <text x="204" y="279">2</text><text x="296" y="279" font-weight="650">4</text><text x="388" y="279" font-weight="650">4</text><text x="480" y="279" font-weight="650">6</text><text x="572" y="279">0</text><text x="664" y="279">1</text>
+  </g>
+  <path d="M296 186V210m-5-6 5 6 5-6" fill="none" stroke="var(--chart-amber)" stroke-width="2"/>
+  <text x="12" y="333" font-weight="600">实框内只有一次输入变化，虚框内有三次状态差异。第 5 步清零后差异消失。</text>
+  <text x="12" y="370" fill="var(--text-secondary)">手算示例 · 初值为 0，每步把输入加到上一步的状态上，复位优先。</text>
+</svg>

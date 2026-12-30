@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 553" role="img" aria-label="左边九条指令串行更新同一个寄存器。右边三个寄存器分别维护不同输出的部分和，每条依赖链只有三次更新。只示意依赖，不能推导三倍加速。">
+<text x="12" y="28" fill="var(--ink)" text-anchor="start" font-size="21" font-weight="650">同样是九条 FMA，第二条需要等第一条吗？</text>
+<text x="18" y="74" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="600">单个累加器</text>
+<text x="310" y="74" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="600">三个独立累加器</text>
+<text x="18" y="103" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">每次更新都要读上一个结果。</text>
+<text x="310" y="103" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">每一列只依赖本列的上一个结果。</text>
+<path d="M275 53V478" stroke="var(--line)" stroke-width="1" fill="none"/>
+<rect x="63" y="130" width="130" height="26" fill="var(--v-soft-blue)" stroke="var(--chart-blue)" stroke-width="1"/>
+<text x="128" y="149" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 1</text>
+<path d="M128 156v10m-4-4 4 4 4-4" stroke="var(--v-axis)" stroke-width="1.3" fill="none"/>
+<rect x="63" y="167" width="130" height="26" fill="var(--v-soft-blue)" stroke="var(--chart-blue)" stroke-width="1"/>
+<text x="128" y="186" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 2</text>
+<path d="M128 193v10m-4-4 4 4 4-4" stroke="var(--v-axis)" stroke-width="1.3" fill="none"/>
+<rect x="63" y="204" width="130" height="26" fill="var(--v-soft-blue)" stroke="var(--chart-blue)" stroke-width="1"/>
+<text x="128" y="223" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 3</text>
+<path d="M128 230v10m-4-4 4 4 4-4" stroke="var(--v-axis)" stroke-width="1.3" fill="none"/>
+<rect x="63" y="241" width="130" height="26" fill="var(--v-soft-blue)" stroke="var(--chart-blue)" stroke-width="1"/>
+<text x="128" y="260" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 4</text>
+<path d="M128 267v10m-4-4 4 4 4-4" stroke="var(--v-axis)" stroke-width="1.3" fill="none"/>
+<rect x="63" y="278" width="130" height="26" fill="var(--v-soft-blue)" stroke="var(--chart-blue)" stroke-width="1"/>
+<text x="128" y="297" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 5</text>
+<path d="M128 304v10m-4-4 4 4 4-4" stroke="var(--v-axis)" stroke-width="1.3" fill="none"/>
+<rect x="63" y="315" width="130" height="26" fill="var(--v-soft-blue)" stroke="var(--chart-blue)" stroke-width="1"/>
+<text x="128" y="334" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 6</text>
+<path d="M128 341v10m-4-4 4 4 4-4" stroke="var(--v-axis)" stroke-width="1.3" fill="none"/>
+<rect x="63" y="352" width="130" height="26" fill="var(--v-soft-blue)" stroke="var(--chart-blue)" stroke-width="1"/>
+<text x="128" y="371" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 7</text>
+<path d="M128 378v10m-4-4 4 4 4-4" stroke="var(--v-axis)" stroke-width="1.3" fill="none"/>
+<rect x="63" y="389" width="130" height="26" fill="var(--v-soft-blue)" stroke="var(--chart-blue)" stroke-width="1"/>
+<text x="128" y="408" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 8</text>
+<path d="M128 415v10m-4-4 4 4 4-4" stroke="var(--v-axis)" stroke-width="1.3" fill="none"/>
+<rect x="63" y="426" width="130" height="26" fill="var(--v-soft-blue)" stroke="var(--chart-blue)" stroke-width="1"/>
+<text x="128" y="445" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 9</text>
+<text x="369" y="164" fill="var(--chart-teal)" text-anchor="middle" font-size="18" font-weight="600">R0</text>
+<rect x="310" y="185" width="118" height="42" fill="var(--v-soft-teal)" stroke="var(--chart-teal)" stroke-width="1"/>
+<text x="369" y="212" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 1</text>
+<path d="M369 227v45m-6-7 6 7 6-7" stroke="var(--v-axis)" stroke-width="1.7" fill="none"/>
+<rect x="310" y="273" width="118" height="42" fill="var(--v-soft-teal)" stroke="var(--chart-teal)" stroke-width="1"/>
+<text x="369" y="300" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 4</text>
+<path d="M369 315v45m-6-7 6 7 6-7" stroke="var(--v-axis)" stroke-width="1.7" fill="none"/>
+<rect x="310" y="361" width="118" height="42" fill="var(--v-soft-teal)" stroke="var(--chart-teal)" stroke-width="1"/>
+<text x="369" y="388" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 7</text>
+<text x="511" y="164" fill="var(--chart-teal)" text-anchor="middle" font-size="18" font-weight="600">R1</text>
+<rect x="452" y="185" width="118" height="42" fill="var(--v-soft-teal)" stroke="var(--chart-teal)" stroke-width="1"/>
+<text x="511" y="212" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 2</text>
+<path d="M511 227v45m-6-7 6 7 6-7" stroke="var(--v-axis)" stroke-width="1.7" fill="none"/>
+<rect x="452" y="273" width="118" height="42" fill="var(--v-soft-teal)" stroke="var(--chart-teal)" stroke-width="1"/>
+<text x="511" y="300" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 5</text>
+<path d="M511 315v45m-6-7 6 7 6-7" stroke="var(--v-axis)" stroke-width="1.7" fill="none"/>
+<rect x="452" y="361" width="118" height="42" fill="var(--v-soft-teal)" stroke="var(--chart-teal)" stroke-width="1"/>
+<text x="511" y="388" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 8</text>
+<text x="653" y="164" fill="var(--chart-teal)" text-anchor="middle" font-size="18" font-weight="600">R2</text>
+<rect x="594" y="185" width="118" height="42" fill="var(--v-soft-teal)" stroke="var(--chart-teal)" stroke-width="1"/>
+<text x="653" y="212" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 3</text>
+<path d="M653 227v45m-6-7 6 7 6-7" stroke="var(--v-axis)" stroke-width="1.7" fill="none"/>
+<rect x="594" y="273" width="118" height="42" fill="var(--v-soft-teal)" stroke="var(--chart-teal)" stroke-width="1"/>
+<text x="653" y="300" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 6</text>
+<path d="M653 315v45m-6-7 6 7 6-7" stroke="var(--v-axis)" stroke-width="1.7" fill="none"/>
+<rect x="594" y="361" width="118" height="42" fill="var(--v-soft-teal)" stroke="var(--chart-teal)" stroke-width="1"/>
+<text x="653" y="388" fill="var(--ink)" text-anchor="middle" font-size="16" font-weight="550">FMA 9</text>
+<text x="310" y="451" fill="var(--chart-teal)" text-anchor="start" font-size="16" font-weight="550">FMA 2 可以先更新 R1，无需等待 R0。</text>
+<path d="M12 496H728" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="12" y="530" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">两边各画 9 条乘加指令。箭头表示寄存器依赖，间距不表示周期数。</text>
+</svg>

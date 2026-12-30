@@ -106,71 +106,39 @@ mathjax: false
 
 示例链接均须替换为已核实的实际地址。现有文章还使用 `fas fa-file-alt` 表示文档、`fas fa-code` 表示 HTML 或代码入口。新增图标前确认本站已加载该图标。普通正文引用使用文字链接，胶囊按钮留给主要资料入口。
 
-## 5 图表组件选择
+## 5 先选图，再定版面
 
-| 内容 | 使用方式 |
+从[站点图表手册](../../source/_visuals/README.md)选型。可用 `systems-paper-figures` 协助梳理证据。开始前写下读者要比较的对象、有效参照、数据出处与不能推出的结论。每幅图第一次出现时告诉读者先看哪里。
+
+| 读者要做的事 | 优先选用 |
 | --- | --- |
-| 简单步骤或流程 | NexT `mermaid` 标签 |
-| 结构图、曲线、带坐标的数据图 | 内联 SVG，外层使用 `v-figure` |
-| 多方案比较 | HTML 表格或 `v-matrix` |
-| 信息密集的宽图 | `visual_svg` 标签，或 `v-chart-scroll` 与 `v-chart-viewport` |
-| 照片、截图、官方样片 | 原始图片，提供说明与出处 |
-| 需要反复生成的数据图 | 数据文件、生成脚本与生成的 SVG 一起交付 |
+| 在相同输入上定位首个变化及其影响 | `mapping`、`trace-diff`，涉及状态转移用 `state-machine` |
+| 找到重叠、阻塞、失败或恢复点 | `timeline`、`recovery`。协议细节可从流控文章的 `fig10_ready_valid` 起稿 |
+| 看原始输赢、幅度与尾部 | `paired`、`interval`、`ecdf`。保留原始分母、平局、反例和失败 |
+| 核算总时间、选择资源配置 | 互斥阶段用 `breakdown`，扫描结果用 `coverage`，两项成本的取舍用 `frontier` |
+| 查确数、按维度比较 | HTML 三线表 `booktabs.html`、矩阵 `matrix.html`。必要时附原始数据链接 |
+| 解释最简单的依赖或步骤 | `figure.html` 或 NexT `mermaid` |
+| 阅读曲线、热图、工程路径 | 按[文章实例](../../source/_visuals/README.md#从现有文章复用)复用。照片和论文原图保留原色与出处 |
 
-每张图先明确要帮助读者回答的问题。示意图注明示意性质；数据图提供单位、刻度、图例、来源和适用范围。缺失值保留断点。多条曲线同时使用文字标签和不同线型，离散观测值保留点标记。
+上表中的短名对应 `source/_visuals/templates/` 内同名 SVG。演示数据不能作为实测结果。在站点根目录执行 `node tools/preview-visuals.cjs > /tmp/blog-figures.html` 可浏览浅色、深色和灰度，也可复制引用片段。
 
-## 6 SVG 配色与布局
+## 6 引用独立 SVG
 
-SVG 通过内联方式继承页面主题。图表绘制使用下面的现有变量与类名。
-
-| 用途 | 变量或类名 | 实际作用 |
-| --- | --- | --- |
-| 图表卡片背景 | `--surface-card` | 背景颜色 |
-| 主要文字 | `v-ink` / `--text-primary` | 类名设置 SVG fill |
-| 次级文字 | `v-sub` / `--text-secondary` | 类名设置 SVG fill |
-| 图注与弱化文字 | `v-muted` / `--text-muted` | 类名设置 SVG fill |
-| 网格 | `v-grid` / `--divider` | 类名设置 stroke |
-| 边界 | `--border-subtle` | 填写在需要的边框或描边上 |
-| 主题强调 | `v-accent` / `--accent` | 类名设置 stroke |
-| 数据系列 | `--chart-blue`、`--chart-amber`、`--chart-red`、`--chart-teal` | 深浅主题分别定义 |
-| 青色和琥珀色描边 | `v-teal`、`v-amber` | 类名设置 stroke |
-| 图注 | `v-caption` | 字号、颜色与间距 |
-
-`v-accent`、`v-teal`、`v-amber` 不自动设置填充色。节点填充单独写 `fill="var(--surface-card)"` 或适合的系列变量。避免在新图中写死白色背景、黑色文字或亮色主题专用颜色。普通 SVG 的 CSS 规则需限定范围，Mermaid 专用规则的每个逗号分隔选择器都要包含 Mermaid 范围。
-
-SVG 应有 `viewBox`、`role="img"` 和说明图意的 `aria-label`。同一页面内的 marker、clipPath、gradient 等 ID 必须唯一，推荐加入文章 slug 和图号。图中只放绘图所需的元素与可信内容。
-
-先调整分组、圆环或行列布局，再处理标签避让。标签与连线要能辨认所属对象，密集信息可拆成多幅图。单图 viewBox 高度约 380–760 可作为起点，最终以真实页面可读性为准。窄屏字太小时使用宽图滚动或拆图。
-
-照片和摄影样片保留原色，深浅主题适配由周围卡片、文字和图注承担。
-
-### 内联 SVG 示例
-
-下面是结构示意。SVG 保持单行，放入 `{% raw %}` 块，防止 Markdown 给 SVG 插入换行标签。raw 块中的图注与链接使用 HTML。
-
-```html
-{% raw %}
-<div class="v-figure"><svg viewBox="0 0 800 380" role="img" aria-label="输入经过处理得到输出的流程示意"><rect x="40" y="130" width="180" height="100" rx="12" fill="var(--surface-card)" class="v-accent"/><rect x="310" y="130" width="180" height="100" rx="12" fill="var(--surface-card)" class="v-accent"/><rect x="580" y="130" width="180" height="100" rx="12" fill="var(--surface-card)" class="v-accent"/><path d="M220 180H300M288 172L300 180L288 188M490 180H570M558 172L570 180L558 188" class="v-accent" fill="none" stroke-width="2"/><g class="v-ink" text-anchor="middle" font-size="24"><text x="130" y="188">输入</text><text x="400" y="188">处理</text><text x="670" y="188">输出</text></g></svg><p class="v-caption">图 1｜处理流程示意。</p></div>
-{% endraw %}
-```
-
-### 独立 SVG 与宽图
-
-复杂 SVG 文件放在 `source/_visuals/<group>/<name>.svg`。正文通过现有标签内联，图注留在滚动区外。
+把 SVG 放在 `source/_visuals/<组名>/<图名>.svg`。遵循项目的两层命名和 200,000 字节上限。给出 `viewBox`、`role="img"`、有意义的 `aria-label`，每幅图内的 ID 添加唯一前缀。数字图标注单位、尺度、出处和适用范围。误差线写明定义，缺测留空，阈值保留开闭界。颜色之外再给线型、形状或直接标签。
 
 ```text
-{% visual_svg film/fig04_burst_noise_theory %}
-图 2｜图表说明、单位、假设，以及 <a href="#ref-1">资料来源</a>。
+{% visual_svg flow-control/fig04_headroom_theory %}
+图 4｜输入为 400 Gb/s，假定暂停生效前没有排空。2 µs 内到达约 97.7 KiB。<a href="reproduce/headroom_theory.csv">核对理论值</a>
 {% endvisual_svg %}
 ```
 
-这是仓库现有文件的调用示例，新图要改用自己的 group/name。当前标签参数必须是一个目录名加一个文件名，使用小写字母、数字、下划线或连字符，不写 `.svg` 后缀。先创建对应 SVG 再引用，每幅文件不超过 200000 字节。`visual_svg` 标签直接放在 Markdown 中，外围不包 raw。
+例中的相对链接针对流控文章。新稿要替换组名、图名、图注、来源与附件地址。标签不放进 `raw`，图注写 HTML。站点自动生成 `figure`、`v-chart-viewport` 和滚动区外的 `figcaption`。
 
-标签自动生成 `v-figure v-chart-scroll`、`v-chart-viewport` 和图注。当前宽图 SVG 最小宽度为 620px，滚动提示与键盘焦点由 `source/js/visual-diagrams.js` 按实际溢出情况增强。简单自适应图使用普通 `v-figure` 即可。
+在 `source/css/studio.css` 的图表作用域维护配色。文字用 `--text-primary`、`--text-secondary`，网格用 `--divider`，轴用 `--v-axis`，系列用 `--chart-blue`、`--chart-teal`、`--chart-amber`、`--chart-red`。`v-accent`、`v-teal`、`v-amber` 只设置描边。默认最小宽度为 640 px，可以按图用 `--v-min` 调整。图内滚动时让图注正常换行。
 
-## 7 Mermaid 与比较矩阵
+## 7 表格与 Mermaid
 
-简单流程使用现有 NexT 标签。
+需要精确对照时，将 `booktabs.html` 或 `matrix.html` 的内容复制到 `{% raw %}` 和 `{% endraw %}` 之间。保留表题与 `scope`。三线表标单位和分母，表注明确差值方向。矩阵示例里的 `lv0` 到 `lv4` 表示四项检查的完成数。其他场景用有依据的分级并说明，未运行、失败、真实零分别写清。
 
 ```text
 {% mermaid %}
@@ -180,20 +148,6 @@ flowchart LR
 ```
 
 生成后确认出现流程图。普通 Mermaid 代码围栏不能作为本项目已确认的渲染入口。节点文字控制长度，长流程按逻辑拆图，检查同页实时切换深浅色后文字和连线是否更新。
-
-比较矩阵使用下方结构，示例内容需换成有证据支撑的实际比较。`lv0` 到 `lv4` 表示分级强度，必须由表内文字说明含义，分级标准写在图注中。
-
-```html
-{% raw %}
-<div class="v-figure">
-<table class="v-matrix">
-<thead><tr><th>维度</th><th>方案 A</th><th>方案 B</th></tr></thead>
-<tbody><tr><td>某项能力</td><td class="lv3">较强</td><td class="lv1">有限</td></tr></tbody>
-</table>
-<p class="v-caption">图 3｜示例矩阵。正式使用时说明分级标准与来源。</p>
-</div>
-{% endraw %}
-```
 
 ## 8 代码 图片 公式与引用
 
@@ -236,9 +190,9 @@ flowchart LR
 | `source/_posts/writing-template.md` | 完整写作元素速查，保持 `published: false` |
 | `scaffolds/post.md` | Hexo 新建骨架，只有基础字段 |
 | `source/_visuals/README.md` | 图表组件与使用规范 |
-| `source/_visuals/templates/figure.html` | 宽图容器模板 |
-| `source/_visuals/templates/matrix.html` | 比较矩阵模板 |
-| `source/_data/styles.styl` | 实际运行的主题与图表样式 |
+| `source/_visuals/templates/` | 11 种 SVG 和 3 个 HTML 模板、合成输入与生成器 |
+| `tools/preview-visuals.cjs`、`tools/check-visuals.cjs` | 离线样张与构建后检查 |
+| `source/css/studio.css` | Studio 的主题变量、图表、矩阵与三线表 |
 | `_config.next.yml`、`source/_data/_config.next.yml` | 主题覆盖，修改前检查合并结果 |
 | `source/_data/body-end.njk` | 页面脚本及相关注入 |
 | `scripts/visual-svg.js` | 构建时读取并内联 SVG |
@@ -250,7 +204,7 @@ flowchart LR
 | `source/js/orrery.js`、`source/js/orrery-sky.js`、`source/css/orrery.css` | 太阳系与星盘组件，属于站点功能 |
 | `README.md`、`AGENTS.md` | 项目维护与发布要求 |
 
-`source/_visuals/visuals.css` 只保留说明，图表实际样式统一在 `styles.styl`。旧说明中的 generate.js、pipeline-3d、stack-3d、loop、timeline、state-machine 模板未出现在当前模板目录，使用前须确认真实文件。
+`source/_visuals/visuals.css` 仅保留入口说明。不要从旧模板包覆盖站点文件。
 
 ## 10 本地验收与发布
 
@@ -261,6 +215,7 @@ cd /Users/lee/myblog
 pwd
 git status --short
 ./node_modules/.bin/hexo generate
+npm run check:visuals
 ```
 
 编辑已有文章前备份到 `/Users/lee/myblog-backups/<日期>/`。保留既有未提交改动。删除、移动、重命名、目录结构调整及修复已有基线构建错误，按当前项目约定先说明方案并确认。
@@ -278,7 +233,7 @@ lsof -i :4000
 curl --noproxy '*' -I http://localhost:4000/
 ```
 
-样式改动后核对 `public/css/main.css` 中的实际规则，必要时执行 `./node_modules/.bin/hexo generate --force`。当前机器使用本地 Hexo 二进制，避免使用曾卡住的 `npx hexo`。
+样式改动后核对页面实际引用的 `public/assets/studio/style.<摘要>.css`，必要时执行 `./node_modules/.bin/hexo generate --force`。当前机器使用本地 Hexo 二进制，避免使用曾卡住的 `npx hexo`。
 
 ### 阅读与交互验收
 

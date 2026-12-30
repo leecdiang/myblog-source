@@ -1,7 +1,15 @@
-<div class="v-figure v-chart-scroll">
-<p class="v-scroll-hint">左右滑动查看完整图表；键盘聚焦后可用方向键。</p>
-<div class="v-chart-viewport" tabindex="0" role="region" aria-label="图表说明（可横向滚动）">
-<!-- SVG with viewBox, role="img" and aria-label goes here -->
-</div>
-<p class="v-caption">图 1：说明文字、单位及来源。</p>
-</div>
+<figure class="v-figure v-chart-scroll">
+  <p class="v-scroll-hint">左右滑动查看完整图表，聚焦后也可用方向键。</p>
+  <div class="v-chart-viewport" role="region" aria-label="两次读取的先后关系" tabindex="0">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 130" style="--v-min:320px;max-width:500px" role="img" aria-label="读取 A 的结果给出 B 的地址，两次读取有先后依赖。" font-size="19">
+      <text x="16" y="34" fill="var(--text-primary)" font-weight="600">A 的返回值决定 B 的地址</text>
+      <g fill="var(--text-secondary)" text-anchor="middle">
+        <text x="70" y="89">读取 A</text>
+        <text x="230" y="74">B 的地址</text>
+        <text x="390" y="89">读取 B</text>
+      </g>
+      <path d="M118 84H342m-10-7 10 7-10 7" stroke="var(--chart-blue)" stroke-width="2" fill="none"/>
+    </svg>
+  </div>
+  <figcaption class="v-caption">示意图｜拿到 A 的返回值后才能发出对 B 的读取。箭头只表示依赖关系。</figcaption>
+</figure>

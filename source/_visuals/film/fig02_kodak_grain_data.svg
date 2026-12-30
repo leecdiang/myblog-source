@@ -1,1 +1,49 @@
-<svg viewBox="0 0 800 420" role="img" aria-label="Portra 400：画幅、放大与颗粒观感" xmlns="http://www.w3.org/2000/svg"><text x="28" y="32" font-size="20" class="v-ink" text-anchor="start">Portra 400：画幅、放大与颗粒观感</text><text x="74" y="64" font-size="13" class="v-sub" text-anchor="start">Print Grain Index（感知指标）</text><path d="M74 320.00H754" class="v-grid" fill="none"/><text x="62" y="325.0" font-size="12" class="v-muted" text-anchor="end">0</text><path d="M74 262.50H754" class="v-grid" fill="none"/><text x="62" y="267.5" font-size="12" class="v-muted" text-anchor="end">25</text><path d="M74 205.00H754" class="v-grid" fill="none"/><text x="62" y="210.0" font-size="12" class="v-muted" text-anchor="end">50</text><path d="M74 147.50H754" class="v-grid" fill="none"/><text x="62" y="152.5" font-size="12" class="v-muted" text-anchor="end">75</text><path d="M74 90.00H754" class="v-grid" fill="none"/><text x="62" y="95.0" font-size="12" class="v-muted" text-anchor="end">100</text><text x="74.0" y="343" font-size="13" class="v-sub" text-anchor="middle">4×6</text><text x="414.0" y="343" font-size="13" class="v-sub" text-anchor="middle">8×10</text><text x="754.0" y="343" font-size="13" class="v-sub" text-anchor="middle">16×20</text><text x="414" y="370" font-size="13" class="v-sub" text-anchor="middle">印相尺寸（英寸） · 观看距离 14 英寸</text><path d="M74.00,234.90 L414.00,184.30 L754.00,115.30 " fill="none" stroke="var(--chart-blue)" stroke-width="2.6"/><circle cx="74.00" cy="234.90" r="4" fill="var(--chart-blue)"/><circle cx="414.00" cy="184.30" r="4" fill="var(--chart-blue)"/><circle cx="754.00" cy="115.30" r="4" fill="var(--chart-blue)"/><path d="M80 397h24" stroke="var(--chart-blue)" stroke-width="3"/><text x="110" y="402" font-size="12" class="v-sub" text-anchor="start">135 · 24×36 mm</text><path d="M74.00,262.50 L414.00,234.90 L754.00,184.30 " fill="none" stroke="var(--chart-amber)" stroke-width="2.6" stroke-dasharray="8 4"/><circle cx="74.00" cy="262.50" r="4" fill="var(--chart-amber)"/><circle cx="414.00" cy="234.90" r="4" fill="var(--chart-amber)"/><circle cx="754.00" cy="184.30" r="4" fill="var(--chart-amber)"/><path d="M315 397h24" stroke="var(--chart-amber)" stroke-width="3" stroke-dasharray="8 4"/><text x="345" y="402" font-size="12" class="v-sub" text-anchor="start">120 · 6×6 cm</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 446" role="img" aria-label="Portra 400 的颗粒指数在哪两种印相上同为 37？">
+<desc>135 底片印到 4×6 英寸和 120 底片印到 8×10 英寸时，PGI 都是 37。4×5 页片前两档仅知低于 25，第三档为 36。</desc>
+<text x="16" y="30" fill="var(--text-primary)" text-anchor="start" font-size="21" font-weight="620">Portra 400 的颗粒指数在哪两种印相上同为 37？</text>
+<text x="20" y="74" fill="var(--text-secondary)" text-anchor="start" font-size="16" font-weight="400">印相尺寸（英寸）</text>
+<text x="196" y="74" fill="var(--text-secondary)" text-anchor="start" font-size="16" font-weight="400">印相颗粒指数 PGI</text>
+<path d="M196 94V357" fill="none" stroke="var(--divider)" stroke-width="1"/>
+<text x="196" y="383" fill="var(--text-secondary)" text-anchor="middle" font-size="16" font-weight="400">0</text>
+<path d="M326 94V357" fill="none" stroke="var(--divider)" stroke-width="1"/>
+<text x="326" y="383" fill="var(--text-secondary)" text-anchor="middle" font-size="16" font-weight="400">25</text>
+<path d="M456 94V357" fill="none" stroke="var(--divider)" stroke-width="1"/>
+<text x="456" y="383" fill="var(--text-secondary)" text-anchor="middle" font-size="16" font-weight="400">50</text>
+<path d="M586 94V357" fill="none" stroke="var(--divider)" stroke-width="1"/>
+<text x="586" y="383" fill="var(--text-secondary)" text-anchor="middle" font-size="16" font-weight="400">75</text>
+<path d="M716 94V357" fill="none" stroke="var(--divider)" stroke-width="1"/>
+<text x="716" y="383" fill="var(--text-secondary)" text-anchor="middle" font-size="16" font-weight="400">100</text>
+<text x="20" y="143" fill="var(--text-primary)" text-anchor="start" font-size="18" font-weight="550">4 × 6</text>
+<circle cx="388.4" cy="111" r="4.5" fill="var(--chart-blue)"/>
+<text x="401.4" y="116" fill="var(--chart-blue)" text-anchor="start" font-size="16" font-weight="600">37</text>
+<rect x="320" y="131" width="12" height="12" fill="none" stroke="var(--chart-teal)" stroke-width="2"/>
+<text x="339" y="142" fill="var(--chart-teal)" text-anchor="start" font-size="16" font-weight="600">25</text>
+<path d="M324 163h-22m6-6-6 6 6 6" fill="none" stroke="var(--chart-amber)" stroke-width="2"/>
+<path d="M326 156v14" fill="none" stroke="var(--chart-amber)" stroke-width="1.6" stroke-dasharray="3 2"/>
+<text x="339" y="168" fill="var(--chart-amber)" text-anchor="start" font-size="16" font-weight="600">&lt;25</text>
+<text x="20" y="231" fill="var(--text-primary)" text-anchor="start" font-size="18" font-weight="550">8 × 10</text>
+<path d="M20 181H716" fill="none" stroke="var(--divider)" stroke-width="1"/>
+<circle cx="502.8" cy="199" r="4.5" fill="var(--chart-blue)"/>
+<text x="515.8" y="204" fill="var(--chart-blue)" text-anchor="start" font-size="16" font-weight="600">59</text>
+<rect x="382.4" y="219" width="12" height="12" fill="none" stroke="var(--chart-teal)" stroke-width="2"/>
+<text x="401.4" y="230" fill="var(--chart-teal)" text-anchor="start" font-size="16" font-weight="600">37</text>
+<path d="M324 251h-22m6-6-6 6 6 6" fill="none" stroke="var(--chart-amber)" stroke-width="2"/>
+<path d="M326 244v14" fill="none" stroke="var(--chart-amber)" stroke-width="1.6" stroke-dasharray="3 2"/>
+<text x="339" y="256" fill="var(--chart-amber)" text-anchor="start" font-size="16" font-weight="600">&lt;25</text>
+<text x="20" y="319" fill="var(--text-primary)" text-anchor="start" font-size="18" font-weight="550">16 × 20</text>
+<path d="M20 269H716" fill="none" stroke="var(--divider)" stroke-width="1"/>
+<circle cx="658.8" cy="287" r="4.5" fill="var(--chart-blue)"/>
+<text x="671.8" y="292" fill="var(--chart-blue)" text-anchor="start" font-size="16" font-weight="600">89</text>
+<rect x="496.8" y="307" width="12" height="12" fill="none" stroke="var(--chart-teal)" stroke-width="2"/>
+<text x="515.8" y="318" fill="var(--chart-teal)" text-anchor="start" font-size="16" font-weight="600">59</text>
+<path d="M383.2 332l7 7-7 7-7-7Z" fill="var(--chart-amber)"/>
+<text x="396.2" y="344" fill="var(--chart-amber)" text-anchor="start" font-size="16" font-weight="600">36</text>
+<circle cx="40" cy="417" r="4.5" fill="var(--chart-blue)"/>
+<text x="56" y="423" fill="var(--text-primary)" text-anchor="start" font-size="16" font-weight="400">135 · 24×36 mm</text>
+<rect x="240" y="411" width="12" height="12" fill="none" stroke="var(--chart-teal)" stroke-width="2"/>
+<text x="262" y="423" fill="var(--text-primary)" text-anchor="start" font-size="16" font-weight="400">120 · 6×6 cm</text>
+<path d="M430 410l7 7-7 7-7-7Z" fill="var(--chart-amber)"/>
+<text x="446" y="423" fill="var(--text-primary)" text-anchor="start" font-size="16" font-weight="400">4×5 英寸页片</text>
+<path d="M609 417h-22m6-6-6 6 6 6" fill="none" stroke="var(--chart-amber)" stroke-width="2"/>
+<text x="617" y="423" fill="var(--text-primary)" text-anchor="start" font-size="16" font-weight="400">低于上限</text>
+</svg>

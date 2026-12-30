@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 517" role="img" aria-label="同一研究中的五辆样车。90 km/h 时，KTM 660 SMC 与单缸 BMW F650GS 分别为 6.92 与 2.81 m/s²。左圆点为 90 km/h，右三角为 130 km/h。">
+<text x="12" y="28" fill="var(--ink)" text-anchor="start" font-size="21" font-weight="650">同为单缸，90 km/h 时的车把振动有多大差异？</text>
+<text x="12" y="79" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">样车与年份</text>
+<text x="183" y="79" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">车把频率加权振动（m/s²）</text>
+<circle cx="525" cy="73" r="5.5" fill="var(--chart-teal)"/>
+<text x="540" y="79" fill="var(--chart-teal)" text-anchor="start" font-size="16" font-weight="550">90 km/h</text>
+<path d="M631 66l7 13h-14Z" stroke="var(--chart-amber)" stroke-width="2" fill="var(--paper)"/>
+<text x="648" y="79" fill="var(--chart-amber)" text-anchor="start" font-size="16" font-weight="550">130 km/h</text>
+<path d="M183 98V428" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="183" y="454" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">0</text>
+<path d="M247 98V428" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="247" y="454" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">2</text>
+<path d="M311 98V428" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="311" y="454" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">4</text>
+<path d="M375 98V428" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="375" y="454" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">6</text>
+<path d="M439 98V428" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="439" y="454" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">8</text>
+<path d="M503 98V428" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="503" y="454" fill="var(--muted)" text-anchor="middle" font-size="16" font-weight="400">10</text>
+<text x="12" y="125" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">KTM 660 SMC</text>
+<text x="12" y="148" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">2003 · 单缸</text>
+<text x="596" y="136" fill="var(--chart-teal)" text-anchor="end" font-size="17" font-weight="550">6.92</text>
+<text x="712" y="136" fill="var(--chart-amber)" text-anchor="end" font-size="17" font-weight="550">8.65</text>
+<path d="M404.44 130H459.8" stroke="var(--v-axis)" stroke-width="2.3" fill="none"/>
+<circle cx="404.44" cy="130" r="5.5" fill="var(--chart-teal)"/>
+<path d="M459.8 123l7 13h-14Z" stroke="var(--chart-amber)" stroke-width="2" fill="var(--paper)"/>
+<path d="M12 163H726" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="12" y="191" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">BMW F650GS</text>
+<text x="12" y="214" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">2000 · 单缸</text>
+<text x="596" y="202" fill="var(--chart-teal)" text-anchor="end" font-size="17" font-weight="550">2.81</text>
+<text x="712" y="202" fill="var(--chart-amber)" text-anchor="end" font-size="17" font-weight="550">5.16</text>
+<path d="M272.92 196H348.12" stroke="var(--v-axis)" stroke-width="2.3" fill="none"/>
+<circle cx="272.92" cy="196" r="5.5" fill="var(--chart-teal)"/>
+<path d="M348.12 189l7 13h-14Z" stroke="var(--chart-amber)" stroke-width="2" fill="var(--paper)"/>
+<path d="M12 229H726" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="12" y="257" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">BMW F650GS Twin</text>
+<text x="12" y="280" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">2010 · 双缸</text>
+<text x="596" y="268" fill="var(--chart-teal)" text-anchor="end" font-size="17" font-weight="550">1.83</text>
+<text x="712" y="268" fill="var(--chart-amber)" text-anchor="end" font-size="17" font-weight="550">3.03</text>
+<path d="M241.56 262H279.96" stroke="var(--v-axis)" stroke-width="2.3" fill="none"/>
+<circle cx="241.56" cy="262" r="5.5" fill="var(--chart-teal)"/>
+<path d="M279.96 255l7 13h-14Z" stroke="var(--chart-amber)" stroke-width="2" fill="var(--paper)"/>
+<path d="M12 295H726" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="12" y="323" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">Kawasaki ZXR400</text>
+<text x="12" y="346" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">1996 · 直列四缸</text>
+<text x="596" y="334" fill="var(--chart-teal)" text-anchor="end" font-size="17" font-weight="550">3.20</text>
+<text x="712" y="334" fill="var(--chart-amber)" text-anchor="end" font-size="17" font-weight="550">4.84</text>
+<path d="M285.4 328H337.88" stroke="var(--v-axis)" stroke-width="2.3" fill="none"/>
+<circle cx="285.4" cy="328" r="5.5" fill="var(--chart-teal)"/>
+<path d="M337.88 321l7 13h-14Z" stroke="var(--chart-amber)" stroke-width="2" fill="var(--paper)"/>
+<path d="M12 361H726" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="12" y="389" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">Honda VFR800</text>
+<text x="12" y="412" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">2002 · V4</text>
+<text x="596" y="400" fill="var(--chart-teal)" text-anchor="end" font-size="17" font-weight="550">1.94</text>
+<text x="712" y="400" fill="var(--chart-amber)" text-anchor="end" font-size="17" font-weight="550">2.34</text>
+<path d="M245.08 394H257.88" stroke="var(--v-axis)" stroke-width="2.3" fill="none"/>
+<circle cx="245.08" cy="394" r="5.5" fill="var(--chart-teal)"/>
+<path d="M257.88 387l7 13h-14Z" stroke="var(--chart-amber)" stroke-width="2" fill="var(--paper)"/>
+<text x="12" y="495" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">2016 年道路研究。每行只连同一辆车的两次读数，数值取左右手结果的平均。</text>
+</svg>

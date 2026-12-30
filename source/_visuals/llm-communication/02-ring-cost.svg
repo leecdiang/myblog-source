@@ -2,7 +2,7 @@
 <desc>Two logarithmic axes. The constant startup cost and the rising transfer cost cross at 800 kilobytes, where each contributes 28 microseconds. The total is their sum.</desc>
 <text x="22.00" y="29.00" class="v-ink" font-size="23" text-anchor="start" font-weight="650">Ring AllReduce latency</text>
 <text x="22.00" y="54.00" class="v-sub" font-size="16" text-anchor="start" font-weight="400">8 ranks  /  2 µs per round  /  50 GB/s one-way</text>
-<text x="98.00" y="91.00" class="v-sub" font-size="15" text-anchor="start" font-weight="400">Time (µs)</text>
+<text x="98.00" y="91.00" class="v-sub" font-size="15" text-anchor="start" font-weight="400">Time (µs, log scale)</text>
 <line x1="98.00" y1="376.00" x2="736.00" y2="376.00" stroke="var(--line)" stroke-width="1"/>
 <text x="88.00" y="381.00" class="v-sub" font-size="15" text-anchor="end" font-weight="400">0.1</text>
 <line x1="98.00" y1="321.20" x2="736.00" y2="321.20" stroke="var(--line)" stroke-width="1"/>
@@ -15,17 +15,17 @@
 <text x="88.00" y="161.80" class="v-sub" font-size="15" text-anchor="end" font-weight="400">1,000</text>
 <line x1="98.00" y1="102.00" x2="736.00" y2="102.00" stroke="var(--line)" stroke-width="1"/>
 <text x="88.00" y="107.00" class="v-sub" font-size="15" text-anchor="end" font-weight="400">10,000</text>
-<line x1="98.00" y1="102.00" x2="98.00" y2="376.00" stroke="var(--line)" stroke-width="1"/>
+<line x1="98.00" y1="370.00" x2="98.00" y2="376.00" stroke="var(--muted)" stroke-width="1"/>
 <text x="98.00" y="399.00" class="v-sub" font-size="15" text-anchor="middle" font-weight="400">8 KiB</text>
-<line x1="225.60" y1="102.00" x2="225.60" y2="376.00" stroke="var(--line)" stroke-width="1"/>
+<line x1="225.60" y1="370.00" x2="225.60" y2="376.00" stroke="var(--muted)" stroke-width="1"/>
 <text x="225.60" y="399.00" class="v-sub" font-size="15" text-anchor="middle" font-weight="400">64 KiB</text>
-<line x1="353.20" y1="102.00" x2="353.20" y2="376.00" stroke="var(--line)" stroke-width="1"/>
+<line x1="353.20" y1="370.00" x2="353.20" y2="376.00" stroke="var(--muted)" stroke-width="1"/>
 <text x="353.20" y="399.00" class="v-sub" font-size="15" text-anchor="middle" font-weight="400">512 KiB</text>
-<line x1="480.80" y1="102.00" x2="480.80" y2="376.00" stroke="var(--line)" stroke-width="1"/>
+<line x1="480.80" y1="370.00" x2="480.80" y2="376.00" stroke="var(--muted)" stroke-width="1"/>
 <text x="480.80" y="399.00" class="v-sub" font-size="15" text-anchor="middle" font-weight="400">4 MiB</text>
-<line x1="608.40" y1="102.00" x2="608.40" y2="376.00" stroke="var(--line)" stroke-width="1"/>
+<line x1="608.40" y1="370.00" x2="608.40" y2="376.00" stroke="var(--muted)" stroke-width="1"/>
 <text x="608.40" y="399.00" class="v-sub" font-size="15" text-anchor="middle" font-weight="400">32 MiB</text>
-<line x1="736.00" y1="102.00" x2="736.00" y2="376.00" stroke="var(--line)" stroke-width="1"/>
+<line x1="736.00" y1="370.00" x2="736.00" y2="376.00" stroke="var(--muted)" stroke-width="1"/>
 <text x="736.00" y="399.00" class="v-sub" font-size="15" text-anchor="middle" font-weight="400">256 MiB</text>
 <line x1="98.00" y1="376.00" x2="736.00" y2="376.00" stroke="var(--muted)" stroke-width="1"/>
 <line x1="98.00" y1="102.00" x2="98.00" y2="376.00" stroke="var(--muted)" stroke-width="1"/>
@@ -39,7 +39,9 @@
 <polyline points="98.00,241.65 108.63,241.61 119.27,241.55 129.90,241.49 140.53,241.41 151.17,241.32 161.80,241.22 172.43,241.09 183.07,240.94 193.70,240.76 204.33,240.56 214.97,240.31 225.60,240.02 236.23,239.68 246.87,239.29 257.50,238.82 268.13,238.28 278.77,237.66 289.40,236.94 300.03,236.10 310.67,235.15 321.30,234.06 331.93,232.83 342.57,231.45 353.20,229.90 363.83,228.18 374.47,226.29 385.10,224.21 395.73,221.96 406.37,219.54 417.00,216.94 427.63,214.18 438.27,211.27 448.90,208.21 459.53,205.03 470.17,201.72 480.80,198.31 491.43,194.80 502.07,191.20 512.70,187.53 523.33,183.80 533.97,180.01 544.60,176.17 555.23,172.28 565.87,168.36 576.50,164.41 587.13,160.43 597.77,156.43 608.40,152.41 619.03,148.38 629.67,144.33 640.30,140.27 650.93,136.20 661.57,132.12 672.20,128.03 682.83,123.94 693.47,119.84 704.10,115.74 714.73,111.63 725.37,107.52 736.00,103.41" fill="none" stroke="var(--chart-blue)" stroke-width="3" stroke-linecap="round"/>
 <line x1="610.00" y1="72.00" x2="642.00" y2="72.00" stroke="var(--chart-blue)" stroke-width="3"/>
 <text x="650.00" y="77.00" class="v-ink" font-size="15" text-anchor="start" font-weight="400">Total</text>
-<line x1="379.13" y1="249.90" x2="379.13" y2="280.00" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="379.13" y1="249.90" x2="379.13" y2="287.00" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 4"/>
 <circle cx="379.13" cy="241.90" r="4" fill="var(--ink)"/>
-<text x="389.13" y="280.00" class="v-sub" font-size="15" text-anchor="start" font-weight="400">800 kB · both 28 µs</text>
+<text x="391.13" y="285.00" class="v-ink" font-size="16" text-anchor="start" font-weight="600">800 kB per rank</text>
+<text x="391.13" y="307.00" class="v-sub" font-size="16" text-anchor="start" font-weight="400">28 µs + 28 µs = 56 µs</text>
+<circle cx="379.13" cy="225.40" r="4" fill="var(--chart-blue)"/>
 </svg>

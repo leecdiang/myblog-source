@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 360" role="img" aria-label="同样拿到空数组，连接失败、响应解析失败和检索无结果对应三种不同的状态。" font-size="16" fill="var(--text-primary)">
+  <desc>Agent 发出查询，OpenClaw 控制权限，插件检查参数并路由给 Gemini 或 Tavily。记录 JSONL 时保留 status，只有响应解析成功才能按条数判断是否有结果。</desc>
+  <text x="12" y="29" font-size="21" font-weight="650">空数组是在哪一步出现的？</text>
+  <g font-size="17" font-weight="600">
+    <text x="16" y="81">Agent 查询</text>
+    <text x="192" y="81">Runtime Gate</text>
+    <text x="390" y="81">Provider 路由</text>
+    <text x="597" y="81">响应解析</text>
+  </g>
+  <path d="M121 75H175m-7-6 7 6-7 6M318 75H369m-7-6 7 6-7 6M516 75H578m-7-6 7 6-7 6" fill="none" stroke="var(--chart-blue)" stroke-width="2"/>
+  <g fill="var(--text-secondary)">
+    <text x="16" y="109">原始请求</text><text x="192" y="109">权限与参数</text><text x="390" y="109">Gemini / Tavily</text><text x="597" y="109">正文或错误</text>
+  </g>
+  <path d="M16 139H724M16 313H724" stroke="var(--text-primary)" stroke-width="1.5"/>
+  <path d="M16 181H724" stroke="var(--v-axis)"/>
+  <g font-weight="600">
+    <text x="16" y="167">请求停在哪一步</text><text x="242" y="167">JSONL 中的 status</text><text x="515" y="167">能判断没有结果吗？</text>
+  </g>
+  <g>
+    <text x="16" y="215">代理连接失败</text><text x="16" y="253">响应无法解析</text><text x="16" y="291">解析成功，结果为空</text>
+  </g>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="15">
+    <text x="242" y="215">transport_failure</text>
+    <text x="242" y="253">response_parse_failure</text>
+    <text x="242" y="291">no_results</text>
+  </g>
+  <g fill="var(--chart-amber)">
+    <text x="515" y="215">不能，未取得响应</text><text x="515" y="253">不能，未读出内容</text>
+  </g>
+  <text x="515" y="291" fill="var(--chart-teal)" font-weight="600">本次检索返回 0 条</text>
+  <text x="16" y="345" fill="var(--text-secondary)">即便返回 0 条，也无法仅凭一次查询断定资料不存在。</text>
+</svg>

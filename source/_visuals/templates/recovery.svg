@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 353" role="img" aria-label="块 5 失败。保留块 3 之后的有效快照时，重做 4 和 5，再首次执行 6。从头重启则要重做 1 到 5。" font-size="16" fill="var(--text-primary)">
+  <desc>示意路径。每列代表一个有序块。第二行假设块 3 结束时的快照可独立恢复，且没有不可回退的外部副作用。第三行对应快照不可用的情况。</desc>
+  <text x="12" y="29" font-size="21" font-weight="650">第 5 块失败，哪些工作需要重做？</text>
+  <text x="12" y="83" fill="var(--text-secondary)">块号</text>
+  <g text-anchor="middle" fill="var(--text-secondary)">
+    <text x="204" y="83">1</text><text x="298" y="83">2</text><text x="392" y="83">3</text>
+    <text x="486" y="83">4</text><text x="580" y="83">5</text><text x="674" y="83">6</text>
+  </g>
+  <text x="12" y="135">失败前</text><text x="12" y="212" font-weight="600">快照有效</text><text x="12" y="272" font-weight="600">从头重启</text>
+  <path d="M157 102H533V153H157zM627 102H721V153H627z" fill="var(--surface-soft)"/>
+  <path d="M533 102H627V153H533z" fill="var(--v-soft-amber)" stroke="var(--chart-amber)"/>
+  <path d="M157 180H439V231H157z" fill="var(--v-soft-teal)" stroke="var(--chart-teal)"/>
+  <path d="M439 180H627V231H439zM157 240H627V291H157z" fill="var(--v-soft-amber)" stroke="var(--chart-amber)"/>
+  <path d="M627 180H721V231H627zM627 240H721V291H627z" fill="var(--v-soft-blue)" stroke="var(--chart-blue)"/>
+  <path d="M439 52V303" stroke="var(--v-axis)" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <g text-anchor="middle">
+    <text x="345" y="135">1–4 已执行</text>
+    <text x="580" y="135" font-weight="600">失败</text><text x="674" y="135">未开始</text>
+    <text x="298" y="212">保留 1–3</text><text x="533" y="212">重做 4、5</text><text x="674" y="212">首次执行</text>
+    <text x="392" y="272">重做 1–5</text><text x="674" y="272">首次执行</text>
+  </g>
+  <text x="439" y="332" text-anchor="middle" fill="var(--text-secondary)">检查点在块 3 结束后。格子按块编号排列，不代表耗时。</text>
+</svg>

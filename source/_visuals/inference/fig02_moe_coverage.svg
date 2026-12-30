@@ -1,131 +1,117 @@
-<svg role="img" aria-label="均匀独立路由假设下，64 个专家中每 token 选择 8 个，批量增加会扩大专家覆盖范围。" xmlns:xlink="http://www.w3.org/1999/xlink" width="741.02125pt" height="426.797812pt" viewBox="0 0 741.02125 426.797812" xmlns="http://www.w3.org/2000/svg" version="1.1"><defs><style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style></defs><g id="fig02_moe_coverage-figure_1"><g id="fig02_moe_coverage-patch_1"><path d="M 0 426.797812 
-L 741.02125 426.797812 
-L 741.02125 0 
-L 0 0 
+<svg role="img" style="--v-min:700px" aria-label="均匀独立路由假设下，64 个专家中每 token 选择 8 个，批量增加会扩大专家覆盖范围。" stroke-linejoin="round" stroke-linecap="butt" xmlns:xlink="http://www.w3.org/1999/xlink" width="735.704375pt" height="422.957344pt" viewBox="0 0 735.704375 422.957344" xmlns="http://www.w3.org/2000/svg" version="1.1"><defs></defs><g id="fig02_moe_coverage-figure_1"><g id="fig02_moe_coverage-patch_1"><path d="M 0 422.957344
+L 735.704375 422.957344
+L 735.704375 0
+L 0 0
 z
-" style="fill: var(--surface-card)"/></g><g id="fig02_moe_coverage-axes_1"><g id="fig02_moe_coverage-patch_2"><path d="M 52.45125 330.909812 
-L 725.18125 330.909812 
-L 725.18125 41.477813 
-L 52.45125 41.477813 
+" style="fill: var(--surface-card)"/></g><g id="fig02_moe_coverage-axes_1"><g id="fig02_moe_coverage-patch_2"><path d="M 57.204375 314.965344
+L 719.864375 314.965344
+L 719.864375 43.757344
+L 57.204375 43.757344
 z
-" style="fill: var(--surface-card)"/></g><g id="fig02_moe_coverage-matplotlib.axis_1"><g id="fig02_moe_coverage-xtick_1"><g id="fig02_moe_coverage-line2d_1"><path d="M 52.45125 330.909812 
-L 52.45125 41.477813 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_2"><defs><path id="fig02_moe_coverage-mba563bd970" d="M 0 0 
-L 0 3.5 
-" style="stroke: var(--text-primary); stroke-width: 0.8"/></defs><g><use xlink:href="#fig02_moe_coverage-mba563bd970" x="52.45125" y="330.909812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_1"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="52.45125" y="346.268094" transform="rotate(-0 52.45125 346.268094)">0</text></g></g><g id="fig02_moe_coverage-xtick_2"><g id="fig02_moe_coverage-line2d_3"><path d="M 155.948173 330.909812 
-L 155.948173 41.477813 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_4"><g><use xlink:href="#fig02_moe_coverage-mba563bd970" x="155.948173" y="330.909812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_2"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="155.948173" y="346.268094" transform="rotate(-0 155.948173 346.268094)">10</text></g></g><g id="fig02_moe_coverage-xtick_3"><g id="fig02_moe_coverage-line2d_5"><path d="M 259.445096 330.909812 
-L 259.445096 41.477813 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_6"><g><use xlink:href="#fig02_moe_coverage-mba563bd970" x="259.445096" y="330.909812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_3"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="259.445096" y="346.268094" transform="rotate(-0 259.445096 346.268094)">20</text></g></g><g id="fig02_moe_coverage-xtick_4"><g id="fig02_moe_coverage-line2d_7"><path d="M 362.942019 330.909812 
-L 362.942019 41.477813 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_8"><g><use xlink:href="#fig02_moe_coverage-mba563bd970" x="362.942019" y="330.909812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_4"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="362.942019" y="346.268094" transform="rotate(-0 362.942019 346.268094)">30</text></g></g><g id="fig02_moe_coverage-xtick_5"><g id="fig02_moe_coverage-line2d_9"><path d="M 466.438942 330.909812 
-L 466.438942 41.477813 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_10"><g><use xlink:href="#fig02_moe_coverage-mba563bd970" x="466.438942" y="330.909812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_5"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="466.438942" y="346.268094" transform="rotate(-0 466.438942 346.268094)">40</text></g></g><g id="fig02_moe_coverage-xtick_6"><g id="fig02_moe_coverage-line2d_11"><path d="M 569.935865 330.909812 
-L 569.935865 41.477813 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_12"><g><use xlink:href="#fig02_moe_coverage-mba563bd970" x="569.935865" y="330.909812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_6"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="569.935865" y="346.268094" transform="rotate(-0 569.935865 346.268094)">50</text></g></g><g id="fig02_moe_coverage-xtick_7"><g id="fig02_moe_coverage-line2d_13"><path d="M 673.432788 330.909812 
-L 673.432788 41.477813 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_14"><g><use xlink:href="#fig02_moe_coverage-mba563bd970" x="673.432788" y="330.909812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_7"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="673.432788" y="346.268094" transform="rotate(-0 673.432788 346.268094)">60</text></g></g><g id="fig02_moe_coverage-text_8"><text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="388.81625" y="361.673875" transform="rotate(-0 388.81625 361.673875)">Tokens routed in one batch, B</text></g></g><g id="fig02_moe_coverage-matplotlib.axis_2"><g id="fig02_moe_coverage-ytick_1"><g id="fig02_moe_coverage-line2d_15"><path d="M 52.45125 330.909812 
-L 725.18125 330.909812 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_16"><defs><path id="fig02_moe_coverage-m423ce99333" d="M 0 0 
-L -3.5 0 
-" style="stroke: var(--text-primary); stroke-width: 0.8"/></defs><g><use xlink:href="#fig02_moe_coverage-m423ce99333" x="52.45125" y="330.909812" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_9"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="45.45125" y="335.088953" transform="rotate(-0 45.45125 335.088953)">0</text></g></g><g id="fig02_moe_coverage-ytick_2"><g id="fig02_moe_coverage-line2d_17"><path d="M 52.45125 289.562384 
-L 725.18125 289.562384 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_18"><g><use xlink:href="#fig02_moe_coverage-m423ce99333" x="52.45125" y="289.562384" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_10"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="45.45125" y="293.741525" transform="rotate(-0 45.45125 293.741525)">10</text></g></g><g id="fig02_moe_coverage-ytick_3"><g id="fig02_moe_coverage-line2d_19"><path d="M 52.45125 248.214955 
-L 725.18125 248.214955 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_20"><g><use xlink:href="#fig02_moe_coverage-m423ce99333" x="52.45125" y="248.214955" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_11"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="45.45125" y="252.394096" transform="rotate(-0 45.45125 252.394096)">20</text></g></g><g id="fig02_moe_coverage-ytick_4"><g id="fig02_moe_coverage-line2d_21"><path d="M 52.45125 206.867527 
-L 725.18125 206.867527 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_22"><g><use xlink:href="#fig02_moe_coverage-m423ce99333" x="52.45125" y="206.867527" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_12"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="45.45125" y="211.046667" transform="rotate(-0 45.45125 211.046667)">30</text></g></g><g id="fig02_moe_coverage-ytick_5"><g id="fig02_moe_coverage-line2d_23"><path d="M 52.45125 165.520098 
-L 725.18125 165.520098 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_24"><g><use xlink:href="#fig02_moe_coverage-m423ce99333" x="52.45125" y="165.520098" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_13"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="45.45125" y="169.699239" transform="rotate(-0 45.45125 169.699239)">40</text></g></g><g id="fig02_moe_coverage-ytick_6"><g id="fig02_moe_coverage-line2d_25"><path d="M 52.45125 124.17267 
-L 725.18125 124.17267 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_26"><g><use xlink:href="#fig02_moe_coverage-m423ce99333" x="52.45125" y="124.17267" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_14"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="45.45125" y="128.35181" transform="rotate(-0 45.45125 128.35181)">50</text></g></g><g id="fig02_moe_coverage-ytick_7"><g id="fig02_moe_coverage-line2d_27"><path d="M 52.45125 82.825241 
-L 725.18125 82.825241 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_28"><g><use xlink:href="#fig02_moe_coverage-m423ce99333" x="52.45125" y="82.825241" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_15"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="45.45125" y="87.004382" transform="rotate(-0 45.45125 87.004382)">60</text></g></g><g id="fig02_moe_coverage-ytick_8"><g id="fig02_moe_coverage-line2d_29"><path d="M 52.45125 41.477813 
-L 725.18125 41.477813 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--divider); stroke-width: 0.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_30"><g><use xlink:href="#fig02_moe_coverage-m423ce99333" x="52.45125" y="41.477813" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_16"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: var(--text-primary)" x="45.45125" y="45.656953" transform="rotate(-0 45.45125 45.656953)">70</text></g></g><g id="fig02_moe_coverage-text_17"><text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: var(--text-primary)" x="24.958125" y="186.193813" transform="rotate(-90 24.958125 186.193813)">Distinct experts touched</text></g></g><g id="fig02_moe_coverage-line2d_31"><path d="M 62.800942 297.83187 
-L 73.150635 268.88867 
-L 83.500327 243.56337 
-L 93.850019 221.403732 
-L 104.199712 202.014049 
-L 114.549404 185.048077 
-L 124.899096 170.202851 
-L 135.248788 157.213278 
-L 145.598481 145.847402 
-L 155.948173 135.902261 
-L 166.297865 127.200262 
-L 176.647558 119.586013 
-L 186.99725 112.923545 
-L 197.346942 107.093885 
-L 207.696635 101.992933 
-L 218.046327 97.529601 
-L 228.396019 93.624184 
-L 238.745712 90.206945 
-L 249.095404 87.21686 
-L 259.445096 84.600537 
-L 269.794788 82.311253 
-L 280.144481 80.30813 
-L 290.494173 78.555398 
-L 300.843865 77.021757 
-L 311.193558 75.679821 
-L 321.54325 74.505627 
-L 331.892942 73.478207 
-L 342.242635 72.579215 
-L 352.592327 71.792597 
-L 362.942019 71.104306 
-L 373.291712 70.502051 
-L 383.641404 69.975079 
-L 393.991096 69.513978 
-L 404.340788 69.110514 
-L 414.690481 68.757484 
-L 425.040173 68.448582 
-L 435.389865 68.178293 
-L 445.739558 67.94179 
-L 456.08925 67.73485 
-L 466.438942 67.553777 
-L 476.788635 67.395339 
-L 487.138327 67.256705 
-L 497.488019 67.135401 
-L 507.837712 67.029259 
-L 518.187404 66.936386 
-L 528.537096 66.855121 
-L 538.886788 66.784015 
-L 549.236481 66.721797 
-L 559.586173 66.667356 
-L 569.935865 66.61972 
-L 580.285558 66.578039 
-L 590.63525 66.541568 
-L 600.984942 66.509655 
-L 611.334635 66.481732 
-L 621.684327 66.457299 
-L 632.034019 66.435921 
-L 642.383712 66.417214 
-L 652.733404 66.400846 
-L 663.083096 66.386524 
-L 673.432788 66.373992 
-L 683.782481 66.363027 
-L 694.132173 66.353432 
-L 704.481865 66.345037 
-L 714.831558 66.337691 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke: var(--chart-blue); stroke-width: 2.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_32"><path d="M 52.45125 66.28627 
-L 725.18125 66.28627 
-" clip-path="url(#fig02_moe_coverage-p2dac9a4677)" style="fill: none; stroke-dasharray: 1.4,2.31; stroke-dashoffset: 0; stroke: var(--text-muted); stroke-width: 1.4"/></g><g id="fig02_moe_coverage-line2d_33"><defs><path id="fig02_moe_coverage-m46daceb756" d="M 0 3 
-C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
-C 2.683901 1.55874 3 0.795609 3 0 
-C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
-C 1.55874 -2.683901 0.795609 -3 0 -3 
-C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132 
-C -2.683901 -1.55874 -3 -0.795609 -3 0 
-C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132 
-C -1.55874 2.683901 -0.795609 3 0 3 
+" style="fill: var(--surface-card)"/></g><g id="fig02_moe_coverage-matplotlib.axis_1"><g id="fig02_moe_coverage-xtick_1"><g id="fig02_moe_coverage-line2d_1"><defs><path id="fig02_moe_coverage-m04383ce09b" d="M 0 0
+L 0 -4
+" style="stroke: var(--text-primary); stroke-width: 0.8"/></defs><g><use xlink:href="#fig02_moe_coverage-m04383ce09b" x="57.204375" y="314.965344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_1"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="57.204375" y="331.603156" transform="rotate(-0 57.204375 331.603156)">0</text></g></g><g id="fig02_moe_coverage-xtick_2"><g id="fig02_moe_coverage-line2d_2"><g><use xlink:href="#fig02_moe_coverage-m04383ce09b" x="159.152067" y="314.965344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_2"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="159.152067" y="331.603156" transform="rotate(-0 159.152067 331.603156)">10</text></g></g><g id="fig02_moe_coverage-xtick_3"><g id="fig02_moe_coverage-line2d_3"><g><use xlink:href="#fig02_moe_coverage-m04383ce09b" x="261.09976" y="314.965344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_3"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="261.09976" y="331.603156" transform="rotate(-0 261.09976 331.603156)">20</text></g></g><g id="fig02_moe_coverage-xtick_4"><g id="fig02_moe_coverage-line2d_4"><g><use xlink:href="#fig02_moe_coverage-m04383ce09b" x="363.047452" y="314.965344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_4"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="363.047452" y="331.603156" transform="rotate(-0 363.047452 331.603156)">30</text></g></g><g id="fig02_moe_coverage-xtick_5"><g id="fig02_moe_coverage-line2d_5"><g><use xlink:href="#fig02_moe_coverage-m04383ce09b" x="464.995144" y="314.965344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_5"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="464.995144" y="331.603156" transform="rotate(-0 464.995144 331.603156)">40</text></g></g><g id="fig02_moe_coverage-xtick_6"><g id="fig02_moe_coverage-line2d_6"><g><use xlink:href="#fig02_moe_coverage-m04383ce09b" x="566.942837" y="314.965344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_6"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="566.942837" y="331.603156" transform="rotate(-0 566.942837 331.603156)">50</text></g></g><g id="fig02_moe_coverage-xtick_7"><g id="fig02_moe_coverage-line2d_7"><g><use xlink:href="#fig02_moe_coverage-m04383ce09b" x="668.890529" y="314.965344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_7"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="668.890529" y="331.603156" transform="rotate(-0 668.890529 331.603156)">60</text></g></g><g id="fig02_moe_coverage-text_8"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="388.534375" y="349.152531" transform="rotate(-0 388.534375 349.152531)">Tokens routed in one batch, B</text></g></g><g id="fig02_moe_coverage-matplotlib.axis_2"><g id="fig02_moe_coverage-ytick_1"><g id="fig02_moe_coverage-line2d_8"><path d="M 57.204375 314.965344
+L 719.864375 314.965344
+" clip-path="url(#fig02_moe_coverage-p4747b8fd37)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_9"><defs><path id="fig02_moe_coverage-m31296bd729" d="M 0 0
+L 4 0
+" style="stroke: var(--text-primary); stroke-width: 0.8"/></defs><g><use xlink:href="#fig02_moe_coverage-m31296bd729" x="57.204375" y="314.965344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_9"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="51.204375" y="320.28425" transform="rotate(-0 51.204375 320.28425)">0</text></g></g><g id="fig02_moe_coverage-ytick_2"><g id="fig02_moe_coverage-line2d_10"><path d="M 57.204375 276.221344
+L 719.864375 276.221344
+" clip-path="url(#fig02_moe_coverage-p4747b8fd37)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_11"><g><use xlink:href="#fig02_moe_coverage-m31296bd729" x="57.204375" y="276.221344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_10"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="51.204375" y="281.54025" transform="rotate(-0 51.204375 281.54025)">10</text></g></g><g id="fig02_moe_coverage-ytick_3"><g id="fig02_moe_coverage-line2d_12"><path d="M 57.204375 237.477344
+L 719.864375 237.477344
+" clip-path="url(#fig02_moe_coverage-p4747b8fd37)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_13"><g><use xlink:href="#fig02_moe_coverage-m31296bd729" x="57.204375" y="237.477344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_11"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="51.204375" y="242.79625" transform="rotate(-0 51.204375 242.79625)">20</text></g></g><g id="fig02_moe_coverage-ytick_4"><g id="fig02_moe_coverage-line2d_14"><path d="M 57.204375 198.733344
+L 719.864375 198.733344
+" clip-path="url(#fig02_moe_coverage-p4747b8fd37)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_15"><g><use xlink:href="#fig02_moe_coverage-m31296bd729" x="57.204375" y="198.733344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_12"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="51.204375" y="204.05225" transform="rotate(-0 51.204375 204.05225)">30</text></g></g><g id="fig02_moe_coverage-ytick_5"><g id="fig02_moe_coverage-line2d_16"><path d="M 57.204375 159.989344
+L 719.864375 159.989344
+" clip-path="url(#fig02_moe_coverage-p4747b8fd37)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_17"><g><use xlink:href="#fig02_moe_coverage-m31296bd729" x="57.204375" y="159.989344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_13"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="51.204375" y="165.30825" transform="rotate(-0 51.204375 165.30825)">40</text></g></g><g id="fig02_moe_coverage-ytick_6"><g id="fig02_moe_coverage-line2d_18"><path d="M 57.204375 121.245344
+L 719.864375 121.245344
+" clip-path="url(#fig02_moe_coverage-p4747b8fd37)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_19"><g><use xlink:href="#fig02_moe_coverage-m31296bd729" x="57.204375" y="121.245344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_14"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="51.204375" y="126.56425" transform="rotate(-0 51.204375 126.56425)">50</text></g></g><g id="fig02_moe_coverage-ytick_7"><g id="fig02_moe_coverage-line2d_20"><path d="M 57.204375 82.501344
+L 719.864375 82.501344
+" clip-path="url(#fig02_moe_coverage-p4747b8fd37)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_21"><g><use xlink:href="#fig02_moe_coverage-m31296bd729" x="57.204375" y="82.501344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_15"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="51.204375" y="87.82025" transform="rotate(-0 51.204375 87.82025)">60</text></g></g><g id="fig02_moe_coverage-ytick_8"><g id="fig02_moe_coverage-line2d_22"><path d="M 57.204375 43.757344
+L 719.864375 43.757344
+" clip-path="url(#fig02_moe_coverage-p4747b8fd37)" style="fill: none; stroke: var(--divider); stroke-width: 0.85; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_23"><g><use xlink:href="#fig02_moe_coverage-m31296bd729" x="57.204375" y="43.757344" style="fill: var(--text-primary); stroke: var(--text-primary); stroke-width: 0.8"/></g></g><g id="fig02_moe_coverage-text_16"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: end; fill: var(--text-primary)" x="51.204375" y="49.07625" transform="rotate(-0 51.204375 49.07625)">70</text></g></g><g id="fig02_moe_coverage-text_17"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: middle; fill: var(--text-primary)" x="26.477812" y="179.361344" transform="rotate(-90 26.477812 179.361344)">Distinct experts touched</text></g></g><g id="fig02_moe_coverage-line2d_24"><path d="M 67.399144 283.970144
+L 77.593913 256.849344
+L 87.788683 233.118644
+L 97.983452 212.354281
+L 108.178221 194.185464
+L 118.37299 178.287749
+L 128.56776 164.377248
+L 138.762529 152.20556
+L 148.957298 141.555333
+L 159.152067 132.236385
+L 169.346837 124.082304
+L 179.541606 116.947484
+L 189.736375 110.704517
+L 199.931144 105.24192
+L 210.125913 100.462148
+L 220.320683 96.279848
+L 230.515452 92.620335
+L 240.710221 89.418261
+L 250.90499 86.616446
+L 261.09976 84.164858
+L 271.294529 82.019719
+L 281.489298 80.142722
+L 291.684067 78.50035
+L 301.878837 77.063274
+L 312.073606 75.805833
+L 322.268375 74.705572
+L 332.463144 73.742843
+L 342.657913 72.900456
+L 352.852683 72.163367
+L 363.047452 71.518414
+L 373.242221 70.95408
+L 383.43699 70.460288
+L 393.63176 70.02822
+L 403.826529 69.65016
+L 414.021298 69.319358
+L 424.216067 69.029907
+L 434.410837 68.776636
+L 444.605606 68.555025
+L 454.800375 68.361115
+L 464.995144 68.191443
+L 475.189913 68.042981
+L 485.384683 67.913076
+L 495.579452 67.79941
+L 505.774221 67.699951
+L 515.96899 67.612925
+L 526.16376 67.536778
+L 536.358529 67.470148
+L 546.553298 67.411848
+L 556.748067 67.360835
+L 566.942837 67.316198
+L 577.137606 67.277142
+L 587.332375 67.242967
+L 597.527144 67.213064
+L 607.721913 67.186899
+L 617.916683 67.164005
+L 628.111452 67.143972
+L 638.306221 67.126443
+L 648.50099 67.111106
+L 658.69576 67.097686
+L 668.890529 67.085943
+L 679.085298 67.075668
+L 689.280067 67.066678
+L 699.474837 67.058811
+L 709.669606 67.051927
+" clip-path="url(#fig02_moe_coverage-p4747b8fd37)" style="fill: none; stroke: var(--chart-blue); stroke-width: 2.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-line2d_25"><path d="M 57.204375 67.003744
+L 719.864375 67.003744
+" clip-path="url(#fig02_moe_coverage-p4747b8fd37)" style="fill: none; stroke-dasharray: 1.4,2.31; stroke-dashoffset: 0; stroke: var(--text-muted); stroke-width: 1.4"/></g><g id="fig02_moe_coverage-line2d_26"><defs><path id="fig02_moe_coverage-m03f7ec1c66" d="M 0 3
+C 0.795609 3 1.55874 2.683901 2.12132 2.12132
+C 2.683901 1.55874 3 0.795609 3 0
+C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132
+C 1.55874 -2.683901 0.795609 -3 0 -3
+C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132
+C -2.683901 -1.55874 -3 -0.795609 -3 0
+C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132
+C -1.55874 2.683901 -0.795609 3 0 3
 z
-" style="stroke: var(--chart-blue)"/></defs><g clip-path="url(#fig02_moe_coverage-p2dac9a4677)"><use xlink:href="#fig02_moe_coverage-m46daceb756" x="62.800942" y="297.83187" style="fill: var(--chart-blue); stroke: var(--chart-blue)"/></g></g><g id="fig02_moe_coverage-line2d_34"><g clip-path="url(#fig02_moe_coverage-p2dac9a4677)"><use xlink:href="#fig02_moe_coverage-m46daceb756" x="135.248788" y="157.213278" style="fill: var(--chart-blue); stroke: var(--chart-blue)"/></g></g><g id="fig02_moe_coverage-line2d_35"><g clip-path="url(#fig02_moe_coverage-p2dac9a4677)"><use xlink:href="#fig02_moe_coverage-m46daceb756" x="218.046327" y="97.529601" style="fill: var(--chart-blue); stroke: var(--chart-blue)"/></g></g><g id="fig02_moe_coverage-line2d_36"><g clip-path="url(#fig02_moe_coverage-p2dac9a4677)"><use xlink:href="#fig02_moe_coverage-m46daceb756" x="383.641404" y="69.975079" style="fill: var(--chart-blue); stroke: var(--chart-blue)"/></g></g><g id="fig02_moe_coverage-patch_3"><path d="M 52.45125 330.909812 
-L 52.45125 41.477813 
-" style="fill: none; stroke: var(--divider); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/></g><g id="fig02_moe_coverage-patch_4"><path d="M 52.45125 330.909812 
-L 725.18125 330.909812 
-" style="fill: none; stroke: var(--divider); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/></g><g id="fig02_moe_coverage-text_18"><text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-primary)" x="69.800942" y="289.83187" transform="rotate(-0 69.800942 289.83187)">B=1: 8.0</text></g><g id="fig02_moe_coverage-text_19"><text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-primary)" x="142.248788" y="176.213278" transform="rotate(-0 142.248788 176.213278)">B=8: 42.0</text></g><g id="fig02_moe_coverage-text_20"><text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-primary)" x="225.046327" y="116.529601" transform="rotate(-0 225.046327 116.529601)">B=16: 56.4</text></g><g id="fig02_moe_coverage-text_21"><text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-primary)" x="390.641404" y="88.975079" transform="rotate(-0 390.641404 88.975079)">B=32: 63.1</text></g><g id="fig02_moe_coverage-text_22"><text style="font-weight: 500; font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-primary)" x="52.45125" y="26.477813" transform="rotate(-0 52.45125 26.477813)">MoE: sparse per token, increasingly broad across a batch</text></g><g id="fig02_moe_coverage-legend_1"><g id="fig02_moe_coverage-line2d_37"><path d="M 544.291406 298.726219 
-L 555.291406 298.726219 
-L 566.291406 298.726219 
-" style="fill: none; stroke: var(--chart-blue); stroke-width: 2.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-text_23"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-primary)" x="575.091406" y="302.576219" transform="rotate(-0 575.091406 302.576219)">Expected distinct experts</text></g><g id="fig02_moe_coverage-line2d_38"><path d="M 544.291406 314.872156 
-L 555.291406 314.872156 
-L 566.291406 314.872156 
-" style="fill: none; stroke-dasharray: 1.4,2.31; stroke-dashoffset: 0; stroke: var(--text-muted); stroke-width: 1.4"/></g><g id="fig02_moe_coverage-text_24"><text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: var(--text-primary)" x="575.091406" y="318.722156" transform="rotate(-0 575.091406 318.722156)">All 64 experts</text></g></g></g><g id="fig02_moe_coverage-text_25"><text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: var(--text-muted)" transform="translate(68.75725 398.742512)">One MoE layer: E=64 routed experts, k=8; independent tokens, uniform choices within each token.</text><text style="font-size: 9.2px; font-family: 'DejaVu Sans'; fill: var(--text-muted)" transform="translate(68.75725 409.0445)">E[touched] = E × [1 − (1 − k/E)^B]. Real routers are neither uniform nor independent.</text></g></g><defs><clipPath id="fig02_moe_coverage-p2dac9a4677"><rect x="52.45125" y="41.477813" width="672.73" height="289.432"/></clipPath></defs></svg>
+" style="stroke: var(--chart-blue)"/></defs><g clip-path="url(#fig02_moe_coverage-p4747b8fd37)"><use xlink:href="#fig02_moe_coverage-m03f7ec1c66" x="67.399144" y="283.970144" style="fill: var(--chart-blue); stroke: var(--chart-blue)"/></g></g><g id="fig02_moe_coverage-line2d_27"><g clip-path="url(#fig02_moe_coverage-p4747b8fd37)"><use xlink:href="#fig02_moe_coverage-m03f7ec1c66" x="138.762529" y="152.20556" style="fill: var(--chart-blue); stroke: var(--chart-blue)"/></g></g><g id="fig02_moe_coverage-line2d_28"><g clip-path="url(#fig02_moe_coverage-p4747b8fd37)"><use xlink:href="#fig02_moe_coverage-m03f7ec1c66" x="220.320683" y="96.279848" style="fill: var(--chart-blue); stroke: var(--chart-blue)"/></g></g><g id="fig02_moe_coverage-line2d_29"><g clip-path="url(#fig02_moe_coverage-p4747b8fd37)"><use xlink:href="#fig02_moe_coverage-m03f7ec1c66" x="383.43699" y="70.460288" style="fill: var(--chart-blue); stroke: var(--chart-blue)"/></g></g><g id="fig02_moe_coverage-patch_3"><path d="M 57.204375 314.965344
+L 57.204375 43.757344
+" style="fill: none; stroke: var(--text-muted); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/></g><g id="fig02_moe_coverage-patch_4"><path d="M 57.204375 314.965344
+L 719.864375 314.965344
+" style="fill: none; stroke: var(--text-muted); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/></g><g id="fig02_moe_coverage-text_18"><text style="font-size: 12.5px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: start; fill: var(--text-primary)" x="74.399144" y="275.970144" transform="rotate(-0 74.399144 275.970144)">B=1: 8.0</text></g><g id="fig02_moe_coverage-text_19"><text style="font-size: 12.5px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: start; fill: var(--text-primary)" x="145.762529" y="171.20556" transform="rotate(-0 145.762529 171.20556)">B=8: 42.0</text></g><g id="fig02_moe_coverage-text_20"><text style="font-size: 12.5px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: start; fill: var(--text-primary)" x="227.320683" y="115.279848" transform="rotate(-0 227.320683 115.279848)">B=16: 56.4</text></g><g id="fig02_moe_coverage-text_21"><text style="font-size: 12.5px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: start; fill: var(--text-primary)" x="390.43699" y="89.460288" transform="rotate(-0 390.43699 89.460288)">B=32: 63.1</text></g><g id="fig02_moe_coverage-text_22"><text style="font-weight: 500; font-size: 17px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: start; fill: var(--text-primary)" x="57.204375" y="28.757344" transform="rotate(-0 57.204375 28.757344)">Distinct experts reached in one batch</text></g><g id="fig02_moe_coverage-legend_1"><g id="fig02_moe_coverage-line2d_30"><path d="M 489.640937 274.004406
+L 503.640937 274.004406
+L 517.640937 274.004406
+" style="fill: none; stroke: var(--chart-blue); stroke-width: 2.7; stroke-linecap: square"/></g><g id="fig02_moe_coverage-text_23"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: start; fill: var(--text-primary)" x="528.840937" y="278.904406" transform="rotate(-0 528.840937 278.904406)">Expected distinct experts</text></g><g id="fig02_moe_coverage-line2d_31"><path d="M 489.640937 294.553781
+L 503.640937 294.553781
+L 517.640937 294.553781
+" style="fill: none; stroke-dasharray: 1.4,2.31; stroke-dashoffset: 0; stroke: var(--text-muted); stroke-width: 1.4"/></g><g id="fig02_moe_coverage-text_24"><text style="font-size: 14px; font-family: 'DejaVu Sans', system-ui, sans-serif; text-anchor: start; fill: var(--text-primary)" x="528.840937" y="299.453781" transform="rotate(-0 528.840937 299.453781)">All 64 experts</text></g></g></g><g id="fig02_moe_coverage-text_25"><text style="font-size: 13px; font-family: 'DejaVu Sans', system-ui, sans-serif; fill: var(--text-muted)" transform="translate(33.632375 387.387102)">One MoE layer: E=64 routed experts, k=8; independent tokens, uniform choices within each token.</text><text style="font-size: 13px; font-family: 'DejaVu Sans', system-ui, sans-serif; fill: var(--text-muted)" transform="translate(33.632375 404.41375)">E[touched] = E × [1 − (1 − k/E)^B]. Real routers are neither uniform nor independent.</text></g></g><defs><clipPath id="fig02_moe_coverage-p4747b8fd37"><rect x="57.204375" y="43.757344" width="662.66" height="271.208"/></clipPath></defs></svg>

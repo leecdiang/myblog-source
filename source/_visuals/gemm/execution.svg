@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 380" role="img" aria-label="同样计算 C = AB，Python 通过 NumPy 和 C 通过 BLAS 可以调用同一个 GEMM 微内核。普通解释循环与编译循环是另外两条路径。">
+<text x="12" y="28" fill="var(--ink)" text-anchor="start" font-size="21" font-weight="650">同一份矩阵乘法，哪些入口可能共用微内核？</text>
+<text x="14" y="73" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">调用入口</text>
+<text x="234" y="73" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">执行路径</text>
+<text x="469" y="73" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">主要计算</text>
+<path d="M12 88H728" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="14" y="126" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">Python for 循环</text>
+<path d="M178 120H214m-7 -5 7 5-7 5" stroke="var(--v-axis)" stroke-width="1.8" fill="none"/>
+<text x="234" y="126" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">CPython 解释器</text>
+<path d="M398 120H438m-7 -5 7 5-7 5" stroke="var(--v-axis)" stroke-width="1.8" fill="none"/>
+<text x="469" y="126" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">逐个取数、索引和标量运算</text>
+<rect x="455" y="156" width="230" height="42" fill="var(--v-soft-teal)" stroke="var(--chart-teal)" stroke-width="1"/>
+<text x="14" y="183" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">Python  A @ B</text>
+<path d="M178 177H214m-7 -5 7 5-7 5" stroke="var(--v-axis)" stroke-width="1.8" fill="none"/>
+<text x="234" y="183" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">NumPy 调用 BLAS</text>
+<path d="M398 177H438m-7 -5 7 5-7 5" stroke="var(--v-axis)" stroke-width="1.8" fill="none"/>
+<text x="469" y="183" fill="var(--chart-teal)" text-anchor="start" font-size="16" font-weight="600">GEMM 微内核</text>
+<text x="14" y="240" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">C 或 Rust 循环</text>
+<path d="M178 234H214m-7 -5 7 5-7 5" stroke="var(--v-axis)" stroke-width="1.8" fill="none"/>
+<text x="234" y="240" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">优化编译器</text>
+<path d="M398 234H438m-7 -5 7 5-7 5" stroke="var(--v-axis)" stroke-width="1.8" fill="none"/>
+<text x="469" y="240" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">标量或向量机器指令</text>
+<rect x="455" y="270" width="230" height="42" fill="var(--v-soft-teal)" stroke="var(--chart-teal)" stroke-width="1"/>
+<text x="14" y="297" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="550">C 调用调优的 BLAS</text>
+<path d="M178 291H214m-7 -5 7 5-7 5" stroke="var(--v-axis)" stroke-width="1.8" fill="none"/>
+<text x="234" y="297" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">本地 BLAS 库</text>
+<path d="M398 291H438m-7 -5 7 5-7 5" stroke="var(--v-axis)" stroke-width="1.8" fill="none"/>
+<text x="469" y="297" fill="var(--chart-teal)" text-anchor="start" font-size="16" font-weight="600">GEMM 微内核</text>
+<path d="M12 323H728" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<text x="12" y="357" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">示意路径。第二行与第四行可能调到同一微内核，具体取决于后端、布局与并行设置。</text>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 368" role="img" aria-label="一次 EDA 调用。Agent 经 MCP 或 API 提交作业，工具返回报告，验收时还要核对工艺角。" font-size="16" fill="var(--text-primary)">
+  <desc>自上而下表示顺序，不表示耗时。虚线传请求，实线返回作业状态和报告。库里缺少目标工艺角时，即使工具成功返回也不能通过验收。</desc>
+  <defs>
+    <marker id="eda-cmd" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8Z" fill="var(--chart-blue)"/></marker>
+    <marker id="eda-result" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8Z" fill="var(--chart-teal)"/></marker>
+  </defs>
+  <text x="12" y="28" font-size="21" font-weight="650">一次工具调用，验收要读哪份报告？</text>
+  <g text-anchor="middle">
+    <g font-size="18" font-weight="600">
+      <text x="90" y="77">工程师 / CI</text><text x="310" y="77">AI Agent</text><text x="480" y="77">MCP / API</text><text x="655" y="77">EDA 引擎</text>
+    </g>
+    <path d="M90 94V313M310 94V313M480 94V313M655 94V313" fill="none" stroke="var(--divider)" stroke-width="1.5"/>
+    <g fill="var(--chart-blue)">
+      <text x="200" y="118">设计版本与目标工艺角</text>
+      <text x="395" y="155">规划并调用工具</text>
+      <text x="567" y="192">提交仿真或综合</text>
+    </g>
+    <g fill="var(--chart-teal)">
+      <text x="567" y="229">返回状态和报告</text>
+      <text x="395" y="266">取回作业证据</text>
+      <text x="200" y="303">提交验收并归档</text>
+    </g>
+  </g>
+  <g fill="none" stroke-width="2">
+    <g stroke="var(--chart-blue)" stroke-dasharray="7 4" marker-end="url(#eda-cmd)">
+      <path d="M90 128H309"/><path d="M310 165H479"/><path d="M480 202H654"/>
+    </g>
+    <g stroke="var(--chart-teal)" marker-end="url(#eda-result)">
+      <path d="M655 239H481"/><path d="M480 276H311"/><path d="M310 313H91"/>
+    </g>
+  </g>
+  <path d="M90 313V343H113" fill="none" stroke="var(--chart-amber)" stroke-width="2"/>
+  <text x="123" y="349" fill="var(--chart-amber)" font-weight="600">库里少了一个目标工艺角。工具已退出，验收仍未通过。</text>
+</svg>

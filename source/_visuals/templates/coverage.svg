@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 412" role="img" aria-label="合成扫参结果。12 个配置中 10 个有有效耗时。G、H、J 达标。K 校验失败，L 未测。">
+<text x="12" y="28" text-anchor="start" font-size="21" fill="var(--ink)" font-weight="650">哪些配置的耗时不超过 10 µs？</text>
+<text x="12" y="70" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">并行数</text>
+<text x="419" y="70" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">每个工作线程的缓冲区（KiB）</text>
+<text x="194" y="107" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="400">2</text>
+<text x="344" y="107" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="400">4</text>
+<text x="494" y="107" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="400">8</text>
+<text x="644" y="107" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="400">16</text>
+<text x="49" y="154" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="400">1</text>
+<text x="49" y="220" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="400">2</text>
+<text x="49" y="286" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="400">4</text>
+<rect x="121" y="118" width="146" height="62" fill="var(--surface)" stroke="var(--line)"/>
+<text x="138" y="155" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">A</text>
+<text x="207" y="155" text-anchor="middle" font-size="17" fill="var(--muted)" font-weight="600">18</text>
+<rect x="271" y="118" width="146" height="62" fill="var(--surface)" stroke="var(--line)"/>
+<text x="288" y="155" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">B</text>
+<text x="357" y="155" text-anchor="middle" font-size="17" fill="var(--muted)" font-weight="600">15</text>
+<rect x="421" y="118" width="146" height="62" fill="var(--surface)" stroke="var(--line)"/>
+<text x="438" y="155" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">C</text>
+<text x="507" y="155" text-anchor="middle" font-size="17" fill="var(--muted)" font-weight="600">13</text>
+<rect x="571" y="118" width="146" height="62" fill="var(--surface)" stroke="var(--line)"/>
+<text x="588" y="155" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">D</text>
+<text x="657" y="155" text-anchor="middle" font-size="17" fill="var(--muted)" font-weight="600">12</text>
+<rect x="121" y="184" width="146" height="62" fill="var(--surface)" stroke="var(--line)"/>
+<text x="138" y="221" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">E</text>
+<text x="207" y="221" text-anchor="middle" font-size="17" fill="var(--muted)" font-weight="600">16</text>
+<rect x="271" y="184" width="146" height="62" fill="var(--surface)" stroke="var(--line)"/>
+<text x="288" y="221" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">F</text>
+<text x="357" y="221" text-anchor="middle" font-size="17" fill="var(--muted)" font-weight="600">11</text>
+<rect x="421" y="184" width="146" height="62" fill="var(--v-soft-teal)" stroke="var(--chart-teal)"/>
+<text x="438" y="221" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">G</text>
+<text x="507" y="221" text-anchor="middle" font-size="17" fill="var(--chart-teal)" font-weight="600">9  ✓</text>
+<rect x="571" y="184" width="146" height="62" fill="var(--v-soft-teal)" stroke="var(--chart-teal)"/>
+<text x="588" y="221" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">H</text>
+<text x="657" y="221" text-anchor="middle" font-size="17" fill="var(--chart-teal)" font-weight="600">8  ✓</text>
+<rect x="121" y="250" width="146" height="62" fill="var(--surface)" stroke="var(--line)"/>
+<text x="138" y="287" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">I</text>
+<text x="207" y="287" text-anchor="middle" font-size="17" fill="var(--muted)" font-weight="600">14</text>
+<rect x="271" y="250" width="146" height="62" fill="var(--v-soft-teal)" stroke="var(--chart-teal)"/>
+<text x="288" y="287" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">J</text>
+<text x="357" y="287" text-anchor="middle" font-size="17" fill="var(--chart-teal)" font-weight="600">10  ✓</text>
+<rect x="421" y="250" width="146" height="62" fill="var(--paper)" stroke="var(--line)"/>
+<text x="438" y="287" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">K</text>
+<text x="507" y="287" text-anchor="middle" font-size="17" fill="var(--chart-amber)" font-weight="600">校验失败</text>
+<rect x="571" y="250" width="146" height="62" fill="var(--paper)" stroke="var(--line)"/>
+<text x="588" y="287" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">L</text>
+<text x="657" y="287" text-anchor="middle" font-size="17" fill="var(--muted)" font-weight="600">未测</text>
+<text x="12" y="354" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="600">10 个有效配置中有 3 个达标，分别是G、H、J。</text>
+<text x="12" y="391" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">合成示例 · 格内为耗时（µs），✓ 表示达标。校验失败与未测均无有效耗时。</text>
+</svg>

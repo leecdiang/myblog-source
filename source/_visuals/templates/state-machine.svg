@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 350" role="img" aria-label="一个允许同拍替换的单槽缓冲。空时写入变满，满时读出变空，满时同时读写则送出旧值并保留新值。" font-size="16" fill="var(--text-primary)">
+  <desc>复位后为空，不支持空槽旁路。箭头标签记录本拍完成的写入和读出。没有握手时保持原状态。例子依次写入 A，读出 A 同时写入 B，再读出 B。</desc>
+  <defs>
+    <marker id="slot-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5 0 9Z" fill="var(--text-secondary)"/></marker>
+  </defs>
+  <text x="12" y="28" font-size="21" font-weight="650">单槽缓冲能在同一拍送出 A、接住 B 吗？</text>
+  <g font-size="17" font-weight="600" text-anchor="middle">
+    <circle cx="193" cy="178" r="47" fill="var(--v-soft-blue)" stroke="var(--chart-blue)" stroke-width="1.8"/>
+    <text x="193" y="184">空</text>
+    <circle cx="514" cy="178" r="47" fill="var(--v-soft-teal)" stroke="var(--chart-teal)" stroke-width="1.8"/>
+    <text x="514" y="184">满</text>
+  </g>
+  <g fill="none" stroke="var(--text-secondary)" stroke-width="1.9" marker-end="url(#slot-arrow)">
+    <path d="M32 178H144"/>
+    <path d="M238 161H468"/><path d="M469 195H239"/>
+    <path d="M167 137V96H219V137"/><path d="M488 137V96H540V137"/>
+    <path d="M543 216V252H485V216"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="84" y="163">复位</text><text x="353" y="148">只写入</text><text x="353" y="221">只读出</text>
+    <text x="193" y="81">无握手</text><text x="514" y="81">无握手</text>
+    <text x="514" y="280" fill="var(--chart-teal)" font-weight="600">读出 A，同时写入 B</text>
+  </g>
+  <path d="M12 300H708" stroke="var(--divider)"/>
+  <text x="12" y="331" fill="var(--text-secondary)">示例不允许空槽旁路。读写按已完成的握手计数，满时允许同拍替换。</text>
+</svg>

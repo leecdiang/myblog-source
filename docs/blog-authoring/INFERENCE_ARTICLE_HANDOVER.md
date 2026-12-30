@@ -1,5 +1,9 @@
 # 交给 leecdiang.com 维护 Agent
 
+## 站点接入后的维护（2026-12-29）
+
+下文保留当时的素材包交接记录。文章现已接入，当前稿件和发布状态以仓库为准。不要照旧包重设 `published` 或覆盖配色。更新 11 张主题图时，用[复现说明](../../source/_posts/llm-inference-from-token-to-cluster/reproduce/README.md)的 `--theme-only`，然后按[图表手册](../../source/_visuals/README.md)核对 `visual_svg` 标签、数据与页面。若要补图，优先复用配对对照、ECDF、可行域、阶段分解或原生三线表，标明模型假设和反例。
+
 ## 交付目标
 
 将本包中的完整长文接入已有 Hexo + NexT Gemini 博客。文章标题为《大模型推理到底在忙什么：从一个 token 到多机集群》，slug 为 `llm-inference-from-token-to-cluster`。正文已完成两轮文字编辑；不要为了接入而再次压缩为摘要、改写算例或增加硬件排名。

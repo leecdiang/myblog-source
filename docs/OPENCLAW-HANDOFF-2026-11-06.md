@@ -1,5 +1,11 @@
 # OpenClaw 维护交接：Studio 主题
 
+## 科研图表维护补充（2026-12-29）
+
+接手图表时，先查[图表手册](../source/_visuals/README.md)和[模板目录](../source/_visuals/templates/)。正文引用独立 SVG 用 `visual_svg`。时间泳道、状态机、重试、配对对比、分布、可行域与帕累托前沿都有可编辑样例。查数用 HTML 三线表或矩阵。试排数据仅用于示范。
+
+在源码根目录运行 `node tools/preview-visuals.cjs > /tmp/blog-figures.html` 查看样张。生成站点后运行 `npm run check:visuals`，再用有图的真实文章检查主题切换、窄屏、键盘、数据出处和图注。样式在 `source/css/studio.css`，验收页面实际引用的 `assets/studio/style.<摘要>.css`。下文记录原交接时的环境，当前分支与预览端口先按根文档核对。
+
 ## 仓库与构建
 
 - 源码：`https://github.com/leecdiang/myblog-source`，分支 `main`。

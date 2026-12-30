@@ -1,1 +1,49 @@
-<svg viewBox="0 0 800 420" role="img" aria-label="多帧平均：独立噪声与相关噪声" xmlns="http://www.w3.org/2000/svg"><text x="28" y="32" font-size="20" class="v-ink" text-anchor="start">多帧平均：独立噪声与相关噪声</text><text x="74" y="64" font-size="13" class="v-sub" text-anchor="start">噪声标准差 / 单帧标准差</text><path d="M74 320.00H754" class="v-grid" fill="none"/><text x="62" y="325.0" font-size="12" class="v-muted" text-anchor="end">0</text><path d="M74 265.24H754" class="v-grid" fill="none"/><text x="62" y="270.24" font-size="12" class="v-muted" text-anchor="end">0.25</text><path d="M74 210.48H754" class="v-grid" fill="none"/><text x="62" y="215.48" font-size="12" class="v-muted" text-anchor="end">0.5</text><path d="M74 155.71H754" class="v-grid" fill="none"/><text x="62" y="160.71" font-size="12" class="v-muted" text-anchor="end">0.75</text><path d="M74 100.95H754" class="v-grid" fill="none"/><text x="62" y="105.95" font-size="12" class="v-muted" text-anchor="end">1</text><text x="74.0" y="343" font-size="13" class="v-sub" text-anchor="middle">1</text><text x="210.0" y="343" font-size="13" class="v-sub" text-anchor="middle">2</text><text x="346.0" y="343" font-size="13" class="v-sub" text-anchor="middle">4</text><text x="482.0" y="343" font-size="13" class="v-sub" text-anchor="middle">8</text><text x="618.0" y="343" font-size="13" class="v-sub" text-anchor="middle">16</text><text x="754.0" y="343" font-size="13" class="v-sub" text-anchor="middle">32</text><text x="414" y="370" font-size="13" class="v-sub" text-anchor="middle">合并帧数 N（对数轴）</text><path d="M74.00,100.95 L210.00,165.11 L346.00,210.48 L482.00,242.55 L618.00,265.24 L754.00,281.28 " fill="none" stroke="var(--chart-blue)" stroke-width="2.6"/><circle cx="74.00" cy="100.95" r="4" fill="var(--chart-blue)"/><circle cx="210.00" cy="165.11" r="4" fill="var(--chart-blue)"/><circle cx="346.00" cy="210.48" r="4" fill="var(--chart-blue)"/><circle cx="482.00" cy="242.55" r="4" fill="var(--chart-blue)"/><circle cx="618.00" cy="265.24" r="4" fill="var(--chart-blue)"/><circle cx="754.00" cy="281.28" r="4" fill="var(--chart-blue)"/><path d="M80 397h24" stroke="var(--chart-blue)" stroke-width="3"/><text x="110" y="402" font-size="12" class="v-sub" text-anchor="start">独立噪声</text><path d="M74.00,100.95 L210.00,157.55 L346.00,195.12 L482.00,219.02 L618.00,233.41 L754.00,241.59 " fill="none" stroke="var(--chart-amber)" stroke-width="2.6" stroke-dasharray="8 4"/><circle cx="74.00" cy="100.95" r="4" fill="var(--chart-amber)"/><circle cx="210.00" cy="157.55" r="4" fill="var(--chart-amber)"/><circle cx="346.00" cy="195.12" r="4" fill="var(--chart-amber)"/><circle cx="482.00" cy="219.02" r="4" fill="var(--chart-amber)"/><circle cx="618.00" cy="233.41" r="4" fill="var(--chart-amber)"/><circle cx="754.00" cy="241.59" r="4" fill="var(--chart-amber)"/><path d="M315 397h24" stroke="var(--chart-amber)" stroke-width="3" stroke-dasharray="8 4"/><text x="345" y="402" font-size="12" class="v-sub" text-anchor="start">相关系数 ρ = 0.1</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 405" role="img" aria-label="合并 32 帧，噪声还能降到多少？">
+<desc>独立噪声的标准差降到单帧的约 0.177，帧间相关系数为 0.1 时约为 0.358。</desc>
+<text x="16" y="30" fill="var(--text-primary)" text-anchor="start" font-size="21" font-weight="620">合并 32 帧，噪声还能降到多少？</text>
+<text x="70" y="72" fill="var(--text-secondary)" text-anchor="start" font-size="16" font-weight="400">噪声标准差 / 单帧标准差</text>
+<path d="M70 324H726" fill="none" stroke="var(--text-secondary)" stroke-width="1"/>
+<text x="57" y="329" fill="var(--text-secondary)" text-anchor="end" font-size="16" font-weight="400">0</text>
+<path d="M70 268.5H726" fill="none" stroke="var(--divider)" stroke-width="1"/>
+<text x="57" y="273.5" fill="var(--text-secondary)" text-anchor="end" font-size="16" font-weight="400">0.25</text>
+<path d="M70 213H726" fill="none" stroke="var(--divider)" stroke-width="1"/>
+<text x="57" y="218" fill="var(--text-secondary)" text-anchor="end" font-size="16" font-weight="400">0.5</text>
+<path d="M70 157.5H726" fill="none" stroke="var(--divider)" stroke-width="1"/>
+<text x="57" y="162.5" fill="var(--text-secondary)" text-anchor="end" font-size="16" font-weight="400">0.75</text>
+<path d="M70 102H726" fill="none" stroke="var(--divider)" stroke-width="1"/>
+<text x="57" y="107" fill="var(--text-secondary)" text-anchor="end" font-size="16" font-weight="400">1</text>
+<path d="M70 102V324H726" fill="none" stroke="var(--text-secondary)" stroke-width="1.25"/>
+<path d="M70 324v-6" fill="none" stroke="var(--text-secondary)" stroke-width="1.2"/>
+<text x="70" y="350" fill="var(--text-secondary)" text-anchor="middle" font-size="16" font-weight="400">1</text>
+<path d="M201.2 324v-6" fill="none" stroke="var(--text-secondary)" stroke-width="1.2"/>
+<text x="201.2" y="350" fill="var(--text-secondary)" text-anchor="middle" font-size="16" font-weight="400">2</text>
+<path d="M332.4 324v-6" fill="none" stroke="var(--text-secondary)" stroke-width="1.2"/>
+<text x="332.4" y="350" fill="var(--text-secondary)" text-anchor="middle" font-size="16" font-weight="400">4</text>
+<path d="M463.6 324v-6" fill="none" stroke="var(--text-secondary)" stroke-width="1.2"/>
+<text x="463.6" y="350" fill="var(--text-secondary)" text-anchor="middle" font-size="16" font-weight="400">8</text>
+<path d="M594.8 324v-6" fill="none" stroke="var(--text-secondary)" stroke-width="1.2"/>
+<text x="594.8" y="350" fill="var(--text-secondary)" text-anchor="middle" font-size="16" font-weight="400">16</text>
+<path d="M726 324v-6" fill="none" stroke="var(--text-secondary)" stroke-width="1.2"/>
+<text x="726" y="350" fill="var(--text-secondary)" text-anchor="middle" font-size="16" font-weight="400">32</text>
+<text x="398" y="385" fill="var(--text-primary)" text-anchor="middle" font-size="17" font-weight="400">合并帧数 N（对数轴）</text>
+<path d="M70.00,102.00 L201.20,167.02 L332.40,213.00 L463.60,245.51 L594.80,268.50 L726.00,284.76" fill="none" stroke="var(--chart-blue)" stroke-width="2.6"/>
+<circle cx="70" cy="102" r="4.5" fill="var(--chart-blue)"/>
+<circle cx="201.2" cy="167.022" r="4.5" fill="var(--chart-blue)"/>
+<circle cx="332.4" cy="213" r="4.5" fill="var(--chart-blue)"/>
+<circle cx="463.6" cy="245.511" r="4.5" fill="var(--chart-blue)"/>
+<circle cx="594.8" cy="268.5" r="4.5" fill="var(--chart-blue)"/>
+<circle cx="726" cy="284.756" r="4.5" fill="var(--chart-blue)"/>
+<path d="M396 66h36" fill="none" stroke="var(--chart-blue)" stroke-width="2.6"/>
+<text x="440" y="72" fill="var(--text-primary)" text-anchor="start" font-size="16" font-weight="400">独立噪声</text>
+<circle cx="414" cy="66" r="4.5" fill="var(--chart-blue)"/>
+<path d="M70.00,102.00 L201.20,159.36 L332.40,197.44 L463.60,221.66 L594.80,236.25 L726.00,244.54" fill="none" stroke="var(--chart-amber)" stroke-width="2.6" stroke-dasharray="8 5"/>
+<rect x="64" y="96" width="12" height="12" fill="none" stroke="var(--chart-amber)" stroke-width="2"/>
+<rect x="195.2" y="153.36" width="12" height="12" fill="none" stroke="var(--chart-amber)" stroke-width="2"/>
+<rect x="326.4" y="191.441" width="12" height="12" fill="none" stroke="var(--chart-amber)" stroke-width="2"/>
+<rect x="457.6" y="215.663" width="12" height="12" fill="none" stroke="var(--chart-amber)" stroke-width="2"/>
+<rect x="588.8" y="230.247" width="12" height="12" fill="none" stroke="var(--chart-amber)" stroke-width="2"/>
+<rect x="720" y="238.536" width="12" height="12" fill="none" stroke="var(--chart-amber)" stroke-width="2"/>
+<path d="M579 66h36" fill="none" stroke="var(--chart-amber)" stroke-width="2.6" stroke-dasharray="8 5"/>
+<text x="623" y="72" fill="var(--text-primary)" text-anchor="start" font-size="16" font-weight="400">ρ = 0.1</text>
+<rect x="591" y="60" width="12" height="12" fill="none" stroke="var(--chart-amber)" stroke-width="2"/>
+</svg>

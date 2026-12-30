@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 514" role="img" aria-label="配对样本的经验累积分布。18 ms 内对照完成 7/11，改动版完成 8/11。11 / 12 对完整，改动版超时 1 次。">
+<text x="12" y="28" text-anchor="start" font-size="21" fill="var(--ink)" font-weight="650">在 18 ms 内，有多大比例的输入能完成？</text>
+<text x="12" y="70" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">在给定时间内完成的比例</text>
+<path d="M382 64H430" fill="none" stroke="var(--chart-blue)" stroke-width="2.5"/>
+<rect x="402" y="60" width="8" height="8" fill="var(--chart-blue)"/>
+<text x="442" y="70" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="400">对照</text>
+<path d="M533 64H581" fill="none" stroke="var(--chart-teal)" stroke-width="2.5" stroke-dasharray="6 4"/>
+<circle cx="557" cy="64" r="4" fill="var(--chart-teal)"/>
+<text x="595" y="70" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="400">改动</text>
+<path d="M80 103V367" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="80" y="393" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">0</text>
+<path d="M185 103V367" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="185" y="393" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">5</text>
+<path d="M290 103V367" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="290" y="393" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">10</text>
+<path d="M395 103V367" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="395" y="393" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">15</text>
+<path d="M500 103V367" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="500" y="393" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">20</text>
+<path d="M605 103V367" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="605" y="393" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">25</text>
+<path d="M710 103V367" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="710" y="393" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">30</text>
+<path d="M80 367H710" fill="none" stroke="var(--v-axis)" stroke-width="1"/>
+<text x="65" y="372" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="400">0%</text>
+<path d="M80 301H710" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="65" y="306" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="400">25%</text>
+<path d="M80 235H710" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="65" y="240" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="400">50%</text>
+<path d="M80 169H710" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="65" y="174" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="400">75%</text>
+<path d="M80 103H710" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="65" y="108" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="400">100%</text>
+<path d="M80 367H206V343H248V319H290V295H332V271H374V247H416V223H458V199H500V175H542V151H584V127H626V103H710" fill="none" stroke="var(--chart-blue)" stroke-width="2.5"/>
+<rect x="202" y="339" width="8" height="8" fill="var(--chart-blue)"/>
+<rect x="244" y="315" width="8" height="8" fill="var(--chart-blue)"/>
+<rect x="286" y="291" width="8" height="8" fill="var(--chart-blue)"/>
+<rect x="328" y="267" width="8" height="8" fill="var(--chart-blue)"/>
+<rect x="370" y="243" width="8" height="8" fill="var(--chart-blue)"/>
+<rect x="412" y="219" width="8" height="8" fill="var(--chart-blue)"/>
+<rect x="454" y="195" width="8" height="8" fill="var(--chart-blue)"/>
+<rect x="496" y="171" width="8" height="8" fill="var(--chart-blue)"/>
+<rect x="538" y="147" width="8" height="8" fill="var(--chart-blue)"/>
+<rect x="580" y="123" width="8" height="8" fill="var(--chart-blue)"/>
+<rect x="622" y="99" width="8" height="8" fill="var(--chart-blue)"/>
+<path d="M80 367H164V343H206V319H248V295H290V271H332V247H416V223H437V199H458V175H500V151H563V103H710" fill="none" stroke="var(--chart-teal)" stroke-width="2.5" stroke-dasharray="7 4"/>
+<circle cx="164" cy="343" r="4" fill="var(--chart-teal)"/>
+<circle cx="206" cy="319" r="4" fill="var(--chart-teal)"/>
+<circle cx="248" cy="295" r="4" fill="var(--chart-teal)"/>
+<circle cx="290" cy="271" r="4" fill="var(--chart-teal)"/>
+<circle cx="332" cy="247" r="4" fill="var(--chart-teal)"/>
+<circle cx="416" cy="223" r="4" fill="var(--chart-teal)"/>
+<circle cx="437" cy="199" r="4" fill="var(--chart-teal)"/>
+<circle cx="458" cy="175" r="4" fill="var(--chart-teal)"/>
+<circle cx="500" cy="151" r="4" fill="var(--chart-teal)"/>
+<circle cx="563" cy="103" r="4" fill="var(--chart-teal)"/>
+<path d="M458 103V373" fill="none" stroke="var(--v-axis)" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="458" y="393" text-anchor="middle" font-size="16" fill="var(--ink)" font-weight="650">18</text>
+<text x="395" y="427" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="400">耗时上限（ms）</text>
+<text x="12" y="463" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="600">18 ms 内完成的输入　对照 7 / 11，改动 8 / 11。</text>
+<text x="12" y="496" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="400">合成示例 · 11 / 12 对完整，改动版超时 1 次。两条阶梯线都只统计这 11 对。</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 339" role="img" aria-label="固定八块的工作量。连续分配时两个核各承担 14 和 4，交错分配时各承担 9。第一次分歧在块 1。" font-size="16" fill="var(--text-primary)">
+  <desc>合成示例。每列代表一个块，从 0 开始编号。竖虚线分隔连续切分的两组。块 1 从核 A 改到 B，其余变化可按字母逐列核对。</desc>
+  <text x="12" y="28" font-size="21" font-weight="650">两块重任务会落在同一个核上吗？</text>
+  <text x="12" y="72" fill="var(--text-secondary)">块号</text>
+  <text x="12" y="111">工作量</text>
+  <text x="12" y="174" font-weight="600">连续切分</text>
+  <text x="12" y="238" font-weight="600">交错分配</text>
+  <g text-anchor="middle">
+    <g fill="var(--text-secondary)">
+      <text x="153" y="72">0</text><text x="211" y="72">1</text><text x="269" y="72">2</text><text x="327" y="72">3</text><text x="385" y="72">4</text><text x="443" y="72">5</text><text x="501" y="72">6</text><text x="559" y="72">7</text>
+      <text x="630" y="72">核 A</text><text x="699" y="72">核 B</text>
+    </g>
+    <g font-size="18">
+      <text x="153" y="111" font-weight="650">6</text><text x="211" y="111" font-weight="650">6</text><text x="269" y="111">1</text><text x="327" y="111">1</text><text x="385" y="111">1</text><text x="443" y="111">1</text><text x="501" y="111">1</text><text x="559" y="111">1</text>
+      <text x="664" y="111" fill="var(--text-secondary)" font-size="15">合计</text>
+    </g>
+    <g fill="var(--v-soft-blue)">
+      <path d="M126 143h228v49H126zM126 207h54v49h-54zM242 207h54v49h-54zM358 207h54v49h-54zM474 207h54v49h-54z"/>
+    </g>
+    <path fill="var(--v-soft-teal)" d="M358 143h228v49H358zM184 207h54v49h-54zM300 207h54v49h-54zM416 207h54v49h-54zM532 207h54v49h-54z"/>
+    <g font-size="18" font-weight="600">
+      <g fill="var(--chart-blue)">
+        <text x="153" y="174">A</text><text x="211" y="174">A</text><text x="269" y="174">A</text><text x="327" y="174">A</text>
+        <text x="153" y="238">A</text><text x="269" y="238">A</text><text x="385" y="238">A</text><text x="501" y="238">A</text>
+      </g>
+      <g fill="var(--chart-teal)">
+        <text x="385" y="174">B</text><text x="443" y="174">B</text><text x="501" y="174">B</text><text x="559" y="174">B</text>
+        <text x="211" y="238">B</text><text x="327" y="238">B</text><text x="443" y="238">B</text><text x="559" y="238">B</text>
+      </g>
+      <text x="630" y="174">14</text><text x="699" y="174">4</text><text x="630" y="238">9</text><text x="699" y="238">9</text>
+    </g>
+  </g>
+  <path d="M356 131V196M598 52V262" stroke="var(--v-axis)" stroke-dasharray="4 4"/>
+  <path d="M184 137h54V262h-54ZM211 262v24h37" stroke="var(--chart-amber)" stroke-width="2" fill="none"/>
+  <text x="259" y="292" fill="var(--chart-amber)" font-weight="600">块 1 最先换核，两块重任务随之分开</text>
+  <text x="12" y="326" fill="var(--text-secondary)">手算示例 · 每行都分配同样的 18 单位工作量，未计调度和通信。</text>
+</svg>

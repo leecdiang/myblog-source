@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 468" role="img" aria-label="A 的第 3、4 行取前 3 列，B 的前 3 行取第 4、5 列，乘积累加到 C 的第 3、4 行与第 4、5 列。序号从 1 开始。">
+<text x="12" y="28" fill="var(--ink)" text-anchor="start" font-size="21" font-weight="650">A 的两行与 B 的两列，会更新 C 的哪一块？</text>
+<text x="134" y="75" fill="var(--ink)" text-anchor="middle" font-size="19" font-weight="600">A</text>
+<rect x="56" y="146" width="78" height="52" fill="var(--v-soft-blue)"/>
+<path d="M56 94V250M56 94h156M82 94V250M56 120h156M108 94V250M56 146h156M134 94V250M56 172h156M160 94V250M56 198h156M186 94V250M56 224h156M212 94V250M56 250h156" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<path d="M56 146h78v52h-78Z" stroke="var(--chart-blue)" stroke-width="2.5" fill="none"/>
+<text x="134" y="283" fill="var(--chart-blue)" text-anchor="middle" font-size="16" font-weight="600">2 × 3 子块</text>
+<text x="370" y="75" fill="var(--ink)" text-anchor="middle" font-size="19" font-weight="600">B</text>
+<rect x="370" y="94" width="52" height="78" fill="var(--v-soft-teal)"/>
+<path d="M292 94V250M292 94h156M318 94V250M292 120h156M344 94V250M292 146h156M370 94V250M292 172h156M396 94V250M292 198h156M422 94V250M292 224h156M448 94V250M292 250h156" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<path d="M370 94h52v78h-52Z" stroke="var(--chart-teal)" stroke-width="2.5" fill="none"/>
+<text x="370" y="283" fill="var(--chart-teal)" text-anchor="middle" font-size="16" font-weight="600">3 × 2 子块</text>
+<text x="606" y="75" fill="var(--ink)" text-anchor="middle" font-size="19" font-weight="600">C</text>
+<rect x="606" y="146" width="52" height="52" fill="var(--v-soft-amber)"/>
+<path d="M528 94V250M528 94h156M554 94V250M528 120h156M580 94V250M528 146h156M606 94V250M528 172h156M632 94V250M528 198h156M658 94V250M528 224h156M684 94V250M528 250h156" stroke="var(--v-axis)" stroke-width="1" fill="none"/>
+<path d="M606 146h52v52h-52Z" stroke="var(--chart-amber)" stroke-width="2.5" fill="none"/>
+<text x="606" y="283" fill="var(--chart-amber)" text-anchor="middle" font-size="16" font-weight="600">2 × 2 子块</text>
+<text x="252" y="180" fill="var(--muted)" text-anchor="middle" font-size="29" font-weight="400">×</text>
+<text x="488" y="180" fill="var(--muted)" text-anchor="middle" font-size="31" font-weight="400">→</text>
+<path d="M12 316H728" stroke="var(--line)" stroke-width="1" fill="none"/>
+<text x="12" y="351" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="600">数据复用路径</text>
+<text x="12" y="399" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">主存</text>
+<path d="M65 394H119m-7 -5 7 5-7 5" stroke="var(--v-axis)" stroke-width="1.8" fill="none"/>
+<text x="138" y="399" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">L2 / L1 缓存</text>
+<path d="M258 394H309m-7 -5 7 5-7 5" stroke="var(--v-axis)" stroke-width="1.8" fill="none"/>
+<text x="327" y="399" fill="var(--ink)" text-anchor="start" font-size="16" font-weight="400">打包的 A、B 面板</text>
+<path d="M480 394H530m-7 -5 7 5-7 5" stroke="var(--v-axis)" stroke-width="1.8" fill="none"/>
+<text x="548" y="399" fill="var(--chart-amber)" text-anchor="start" font-size="16" font-weight="600">寄存器中的 C 微块</text>
+<text x="12" y="446" fill="var(--muted)" text-anchor="start" font-size="16" font-weight="400">示意图。沿共享维度取下一对子块时，C 的局部和可以继续留在寄存器里。</text>
+</svg>

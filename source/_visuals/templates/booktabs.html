@@ -1,0 +1,17 @@
+<figure class="v-figure">
+  <div class="table-container" role="region" aria-label="按输入大小列出的配对耗时" tabindex="0">
+    <table class="v-booktabs">
+      <caption>每组的完整配对数、超时次数与耗时（ms）</caption>
+      <thead>
+        <tr><th rowspan="2" scope="col">输入（KiB）</th><th rowspan="2" scope="col">完整 / 总数</th><th rowspan="2" scope="col">超时</th><th colspan="2" scope="colgroup">平均耗时</th><th colspan="2" scope="colgroup">差值（改动 − 对照）</th></tr>
+        <tr><th scope="col">对照</th><th scope="col">改动</th><th scope="col">均值</th><th scope="col">[最小, 最大]</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">1</th><td>4 / 4</td><td>0</td><td>9</td><td>7</td><td>−2</td><td>[−4, 0]</td></tr>
+        <tr><th scope="row">8</th><td>4 / 4</td><td>0</td><td>17</td><td>18</td><td>+1</td><td>[−2, +3]</td></tr>
+        <tr><th scope="row">64</th><td>3 / 4</td><td>1</td><td>24</td><td>19</td><td>−5</td><td>[−6, −3]</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figcaption class="v-caption">合成示例｜只用两端都完成的输入计算均值和逐对差值。64 KiB 组的改动版有一次超时，保留在总数中。正值表示变慢。</figcaption>
+</figure>
