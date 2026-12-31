@@ -1,0 +1,737 @@
+diff --git a/source/photography/26-10/index.md b/source/photography/26-10/index.md
+index 3037498..8f482a6 100644
+--- a/source/photography/26-10/index.md
++++ b/source/photography/26-10/index.md
+@@ -8,3 +8,4 @@ works:
+   - src: /images/photography/albums/26-10/000785080021-06b922b5-7582-4cd7-acf3-1c5ee0322500.webp
+-    title: 雍和宫01
++    title: 雍和宫的红
++    title_en: "Red at the Lama Temple"
+     width: 2400
+@@ -16,3 +17,4 @@ works:
+   - src: /images/photography/albums/26-10/A78509-05-b756e632-68ff-4c3d-be0b-3e496044824f.webp
+-    title: 颐和园 01
++    title: 游园
++    title_en: "A Day in the Gardens"
+     width: 2400
+@@ -23,3 +25,4 @@ works:
+   - src: /images/photography/albums/26-10/A78509-01-b3a156c8-3844-4768-9a8b-92afc9800961.webp
+-    title: 颐和园 02
++    title: 昆明湖上
++    title_en: "On Kunming Lake"
+     width: 2400
+@@ -30,3 +33,4 @@ works:
+   - src: /images/photography/albums/26-10/A78509-07-a2730e9e-3c2a-4d60-b57f-ec4c0439315e.webp
+-    title: 颐和园 03
++    title: 树隙
++    title_en: "Through the Trees"
+     width: 2400
+@@ -37,3 +41,4 @@ works:
+   - src: /images/photography/albums/26-10/A78509-06-e8c601c8-763a-471b-a782-e2a937a08b4f.webp
+-    title: 颐和园 04
++    title: 借景
++    title_en: "Borrowed Scenery"
+     width: 2400
+@@ -44,3 +49,4 @@ works:
+   - src: /images/photography/albums/26-10/000785060039-ee2bf2c8-e842-42c8-8eb5-1bbb5816c8bf.webp
+-    title: 颐和园 05
++    title: 簪花和鸭舌帽
++    title_en: "Flowers and a Baseball Cap"
+     width: 2400
+@@ -51,3 +57,4 @@ works:
+   - src: /images/photography/albums/26-10/000785060033-5cfb8a3c-189a-4465-8fad-cce67c669523.webp
+-    title: 颐和园 06
++    title: 桥顶
++    title_en: "At the Top of the Bridge"
+     width: 2400
+@@ -58,3 +65,4 @@ works:
+   - src: /images/photography/albums/26-10/000785080031-bffdee61-58f3-4850-af7d-7252accbfdab.webp
+-    title: 地铁
++    title: 往 C、D 口
++    title_en: "To Exits C and D"
+     width: 2400
+@@ -66,3 +74,3 @@ works:
+     title: 南如意门外
+-    title_en: "South Ruyi Gate"
++    title_en: "Outside the South Ruyi Gate"
+     width: 2400
+diff --git a/source/photography/album-8a16b5dd/index.md b/source/photography/album-8a16b5dd/index.md
+index f4c349b..dd99fb9 100644
+--- a/source/photography/album-8a16b5dd/index.md
++++ b/source/photography/album-8a16b5dd/index.md
+@@ -16,4 +16,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D1-3-f5bf5aa6-9769-4356-8546-9893c2ad5298.webp
+-    title: 烛芯
+-    title_en: "The Wick"
++    title: 借光
++    title_en: "By Candlelight"
+     width: 2400
+@@ -24,4 +24,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D1-5-bb13f72f-3091-4637-bac0-44d01f7e3da1.webp
+-    title: 光的棋盘
+-    title_en: "Squares of Light"
++    title: 粉红色的倒影
++    title_en: "A Reflection in Pink"
+     width: 2400
+@@ -32,4 +32,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D1-7-a2fd565b-8631-47bb-a727-25df6d75e38e.webp
+-    title: 过桥的人
+-    title_en: "Crossing the Bridge"
++    title: 桥头的骑手
++    title_en: "The Horseman by the Bridge"
+     width: 2400
+@@ -40,4 +40,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D1-8-5999b275-4863-4f66-adec-de5ec105aaea.webp
+-    title: 城在山上
+-    title_en: "The City Unfolds"
++    title: 观景台
++    title_en: "The Overlook"
+     width: 2400
+@@ -49,4 +49,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D2-5-f8a79523-a54f-4711-ae3a-0fdf2ffba54c.webp
+-    title: 路的那边
+-    title_en: "Across the Road"
++    title: 乘凉
++    title_en: "In the Shade"
+     width: 2400
+@@ -57,4 +57,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D3-4-5ae1ccf8-868d-46f8-b722-952e7e58e232.webp
+-    title: 一匹马的午后
+-    title_en: "Grazing"
++    title: 马力
++    title_en: "Horsepower"
+     width: 2400
+@@ -65,4 +65,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D3-6-9aee6acf-8d45-4d56-a450-18b0fb1d6906.webp
+-    title: 失重
+-    title_en: "Weightless"
++    title: 同一阵风
++    title_en: "The Same Wind"
+     width: 2400
+@@ -73,4 +73,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D3-7-3fd70a6c-c456-4a9b-871b-751d3c1bc0ae.webp
+-    title: 金箔与火
+-    title_en: "Gold Leaf and Flame"
++    title: 圣像旁
++    title_en: "Beside the Icon"
+     width: 2400
+@@ -81,4 +81,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D3-10-e9cdd694-e24c-47bf-abe0-df6beae84ddb.webp
+-    title: 临谷独坐
+-    title_en: "A Seat above the Valley"
++    title: 十字架右边
++    title_en: "To the Right of the Cross"
+     width: 2400
+@@ -89,4 +89,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D4-1-664632dc-1b9f-4fe8-9c94-08e560458cb4.webp
+-    title: 银线
+-    title_en: "A Thread of Silver"
++    title: 两条路
++    title_en: "Two Paths"
+     width: 2400
+@@ -97,4 +97,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D4-2-45c3379c-3721-47b2-948b-fd6b07d3fac5.webp
+-    title: 一窗雪
+-    title_en: "A Windowful of Snow"
++    title: 山景房
++    title_en: "Room with a View"
+     width: 2400
+@@ -105,4 +105,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D4-3-94369cb4-fb81-4ec6-be6c-11ecc528fcc0.webp
+-    title: 山路入镜
+-    title_en: "Road through Glass"
++    title: 单车道
++    title_en: "Single Track"
+     width: 2400
+@@ -113,4 +113,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D4-8-0f5be871-fe1c-448e-ae5b-c9242236a465.webp
+-    title: 草径尽头
+-    title_en: "Where the Path Ends"
++    title: 接下来步行
++    title_en: "On Foot from Here"
+     width: 2400
+@@ -121,4 +121,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D4-9-78afbf62-7502-4bfb-b9da-bc13beb6b36d.webp
+-    title: 水声近了
+-    title_en: "Nearer the Falls"
++    title: 站稳了
++    title_en: "Hold Still"
+     width: 2400
+@@ -129,4 +129,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D4-12-09c6569d-374a-4823-822f-0a36f610d415.webp
+-    title: 薄暮入谷
+-    title_en: "Dusk in the Pass"
++    title: 前车
++    title_en: "The Car Ahead"
+     width: 2400
+@@ -137,4 +137,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D6-8-a16a1a1c-5013-4f93-9ce5-58fd334a17da.webp
+-    title: 裙摆与岩壁
+-    title_en: "Hem and Cliff"
++    title: 碎花裙
++    title_en: "The Floral Skirt"
+     width: 1800
+@@ -145,4 +145,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D6-9-f8445454-51ee-4aaf-913e-2ab717152319.webp
+-    title: 拱门之内
+-    title_en: "Under the Arch"
++    title: 背过身去的那一位
++    title_en: "The One Facing Away"
+     width: 2400
+@@ -161,4 +161,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D6-12-95f47ba7-ea78-4319-a422-d560d5a827d1.webp
+-    title: 绿顶
+-    title_en: "The Green Roof"
++    title: 右下角的两个人
++    title_en: "Two in the Lower Right"
+     width: 2400
+@@ -169,4 +169,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D6-17-f04c07d0-c93d-492f-813c-d1ca8da49fc2.webp
+-    title: 一柱之隔
+-    title_en: "A Pillar Apart"
++    title: 红毯
++    title_en: "The Red Carpet"
+     width: 2400
+@@ -177,4 +177,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D6-19-c85621df-232c-49d5-83d3-a57fcfd98e1d.webp
+-    title: 市集的骨架
+-    title_en: "Ribs of the Market"
++    title: 163 号和 164 号
++    title_en: "Stalls 163 and 164"
+     width: 2400
+@@ -185,4 +185,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D6-20-5c5d16d4-3166-4548-acff-3861fd9a6930.webp
+-    title: 长廊向光
+-    title_en: "Aisle of Light"
++    title: 奶酪大厅
++    title_en: "The Cheese Hall"
+     width: 2400
+@@ -193,4 +193,4 @@ works:
+   - src: /images/photography/albums/album-8a16b5dd/D7-b745626f-696d-47f6-8f02-408114523dd2.webp
+-    title: 高窗之下
+-    title_en: "Under High Windows"
++    title: 仰望
++    title_en: "Looking Up"
+     width: 1800
+diff --git a/source/photography/album-a22e3c4b/index.md b/source/photography/album-a22e3c4b/index.md
+index a52d5d1..510ed28 100644
+--- a/source/photography/album-a22e3c4b/index.md
++++ b/source/photography/album-a22e3c4b/index.md
+@@ -8,4 +8,4 @@ works:
+   - src: /images/photography/albums/album-a22e3c4b/diang-2-8cd42b41-54c8-40e3-8991-c73ec9eebaab.webp
+-    title: 塔下的倒影
+-    title_en: "Reflections at the Tower"
++    title: 我给你拍
++    title_en: "Your Turn to Pose"
+     width: 2400
+@@ -17,4 +17,4 @@ works:
+   - src: /images/photography/albums/album-a22e3c4b/diang-3-36fc80c5-ee61-45f9-91a1-fcb49e49cc8c.webp
+-    title: 海边小摊
+-    title_en: "Seaside Toys"
++    title: 卖沙铲的人
++    title_en: "Sand Shovels for Sale"
+     width: 2400
+@@ -26,4 +26,4 @@ works:
+   - src: /images/photography/albums/album-a22e3c4b/diang-4-5dd0b86b-073b-42c2-be74-197a44800af2.webp
+-    title: 泊岸
+-    title_en: "Beached"
++    title: 停车场
++    title_en: "Parking Lot"
+     width: 2400
+@@ -36,4 +36,4 @@ works:
+   - src: /images/photography/albums/album-a22e3c4b/diang-5-19fe48d2-6306-4fa2-bf90-2b6a0ed01fa4.webp
+-    title: 逐浪
+-    title_en: "Chasing Waves"
++    title: 穿着棉衣看海
++    title_en: "Winter Coats on the Beach"
+     width: 2400
+@@ -45,4 +45,4 @@ works:
+   - src: /images/photography/albums/album-a22e3c4b/diang-6-5b8a9f32-9cc7-4dde-aebf-1f9b61e8cc19.webp
+-    title: 空椅等潮
+-    title_en: "Waiting for the Tide"
++    title: 候船室
++    title_en: "Waiting Room"
+     width: 2400
+@@ -54,4 +54,4 @@ works:
+   - src: /images/photography/albums/album-a22e3c4b/diang-7-03ed2deb-dc70-49fa-ab23-7eb6f192cc6b.webp
+-    title: 两点红
+-    title_en: "Two Reds"
++    title: 小红桶
++    title_en: "The Red Pail"
+     width: 2400
+@@ -64,3 +64,3 @@ works:
+     title: 涉水
+-    title_en: "Ankle Deep"
++    title_en: "Wading"
+     width: 2400
+diff --git a/source/photography/album-ac0b5f7d/index.md b/source/photography/album-ac0b5f7d/index.md
+index a9ed58e..a1caabb 100644
+--- a/source/photography/album-ac0b5f7d/index.md
++++ b/source/photography/album-ac0b5f7d/index.md
+@@ -8,4 +8,4 @@ works:
+   - src: /images/photography/albums/album-ac0b5f7d/20260516-DSC00421-93c80d83-f233-45ee-98de-335b2718fa9e.webp
+-    title: 雪线小憩
+-    title_en: "A Rest at the Snow Line"
++    title: 喘口气
++    title_en: "Catching Our Breath"
+     width: 2400
+@@ -26,4 +26,4 @@ works:
+   - src: /images/photography/albums/album-ac0b5f7d/20260515-DSC-9352-ed9ee758-c820-49a3-85c3-bc1efb625e08.webp
+-    title: 坐在云里
+-    title_en: "Seated in White"
++    title: 到此一游
++    title_en: "I Was Here"
+     width: 2400
+@@ -35,4 +35,4 @@ works:
+   - src: /images/photography/albums/album-ac0b5f7d/20260515-DSC-9359-e5ae85f0-0b6e-4614-95c7-2f79c03a2125.webp
+-    title: 雾中两点
+-    title_en: "Two Specks in Fog"
++    title: 跟着那点绿
++    title_en: "Follow the Green"
+     width: 2400
+@@ -53,4 +53,4 @@ works:
+   - src: /images/photography/albums/album-ac0b5f7d/20260516-DSC-9499-016aa0cb-6850-4d28-9e8f-1094def49638.webp
+-    title: 雪山脚下
+-    title_en: "Below the Summit"
++    title: 营地
++    title_en: "Camp"
+     width: 2400
+@@ -62,4 +62,4 @@ works:
+   - src: /images/photography/albums/album-ac0b5f7d/20260516-DSC-9506-54b44eff-7f7a-4fe5-81e8-d532b2c2036d.webp
+-    title: 草地小灶
+-    title_en: "A Stove in the Grass"
++    title: 等水开
++    title_en: "Waiting for the Water to Boil"
+     width: 2400
+@@ -71,4 +71,4 @@ works:
+   - src: /images/photography/albums/album-ac0b5f7d/20260516-DSC-9517-47d4d256-8a5b-45e7-856c-783526897540.webp
+-    title: 两人入谷
+-    title_en: "Two into the Valley"
++    title: 各走一行
++    title_en: "Separate Tracks"
+     width: 2400
+diff --git a/source/photography/album-d92d90ef/index.md b/source/photography/album-d92d90ef/index.md
+index 7c62506..e7bb004 100644
+--- a/source/photography/album-d92d90ef/index.md
++++ b/source/photography/album-d92d90ef/index.md
+@@ -9,2 +9,3 @@ works:
+     title: 天上盆景
++    title_en: "Bonsai Overhead"
+     width: 2400
+@@ -15,4 +16,4 @@ works:
+   - src: /images/photography/albums/album-d92d90ef/A78510-10-5d662c4c-9818-4017-a7e4-43f54aba76c0.webp
+-    title: 桥的两端
+-    title_en: "Across the Bridge"
++    title: 限高两米
++    title_en: "Clearance, Two Metres"
+     width: 2400
+@@ -23,3 +24,4 @@ works:
+   - src: /images/photography/albums/album-d92d90ef/A78510-27-88bd88f2-ca70-4dbd-8b34-30a33e4c9d68.webp
+-    title: 水乡
++    title: 看船
++    title_en: "Watching the Boats"
+     width: 2400
+@@ -31,4 +33,4 @@ works:
+   - src: /images/photography/albums/album-d92d90ef/A78510-35-527fba2e-71fa-46a6-a7cb-80697982e9cb.webp
+-    title: 明暗交界
+-    title_en: "At the Edge of Shade"
++    title: 楼下打烊了
++    title_en: "Closed Downstairs"
+     width: 2400
+@@ -39,4 +41,4 @@ works:
+   - src: /images/photography/albums/album-d92d90ef/A78510-04-c15a9ad1-188c-4ac6-8edd-4d1e97d1eb4e.webp
+-    title: 吊臂划过蓝天
+-    title_en: "Cranes across the Blue"
++    title: 围挡那边
++    title_en: "Beyond the Fence"
+     width: 2400
+@@ -47,4 +49,4 @@ works:
+   - src: /images/photography/albums/album-d92d90ef/A78510-03-d27a9880-d48c-4df3-8233-cd9521f07a28.webp
+-    title: 弯进树荫
+-    title_en: "A Turn into Shade"
++    title: 沿着围挡走
++    title_en: "Along the Fence"
+     width: 2400
+diff --git a/source/photography/album-dc10bfa9/index.md b/source/photography/album-dc10bfa9/index.md
+index 6058774..f97c901 100644
+--- a/source/photography/album-dc10bfa9/index.md
++++ b/source/photography/album-dc10bfa9/index.md
+@@ -8,4 +8,4 @@ works:
+   - src: /images/photography/albums/album-dc10bfa9/shenquan-2-0d152891-1276-4fe1-ad73-daa330e9331b.webp
+-    title: 窗外有海
+-    title_en: "Beyond the Glass"
++    title: 靠海一侧
++    title_en: "Seaward Side"
+     width: 2400
+@@ -26,4 +26,4 @@ works:
+   - src: /images/photography/albums/album-dc10bfa9/shenquan-4-7d53f5c2-50db-4eda-9a5d-68fce61133b7.webp
+-    title: 长影
+-    title_en: "Long Shadows"
++    title: 影子合照
++    title_en: "Group Portrait in Shadow"
+     width: 2400
+@@ -35,4 +35,4 @@ works:
+   - src: /images/photography/albums/album-dc10bfa9/shenquan-7-f086f77e-270a-4702-9e19-dd8ad0a08701.webp
+-    title: 天边的五线谱
+-    title_en: "A Staff across the Sky"
++    title: 船在陆上
++    title_en: "Boat on Dry Land"
+     width: 2400
+@@ -53,4 +53,4 @@ works:
+   - src: /images/photography/albums/album-dc10bfa9/shenquan-12-cd285953-77df-46d5-8228-5e8c1ec5ce58.webp
+-    title: 橘色一排
+-    title_en: "A Row of Orange"
++    title: 一盆多少钱
++    title_en: "How Much a Bowl?"
+     width: 2400
+@@ -63,4 +63,4 @@ works:
+   - src: /images/photography/albums/album-dc10bfa9/shenquan-13-62c93936-2bf2-483c-8b59-16a9cefbcb8e.webp
+-    title: 岸上人家
+-    title_en: "Life on the Quay"
++    title: 摊后是海
++    title_en: "The Sea Behind the Stall"
+     width: 2400
+@@ -72,4 +72,4 @@ works:
+   - src: /images/photography/albums/album-dc10bfa9/shenquan-14-cb803747-3831-4278-9609-f7a7043df58a.webp
+-    title: 渔火未起
+-    title_en: "Before the Lamps"
++    title: 船比岸先亮
++    title_en: "The Boats Light Up First"
+     width: 2400
+diff --git a/source/photography/paris/index.md b/source/photography/paris/index.md
+index eb9dc26..82b2255 100644
+--- a/source/photography/paris/index.md
++++ b/source/photography/paris/index.md
+@@ -8,4 +8,4 @@ works:
+   - src: /images/photography/albums/paris/1Paris-2-f468e734-6154-4794-9589-f963376603ca.webp
+-    title: 方寸
+-    title_en: "A Small Frame"
++    title: 还没到巴黎
++    title_en: "Not Quite Paris"
+     width: 2400
+@@ -17,4 +17,4 @@ works:
+   - src: /images/photography/albums/paris/1Paris-9-12f80b51-83a7-4307-a27b-214cceb33794.webp
+-    title: 窗里的乘客
+-    title_en: "Passenger in the Glass"
++    title: 二重奏
++    title_en: "Duet"
+     width: 2400
+@@ -26,4 +26,4 @@ works:
+   - src: /images/photography/albums/paris/1Paris-13-2ef75e5f-33cd-44fe-bcf8-1af58f740c83.webp
+-    title: 夜航灯
+-    title_en: "Night Beacon"
++    title: 铁塔有售
++    title_en: "Eiffel Towers for Sale"
+     width: 1600
+@@ -35,4 +35,4 @@ works:
+   - src: /images/photography/albums/paris/1Paris-22-f122f116-22b8-4a99-b05e-8fab457cbf69.webp
+-    title: 掌心的广场
+-    title_en: "A Square in the Palm"
++    title: 从塔上看
++    title_en: "From the Tower"
+     width: 2400
+@@ -44,4 +44,4 @@ works:
+   - src: /images/photography/albums/paris/000002-2-9ddf9dab-c1e0-4ea4-955d-f9cecd750231.webp
+-    title: 天光长廊
+-    title_en: "Gallery of Light"
++    title: 展厅中央
++    title_en: "In the Middle of the Gallery"
+     width: 2400
+@@ -53,4 +53,4 @@ works:
+   - src: /images/photography/albums/paris/2Paris-2-25c2ac14-fe36-4338-8b83-d9dbb10f5269.webp
+-    title: 石上步声
+-    title_en: "Footsteps on Stone"
++    title: 大步小步
++    title_en: "Big Steps, Little Steps"
+     width: 2400
+@@ -63,4 +63,4 @@ works:
+   - src: /images/photography/albums/paris/2Paris-4-cd166af5-7e7c-4238-94c4-65c871dce056.webp
+-    title: 仰望
+-    title_en: "Looking Up"
++    title: 画外的客人
++    title_en: "Guests Outside the Frame"
+     width: 2400
+@@ -72,4 +72,4 @@ works:
+   - src: /images/photography/albums/paris/2Paris-16-09959ffa-623c-44a1-ab83-7ad43ad474ae.webp
+-    title: 街角亮了
+-    title_en: "Lights at the Corner"
++    title: 圣母院旅馆
++    title_en: "Notre Dame Hotel"
+     width: 2400
+@@ -81,4 +81,4 @@ works:
+   - src: /images/photography/albums/paris/2Paris-19-8ea203b6-eb2d-4d07-ba41-3126e6df9e57.webp
+-    title: 河岸夜色
+-    title_en: "Night on the Quay"
++    title: 圣母院
++    title_en: "Notre-Dame"
+     width: 2400
+@@ -90,4 +90,4 @@ works:
+   - src: /images/photography/albums/paris/2Paris-25-24801364-50e7-425e-b463-3e0d0c3170c9.webp
+-    title: 蓝色的邻座
+-    title_en: "Beside the Blue"
++    title: 蓝色复写纸
++    title_en: "Blue Carbon Paper"
+     width: 1600
+@@ -99,4 +99,4 @@ works:
+   - src: /images/photography/albums/paris/3Paris-2-fc286eaf-d2af-45da-9c86-4b4115351f68.webp
+-    title: 枕枝
+-    title_en: "A Pillow of Branches"
++    title: 冬眠
++    title_en: "Hibernation"
+     width: 1800
+@@ -108,4 +108,4 @@ works:
+   - src: /images/photography/albums/paris/3Paris-11-26b40fe2-dbcd-4b69-9ba3-12a06b338206.webp
+-    title: 旗帜之下
+-    title_en: "Under the Flag"
++    title: 旗下的人群
++    title_en: "The Crowd Under the Flag"
+     width: 2400
+@@ -117,4 +117,4 @@ works:
+   - src: /images/photography/albums/paris/3Paris-12-2a0695ae-775b-4974-ab5f-b07188c86c26.webp
+-    title: 隔岸看海
+-    title_en: "An Ocean Away"
++    title: 岸上的人
++    title_en: "Those on Shore"
+     width: 2400
+@@ -162,4 +162,4 @@ works:
+   - src: /images/photography/albums/paris/3Paris-28-8ad4c694-1fc1-4aff-bb0c-74d837101435.webp
+-    title: 碎金
+-    title_en: "Flecks of Gold"
++    title: 船过铁塔
++    title_en: "Passing the Eiffel Tower"
+     width: 2400
+@@ -171,4 +171,4 @@ works:
+   - src: /images/photography/albums/paris/000007-2-a0a334e1-5306-4fbc-bb00-4fdbdf418235.webp
+-    title: 冬窗
+-    title_en: "Winter Window"
++    title: 有你的一张
++    title_en: "One with You"
+     width: 2400
+@@ -189,4 +189,4 @@ works:
+   - src: /images/photography/albums/paris/000009-2-853158cf-2fba-4761-9e3b-2dc98f14f865.webp
+-    title: 花园过客
+-    title_en: "Passing the Garden"
++    title: 没你的一张
++    title_en: "One Without You"
+     width: 2400
+@@ -198,4 +198,4 @@ works:
+   - src: /images/photography/albums/paris/000009-35b63d02-4489-446d-9af4-625ef56e50c2.webp
+-    title: 高处一白
+-    title_en: "A Dash of White"
++    title: 落脚
++    title_en: "A Place to Land"
+     width: 1605
+@@ -207,4 +207,4 @@ works:
+   - src: /images/photography/albums/paris/000015-2-f81b876b-3ca9-49ac-af58-d9e325496db7.webp
+-    title: 夜的慢门
+-    title_en: "A Slow Shutter"
++    title: 圣母院，慢一拍
++    title_en: "Notre-Dame, a Beat Later"
+     width: 1605
+@@ -216,4 +216,4 @@ works:
+   - src: /images/photography/albums/paris/000016-86cc7ceb-ddff-46aa-a2a0-9608b2528bc2.webp
+-    title: 巴士底一站
+-    title_en: "Bastille"
++    title: 巴士底站的独唱
++    title_en: "Solo at Bastille"
+     width: 2400
+@@ -234,4 +234,4 @@ works:
+   - src: /images/photography/albums/paris/000028-016c5df5-98a0-4d31-b6eb-eb050cf8bffa.webp
+-    title: 短暂的行星
+-    title_en: "Brief Planets"
++    title: 一网风
++    title_en: "A Netful of Wind"
+     width: 2400
+@@ -243,4 +243,4 @@ works:
+   - src: /images/photography/albums/paris/000035-2-c5046f12-a1a3-41ea-8e44-e4c2fa5a31e3.webp
+-    title: 冬日车厢
+-    title_en: "Winter Carriage"
++    title: 返场
++    title_en: "Encore"
+     width: 2400
+@@ -252,4 +252,4 @@ works:
+   - src: /images/photography/albums/paris/000039-50dab9d0-9661-4c67-9837-0ea8086e5f8a.webp
+-    title: 街角余温
+-    title_en: "Warmth at the Corner"
++    title: 旅馆楼下
++    title_en: "Downstairs at the Hotel"
+     width: 2400
+diff --git a/source/photography/praha/index.md b/source/photography/praha/index.md
+index d69be98..0c3e6c3 100644
+--- a/source/photography/praha/index.md
++++ b/source/photography/praha/index.md
+@@ -8,4 +8,4 @@ works:
+   - src: /images/photography/albums/praha/000019-e24498f7-5a49-4f88-b13d-06240c5609d1.webp
+-    title: 石像之间
+-    title_en: "Between Statues"
++    title: 查理桥，白围巾
++    title_en: "Charles Bridge, White Scarf"
+     width: 2400
+@@ -17,4 +17,4 @@ works:
+   - src: /images/photography/albums/praha/000041-b1e56da8-f5e2-431b-ae2e-3d58ed13c6e1.webp
+-    title: 向城堡去
+-    title_en: "Toward the Castle"
++    title: 查理桥，白头发
++    title_en: "Charles Bridge, White Hair"
+     width: 2400
+@@ -26,4 +26,4 @@ works:
+   - src: /images/photography/albums/praha/000042-cee6dba0-d181-4262-b160-95aa9999b08c.webp
+-    title: 桥外薄暮
+-    title_en: "Dusk beyond the Bridge"
++    title: 一格黄昏
++    title_en: "A Frame of Dusk"
+     width: 2400
+@@ -35,4 +35,4 @@ works:
+   - src: /images/photography/albums/praha/PRAHA-3-f71165d7-ce2d-4322-b3a9-36b4f16a5b19.webp
+-    title: 一线车灯
+-    title_en: "A Ribbon of Headlights"
++    title: 临街的两桌
++    title_en: "Two Tables by the Street"
+     width: 2400
+@@ -44,4 +44,4 @@ works:
+   - src: /images/photography/albums/praha/PRAHA-8-20aeb778-9663-4cf4-a020-57c2143861c8.webp
+-    title: 触窗
+-    title_en: "Fingertips on Glass"
++    title: 下一班
++    title_en: "The Next One"
+     width: 2400
+@@ -53,4 +53,4 @@ works:
+   - src: /images/photography/albums/praha/PRAHA-12-b9a095d6-dd29-455d-8cc7-a61251724471.webp
+-    title: 入地
+-    title_en: "Below Ground"
++    title: 十九点二十五分
++    title_en: "7:25 p.m."
+     width: 2400
+@@ -71,4 +71,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD2-1-2-b85292af-2382-4003-aeda-fa3c0291fc3b.webp
+-    title: 长桥入暮
+-    title_en: "Bridge at Dusk"
++    title: 橙色外套
++    title_en: "The Orange Coat"
+     width: 2400
+@@ -89,4 +89,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD2-1-7-f068a1bf-3525-4979-91be-2f2e00c10998.webp
+-    title: 城堡亮灯时
+-    title_en: "When the Castle Lights Up"
++    title: 二路电车
++    title_en: "Tram No. 2"
+     width: 1600
+@@ -98,4 +98,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD2-1-8-58cf39d2-d371-4414-85c1-aa9557417c82.webp
+-    title: 夜行人
+-    title_en: "Night Walkers"
++    title: 左一，右二
++    title_en: "One on the Left, Two on the Right"
+     width: 2400
+@@ -125,4 +125,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD2-1-15-7e5a83e4-03fe-4693-97c1-5145cb05a072.webp
+-    title: 尖塔与桥
+-    title_en: "Spires and Stone"
++    title: 塔尖以上
++    title_en: "Above the Spires"
+     width: 1600
+@@ -134,4 +134,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD2-1-16-6e3da6f5-3e2e-4108-a3ad-c96ebf78b1c5.webp
+-    title: 水上停顿
+-    title_en: "A Pause on the Water"
++    title: 一字排开
++    title_en: "All in a Row"
+     width: 2400
+@@ -143,4 +143,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD2-1-17-088e7c24-c433-4e24-b1b4-ae0028b64520.webp
+-    title: 石头的目送
+-    title_en: "A Farewell in Stone"
++    title: 横穿查理桥
++    title_en: "Against the Flow"
+     width: 2400
+@@ -152,4 +152,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD2-1-18-912b714c-1b63-4bc9-adf3-2973e00829b8.webp
+-    title: 雪上留言
+-    title_en: "A Note in Snow"
++    title: 雪一化，猫就走了
++    title_en: "Until the Snow Melts"
+     width: 1600
+@@ -170,4 +170,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD2-1-23-d98cd75d-9f25-484c-a14a-d74c6f53892b.webp
+-    title: 蓝调庭院
+-    title_en: "Courtyard at Blue Hour"
++    title: 换岗
++    title_en: "Changing the Guard"
+     width: 1600
+@@ -179,4 +179,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD2-1-e2472bfd-bf44-48ad-b651-d28f844851a2.webp
+-    title: 石壁流金
+-    title_en: "Gold on Stone"
++    title: 教堂前的残雪
++    title_en: "Snow Left in the Square"
+     width: 2400
+@@ -197,4 +197,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD3-31-eac94e8a-db4f-4415-9f6f-ba278d153750.webp
+-    title: 蓝色夜灯
+-    title_en: "A Blue Nightlight"
++    title: 卡夫卡和路人
++    title_en: "Kafka and a Passer-by"
+     width: 1600
+@@ -206,4 +206,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD3-40-7a486ada-645b-426e-a8f8-f3974d946691.webp
+-    title: 临窗座
+-    title_en: "Window Seat"
++    title: 两节车厢之间
++    title_en: "Between Carriages"
+     width: 1800
+@@ -215,4 +215,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD3-43-0f09c565-3103-4e19-9b0a-8833e073a75e.webp
+-    title: 向下的河
+-    title_en: "A River Descending"
++    title: 上去左转
++    title_en: "Left at the Top"
+     width: 2400
+@@ -224,4 +224,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD3-44-98a79acf-9b75-4176-bfee-add54a23fd69.webp
+-    title: 红白列车
+-    title_en: "Red and White"
++    title: 一号站台
++    title_en: "Platform One"
+     width: 2400
+@@ -234,4 +234,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD3-46-e75c2197-8669-4e78-8b2c-f7be13202b45.webp
+-    title: 双塔之间
+-    title_en: "Between the Spires"
++    title: 二十二路电车
++    title_en: "Tram No. 22"
+     width: 2400
+@@ -252,4 +252,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD3-62-49fae23a-4075-48d2-aa05-430c4b4c4f22.webp
+-    title: 隔座
+-    title_en: "Across the Aisle"
++    title: 各读各的
++    title_en: "Each to Their Own"
+     width: 2400
+@@ -261,4 +261,4 @@ works:
+   - src: /images/photography/albums/praha/prahaD3-63-56d50db8-69a6-4593-b82e-c7249e71f796.webp
+-    title: 夜的岔口
+-    title_en: "Where the Rails Divide"
++    title: 出站
++    title_en: "Leaving the Station"
+     width: 2400
+diff --git a/source/photography/qinggan/index.md b/source/photography/qinggan/index.md
+index 931620c..bcbdedf 100644
+--- a/source/photography/qinggan/index.md
++++ b/source/photography/qinggan/index.md
+@@ -33,4 +33,4 @@ works:
+     height: 1066
+-  - title: 柏树山垭口上
+-    title_en: Rearview mirror
++  - title: 垭口自画像
++    title_en: "Self-Portrait at the Pass"
+     src: /2026/06/06/eight-thousand-miles/eight-thousand-miles-20260606-8.jpg
+@@ -44,3 +44,3 @@ works:
+   - title: 光棱塔
+-    title_en: Solar tower
++    title_en: "Prism Tower"
+     src: /2026/06/04/polaroid-636-northwest/polaroid-636-northwest-20260604-3.jpg
+@@ -54,3 +54,3 @@ works:
+   - title: 茶摊
+-    title_en: Riverside teahouse
++    title_en: "Riverside Tea Stall"
+     src: /2026/06/06/eight-thousand-miles/eight-thousand-miles-20260607-22.jpg

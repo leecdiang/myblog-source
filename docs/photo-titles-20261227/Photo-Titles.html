@@ -1,0 +1,1195 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https://leecdiang.com https://raw.githubusercontent.com; connect-src https://leecdiang.com https://raw.githubusercontent.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>摄影题名 · Chengzhan Li</title><style>:root{--paper:#fbfaf7;--ink:#1c2524;--line:#d6d8d3;--muted:#5f6865;--green:#236553;--wash:#e3ede6;--type:Georgia,"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif}
+@media(prefers-color-scheme:dark){:root{--paper:#1a1d1c;--ink:#f6f2e9;--line:#444a47;--muted:#b3b9b5;--green:#97cfbc;--wash:#283d34}}
+*{box-sizing:border-box}body,p,h1,h2,h3{margin:0}body{color:var(--ink);background:var(--paper);font:15px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}button,a,input,select{font:inherit;color:inherit;border:0;border-radius:0;background:none;text-decoration:none;padding:0}button,a,select{cursor:pointer;touch-action:manipulation}button:hover,a:hover,select:hover{color:var(--green)}:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+[hidden],body:not(.active) .js,dialog:not([open]){display:none!important}.page{width:min(90%,1330px);margin:auto}.top,footer,.intro,h2,.bar,.filters,.end,.cap-top,.cap,.viewer-head,.numbers,.choices{display:flex;align-items:center;gap:14px}.top,footer,.intro,.bar,.cap-top,.viewer-head{justify-content:space-between}.top,footer{font-size:12.5px;letter-spacing:.05em;color:var(--muted)}.top{padding:24px 0 0}.signature{color:var(--ink);font:italic 20px/1.3 Georgia,serif;letter-spacing:-.025em}
+.intro{align-items:flex-end;padding:32px 0 27px}h1,h2,h3,.new{font-family:var(--type);font-weight:500}h1{font-size:clamp(44px,4.6vw,70px);line-height:1.12;letter-spacing:.09em}.intro p{font-size:13px;text-align:right;line-height:1.8;color:var(--muted)}
+.bar{border-top:1px solid var(--ink);border-bottom:1px solid var(--line);background:var(--paper);position:sticky;z-index:2;top:0;padding:11px 0;font-size:14px}.filters{gap:22px}.filters select{background:var(--paper);max-width:170px;min-width:0;padding:6px 0;overflow:hidden;text-overflow:ellipsis}#query{width:145px;padding-left:20px;border-left:1px solid var(--line);line-height:1.8}#query::placeholder{color:var(--muted)}.end{gap:21px}#result{font-size:13px;color:var(--muted)}#export,#save{color:var(--paper);background:var(--ink);padding:7px 17px;border-radius:3px;font-size:13px}#export:hover,#save:hover{background:var(--green)}#off,.under{color:var(--green);text-decoration:underline;text-underline-offset:4px}#off{letter-spacing:.01em;font-size:13px;min-height:28px}#off:disabled{opacity:.7;cursor:wait}#hint{font-size:12.5px;color:var(--muted);margin:12px 0 0}
+section{margin:60px 0 84px}section:first-child{margin-top:34px}h2{gap:17px;font-size:clamp(23px,2vw,30px);line-height:1.45;margin:0 0 22px}h2 em{font:italic 24px Georgia;color:var(--green)}h2 small{font:13px/1.5 sans-serif;color:var(--muted);margin-left:auto;white-space:nowrap;order:2}h2:after{content:"";height:1px;background:var(--line);order:1;flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(25px,3vw,54px);row-gap:48px}.picture{width:100%;height: min(18.66vw,282px);display:block;cursor:zoom-in}.picture img{width:100%;height:100%;object-fit:contain;display:block}.picture:hover img{opacity:.94}.caption{padding-top:15px;overflow-wrap:anywhere}.cap-top,.cap{text-align:left;gap:10px;align-items:baseline}.number{font:italic 15px Georgia,serif;color:var(--muted);min-width:18px}.new{font-size:clamp(20px,1.65vw,25px);letter-spacing:.015em;line-height:1.45}.flag{white-space:nowrap;color:var(--green);font-size:11.5px;flex-shrink:0}.english,#en{font:italic 17px/1.4 Georgia,serif;color:var(--green);overflow-wrap:anywhere}.english{margin:2px 0 0 28px}.old,#was{font-size:12.5px;color:var(--muted);line-height:1.6}.old{margin-top:12px}.note{font-size:14px;line-height:1.85;margin-top:7px;text-wrap:pretty}#none{margin:15vh auto 30vh;text-align:center;color:var(--muted)}#clear,#pair{color:var(--green);border-bottom:1px solid var(--green)}footer{border-top:1px solid var(--line);padding:24px 0 48px}
+body:has(dialog[open]){overflow:hidden}dialog{border:0;padding:0;position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;overflow:auto;background:var(--paper);color:var(--ink);overscroll-behavior:contain}dialog::backdrop{background:var(--paper)}.viewer-head{height:66px;position:sticky;top:0;z-index:1;padding:0 3vw;background:var(--paper);border-bottom:1px solid var(--line);font-size:14px}.viewer-head button{min-height:40px;min-width:40px}#where{flex:1}.numbers{font:14px Georgia;font-variant-numeric:tabular-nums;margin-right:3vw}.numbers button{font:23px sans-serif}.spread{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,26vw,410px);gap:5vw;align-items:center;min-height:calc(100% - 66px);padding:3vw 4vw}.plate{display:grid;place-items:center}.plate img{width:100%;height:calc(100vh - 68px - 6vw);height:calc(100dvh - 68px - 6vw);object-fit:contain;min-width:0}.copy{max-width:490px;width:100%;place-self:center;overflow-wrap:anywhere}.eyebrow{color:var(--muted);font-size:12px;letter-spacing:.12em;margin-bottom:9px}h3{font-size:clamp(30px,2.7vw,46px);line-height:1.35}#en{font-size:21px;margin:6px 0 22px}#was{font-size:14px}#why{font:18px/1.9 var(--type);margin:26px 0 14px}#pair{font-size:13px;max-width:100%;margin-bottom:5px}.decisions{margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}.choices{gap:8px}.choices button{flex:1;font-size:14px;padding:9px 4px;border:1px solid var(--line);border-radius:3px}.choices button[aria-pressed=true]{background:var(--wash);color:var(--green);border-color:var(--green)}#write label{display:flex;gap:15px;align-items:center;white-space:nowrap;margin:12px 0;color:var(--muted);font-size:13px}#write input{font-size:16px;border-bottom:1px solid var(--line);padding:5px;flex:1;min-width:0;color:var(--ink)}#selection{font-size:13px;color:var(--muted);margin-top:12px}
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.picture{height:29vw}.filters{gap:14px}#albums{max-width:137px}.end{gap:10px}#query{width:117px;padding-left:13px}.spread{grid-template-columns:minmax(0,1fr) 290px;gap:3vw}}
+@media(max-width:780px){.bar{flex-wrap:wrap;gap:8px}.filters{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px 20px}.filters select,#albums{width:100%;max-width:none;font-size:15px}#query{border:0;padding:0;width:100%;font-size:16px}.end{position:absolute;bottom:9px;right:0}#export{padding:6px 10px}.bar{padding:6px 0 10px}.intro{display:block;padding-top:25px;padding-bottom:20px}.intro p{text-align:left;margin-top:15px}.top{font-size:11px}.signature{font-size:17px}.viewer-head{height:auto;min-height:55px;gap:8px;font-size:12px;padding:6px 4vw}#where{line-height:1.35}.numbers{gap:2px;white-space:nowrap;margin:0}#close{white-space:nowrap}.spread{display:block;padding:20px 5vw 48px}.plate img{height:auto;max-height:51dvh}.copy{margin:24px auto 0;display:block}.decisions{margin-top:20px;padding-top:15px}#why{margin-top:14px;font-size:17px}#en{margin:4px 0 14px;font-size:18px}.eyebrow{margin-bottom:5px}footer .signature{display:none}}
+@media(max-width:610px){.grid{grid-template-columns:minmax(0,1fr);gap:38px}.picture{height:auto;min-height:80px}.picture img{height:auto;max-height:65vh}.new{font-size:24px}section{margin:38px 0 55px}h2{gap:12px;margin-bottom:13px;font-size:22px}section:first-child{margin-top:27px}.top{padding-top:18px}.old{margin-top:8px}.note{margin-top:4px}.caption{padding-top:11px}.intro p{font-size:13px}#hint{font-size:12px}.sel select{font-size:15px}}
+@media print{.bar,#hint,dialog,footer a,#off{display:none!important}.page{width:100%}.grid{grid-template-columns:1fr 1fr;gap:20px}article{break-inside:avoid}.picture{height:44mm}.note{font-size:10pt}h2{break-after:avoid}section{margin:25px 0}.new{font-size:14pt}}</style></head>
+<body><div class="page">
+<header>
+<div class="top"><span class="signature">Chengzhan Li</span><button class="js" id="off" title="把全部预览图存入独立的 HTML 文件。个人选稿需另行导出。">保存离线版 ↓</button></div>
+<div class="intro"><h1>摄影题名</h1><p>九册，共 125 幅。中文拟改 98 幅，沿用 27 幅。<br>英文拟改 93 幅，补题 10 幅。</p></div>
+</header>
+<div class="bar js"><div class="filters"><select id="albums" aria-label="按相册查看"><option value="">全部九册</option><option value="album-d92d90ef">01　清名桥街道所见 (6)</option><option value="26-10">02　北平 26.10 (9)</option><option value="album-ac0b5f7d">03　淘金沟重装穿越阿尼玛东 (8)</option><option value="qinggan">04　青甘 (5)</option><option value="album-dc10bfa9">05　神泉港 (8)</option><option value="album-a22e3c4b">06　北回归线-南澳 (7)</option><option value="album-8a16b5dd">07　格鲁吉亚 (25)</option><option value="praha">08　Praha (29)</option><option value="paris">09　Paris (28)</option></select>
+<select id="mode" aria-label="按题名筛选"><option value="">全部作品</option><option value="picks">选读 20 幅</option><option value="different">中文改题</option><option value="same">中文沿用</option><option value="mine">我的改动</option></select>
+<input id="query" type="search" placeholder="找一张照片" aria-label="搜索原题、拟题和画面细节"></div>
+<div class="end"><span id="result" aria-live="polite">125 幅</span><button id="export">导出选稿</button></div></div>
+<aside id="hint" class="js">点照片看大图、选用原题或自行改名。个人改动只保留到关页或刷新前，请单独导出选稿。</aside>
+<main><section data-album="album-d92d90ef"><h2><em>01</em><span>清名桥街道所见</span><small>6 幅</small></h2><div class="grid"><article id="p1" data-id="1" data-state="same" data-feature="1">
+ <button class="picture" aria-label="选题，清名桥街道所见第 1 幅，天上盆景" data-open="1"><img loading="eager" decoding="async" src="https://leecdiang.com/assets/photos/b11aa212bcaf35b7-960.webp" alt="天上盆景"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="1"><span class="number">01</span><span class="new">天上盆景</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Bonsai Overhead</div>
+ <div class="old">原题　天上盆景</div>
+ <p class="note">衣物上下晾了两层，正中间是一排修剪得极仔细的树。</p>
+ </div></article>
+<article id="p2" data-id="2" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，清名桥街道所见第 2 幅，限高两米" data-open="2"><img loading="eager" decoding="async" src="https://leecdiang.com/assets/photos/be4b1c31df000726-960.webp" alt="限高两米"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="2"><span class="number">02</span><span class="new">限高两米</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Clearance, Two Metres</div>
+ <div class="old">原题　桥的两端 · <span lang="en">Across the Bridge</span></div>
+ <p class="note">桥上一个人摆好姿势，另一个人举起手机。限高杆恰好给她们搭了个相框。</p>
+ </div></article>
+<article id="p3" data-id="3" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，清名桥街道所见第 3 幅，看船" data-open="3"><img loading="eager" decoding="async" src="https://leecdiang.com/assets/photos/1ae4f37274ad13c1-960.webp" alt="看船"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="3"><span class="number">03</span><span class="new">看船</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Watching the Boats</div>
+ <div class="old">原题　水乡</div>
+ <p class="note">桥栏几乎和孩子的肩一样高。往下一看，船顶刚刚露出来。</p>
+ </div></article>
+<article id="p4" data-id="4" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，清名桥街道所见第 4 幅，楼下打烊了" data-open="4"><img loading="eager" decoding="async" src="https://leecdiang.com/assets/photos/59f23a08eae94b19-960.webp" alt="楼下打烊了"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="4"><span class="number">04</span><span class="new">楼下打烊了</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Closed Downstairs</div>
+ <div class="old">原题　明暗交界 · <span lang="en">At the Edge of Shade</span></div>
+ <p class="note">楼下卷帘门已经落了，几张脸从左下角升上来。</p>
+ </div></article>
+<article id="p5" data-id="5" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，清名桥街道所见第 5 幅，围挡那边" data-open="5"><img loading="eager" decoding="async" src="https://leecdiang.com/assets/photos/d6b0be377b2d7748-960.webp" alt="围挡那边"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="5"><span class="number">05</span><span class="new">围挡那边</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Beyond the Fence</div>
+ <div class="old">原题　吊臂划过蓝天 · <span lang="en">Cranes across the Blue</span></div>
+ <p class="note">塔吊在半空碰头，下面是一道齐整的绿。</p>
+ </div></article>
+<article id="p6" data-id="6" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，清名桥街道所见第 6 幅，沿着围挡走" data-open="6"><img loading="eager" decoding="async" src="https://leecdiang.com/assets/photos/016c09a4e8ec40d2-960.webp" alt="沿着围挡走"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="6"><span class="number">06</span><span class="new">沿着围挡走</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Along the Fence</div>
+ <div class="old">原题　弯进树荫 · <span lang="en">A Turn into Shade</span></div>
+ <p class="note">上一张横在眼前的绿色，到这张拐了个弯。</p>
+ </div></article></div></section>
+<section data-album="26-10"><h2><em>02</em><span>北平 26.10</span><small>9 幅</small></h2><div class="grid"><article id="p7" data-id="7" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，北平 26.10第 1 幅，雍和宫的红" data-open="7"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/451cd2e9d4b1f279-960.webp" alt="雍和宫的红"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="7"><span class="number">01</span><span class="new">雍和宫的红</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Red at the Lama Temple</div>
+ <div class="old">原题　雍和宫01</div>
+ <p class="note">从柱子到屋檐，再到几个游人的衣服，红色一路连了起来。</p>
+ </div></article>
+<article id="p8" data-id="8" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，北平 26.10第 2 幅，游园" data-open="8"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/6ea3adaa5f75b130-960.webp" alt="游园"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="8"><span class="number">02</span><span class="new">游园</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">A Day in the Gardens</div>
+ <div class="old">原题　颐和园 01</div>
+ <p class="note">桥上走着一长队人。近处这几位已经停下来拍照了。</p>
+ </div></article>
+<article id="p9" data-id="9" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，北平 26.10第 3 幅，昆明湖上" data-open="9"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/86fc8091cbe1d131-960.webp" alt="昆明湖上"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="9"><span class="number">03</span><span class="new">昆明湖上</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">On Kunming Lake</div>
+ <div class="old">原题　颐和园 02</div>
+ <p class="note">左下角只留半条船，越往湖心，船就越小。</p>
+ </div></article>
+<article id="p10" data-id="10" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，北平 26.10第 4 幅，树隙" data-open="10"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/5b0f8dfce7bd2ed9-960.webp" alt="树隙"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="10"><span class="number">04</span><span class="new">树隙</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Through the Trees</div>
+ <div class="old">原题　颐和园 03</div>
+ <p class="note">近处枝叶很重，远处的桥淡得只剩一排小孔。</p>
+ </div></article>
+<article id="p11" data-id="11" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，北平 26.10第 5 幅，借景" data-open="11"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/b142edc78152d3f6-960.webp" alt="借景"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="11"><span class="number">05</span><span class="new">借景</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Borrowed Scenery</div>
+ <div class="old">原题　颐和园 04</div>
+ <p class="note">门框借来一整面湖，门口却挤满了看湖的人。</p>
+ </div></article>
+<article id="p12" data-id="12" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，北平 26.10第 6 幅，簪花和鸭舌帽" data-open="12"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/d23c14af91f723c9-960.webp" alt="簪花和鸭舌帽"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="12"><span class="number">06</span><span class="new">簪花和鸭舌帽</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Flowers and a Baseball Cap</div>
+ <div class="old">原题　颐和园 05</div>
+ <p class="note">几位游人发髻上别着花，右边闯进来一顶鸭舌帽。</p>
+ </div></article>
+<article id="p13" data-id="13" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，北平 26.10第 7 幅，桥顶" data-open="13"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/1501e2ceff2c6d8d-960.webp" alt="桥顶"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="13"><span class="number">07</span><span class="new">桥顶</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">At the Top of the Bridge</div>
+ <div class="old">原题　颐和园 06</div>
+ <p class="note">那个人再向前走一步，就要开始下坡了。</p>
+ </div></article>
+<article id="p14" data-id="14" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，北平 26.10第 8 幅，往 C、D 口" data-open="14"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/baeff61e2c56ee2a-960.webp" alt="往 C、D 口"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="14"><span class="number">08</span><span class="new">往 C、D 口</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">To Exits C and D</div>
+ <div class="old">原题　地铁</div>
+ <p class="note">柱子和灯带一路排到尽头，指路牌上的箭头也笔直朝前。</p>
+ </div></article>
+<article id="p15" data-id="15" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，北平 26.10第 9 幅，南如意门外" data-open="15"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/e31ae1185976bbf8-960.webp" alt="南如意门外"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="15"><span class="number">09</span><span class="new">南如意门外</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Outside the South Ruyi Gate</div>
+ <div class="old">原题　南如意门外 · <span lang="en">South Ruyi Gate</span></div>
+ <p class="note">围墙外，泳帽、毛巾、穿着外套聊天的人挤在一块儿。留下这个“外”字。</p>
+ </div></article></div></section>
+<section data-album="album-ac0b5f7d"><h2><em>03</em><span>淘金沟重装穿越阿尼玛东</span><small>8 幅</small></h2><div class="grid"><article id="p16" data-id="16" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，淘金沟重装穿越阿尼玛东第 1 幅，喘口气" data-open="16"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/cd611b801ae1fc29-960.webp" alt="喘口气"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="16"><span class="number">01</span><span class="new">喘口气</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Catching Our Breath</div>
+ <div class="old">原题　雪线小憩 · <span lang="en">A Rest at the Snow Line</span></div>
+ <p class="note">包还背在身上，身后的防潮垫比头顶还高。</p>
+ </div></article>
+<article id="p17" data-id="17" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，淘金沟重装穿越阿尼玛东第 2 幅，低云" data-open="17"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/14723a8f9490c320-960.webp" alt="低云"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="17"><span class="number">02</span><span class="new">低云</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Low Cloud</div>
+ <div class="old">原题　低云 · <span lang="en">Low Cloud</span></div>
+ <p class="note">云沿着坡面落下来，正压在独自行走的人上方。</p>
+ </div></article>
+<article id="p18" data-id="18" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，淘金沟重装穿越阿尼玛东第 3 幅，到此一游" data-open="18"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/af9c6b284b1191c9-960.webp" alt="到此一游"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="18"><span class="number">03</span><span class="new">到此一游</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">I Was Here</div>
+ <div class="old">原题　坐在云里 · <span lang="en">Seated in White</span></div>
+ <p class="note">人坐好了，对着镜头笑。背后本该入镜的风景白茫茫一片。</p>
+ </div></article>
+<article id="p19" data-id="19" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，淘金沟重装穿越阿尼玛东第 4 幅，跟着那点绿" data-open="19"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/2e2eb526818ffb38-960.webp" alt="跟着那点绿"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="19"><span class="number">04</span><span class="new">跟着那点绿</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Follow the Green</div>
+ <div class="old">原题　雾中两点 · <span lang="en">Two Specks in Fog</span></div>
+ <p class="note">前面的人快消失了，还认得出背包上的那点绿。</p>
+ </div></article>
+<article id="p20" data-id="20" data-state="same" data-feature="1">
+ <button class="picture" aria-label="选题，淘金沟重装穿越阿尼玛东第 5 幅，针脚" data-open="20"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/4b1d6ba991be084f-960.webp" alt="针脚"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="20"><span class="number">05</span><span class="new">针脚</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Stitches</div>
+ <div class="old">原题　针脚 · <span lang="en">Stitches</span></div>
+ <p class="note">人已经淡到快看不清，脚印一针一针地往前走。</p>
+ </div></article>
+<article id="p21" data-id="21" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，淘金沟重装穿越阿尼玛东第 6 幅，营地" data-open="21"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/0f16e113baeadb73-960.webp" alt="营地"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="21"><span class="number">06</span><span class="new">营地</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Camp</div>
+ <div class="old">原题　雪山脚下 · <span lang="en">Below the Summit</span></div>
+ <p class="note">帐篷前立着登山杖，杖上还搭着手套。</p>
+ </div></article>
+<article id="p22" data-id="22" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，淘金沟重装穿越阿尼玛东第 7 幅，等水开" data-open="22"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/236f37fcb77fef9a-960.webp" alt="等水开"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="22"><span class="number">07</span><span class="new">等水开</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Waiting for the Water to Boil</div>
+ <div class="old">原题　草地小灶 · <span lang="en">A Stove in the Grass</span></div>
+ <p class="note">一人拿着一袋吃的，炉子上那只小锅还在冒热气。</p>
+ </div></article>
+<article id="p23" data-id="23" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，淘金沟重装穿越阿尼玛东第 8 幅，各走一行" data-open="23"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/a9e4600e80294592-960.webp" alt="各走一行"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="23"><span class="number">08</span><span class="new">各走一行</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Separate Tracks</div>
+ <div class="old">原题　两人入谷 · <span lang="en">Two into the Valley</span></div>
+ <p class="note">雪坡很宽，两个人各踩出一条路。</p>
+ </div></article></div></section>
+<section data-album="qinggan"><h2><em>04</em><span>青甘</span><small>5 幅</small></h2><div class="grid"><article id="p24" data-id="24" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，青甘第 1 幅，塔尔寺" data-open="24"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/ffc2cfe171146ad0-960.webp" alt="塔尔寺"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="24"><span class="number">01</span><span class="new">塔尔寺</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Kumbum Monastery</div>
+ <div class="old">原题　塔尔寺 · <span lang="en">Kumbum Monastery</span></div>
+ <p class="note">开花的树和一列白塔之间，留给了走过院子的人。</p>
+ </div></article>
+<article id="p25" data-id="25" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，青甘第 2 幅，柏树山" data-open="25"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/16703e3455f0170b-960.webp" alt="柏树山"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="25"><span class="number">02</span><span class="new">柏树山</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Baishu Mountain</div>
+ <div class="old">原题　柏树山 · <span lang="en">Baishu Mountain</span></div>
+ <p class="note">眼前有道铁丝网，再往后，山一层淡过一层。</p>
+ </div></article>
+<article id="p26" data-id="26" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，青甘第 3 幅，垭口自画像" data-open="26"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/4e90475d7a600e33-960.webp" alt="垭口自画像"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="26"><span class="number">03</span><span class="new">垭口自画像</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Self-Portrait at the Pass</div>
+ <div class="old">原题　柏树山垭口上 · <span lang="en">Rearview mirror</span></div>
+ <p class="note">相机挡住了脸，蓝表带、车窗和弯弯曲曲的山路倒是很清楚。</p>
+ </div></article>
+<article id="p27" data-id="27" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，青甘第 4 幅，光棱塔" data-open="27"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/eadc0f34842d18d8-960.webp" alt="光棱塔"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="27"><span class="number">04</span><span class="new">光棱塔</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Prism Tower</div>
+ <div class="old">原题　光棱塔 · <span lang="en">Solar tower</span></div>
+ <p class="note">塔尖在相纸上亮成一个十字。沿用《八千里路》里给它起的外号。</p>
+ </div></article>
+<article id="p28" data-id="28" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，青甘第 5 幅，茶摊" data-open="28"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/50daf7a6b27b141c-960.webp" alt="茶摊"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="28"><span class="number">05</span><span class="new">茶摊</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Riverside Tea Stall</div>
+ <div class="old">原题　茶摊 · <span lang="en">Riverside teahouse</span></div>
+ <p class="note">棚子外面是黄河，棚子里是三种看河的姿势。</p>
+ </div></article></div></section>
+<section data-album="album-dc10bfa9"><h2><em>05</em><span>神泉港</span><small>8 幅</small></h2><div class="grid"><article id="p29" data-id="29" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，神泉港第 1 幅，靠海一侧" data-open="29"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/c2673a6ec8ab6e11-960.webp" alt="靠海一侧"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="29"><span class="number">01</span><span class="new">靠海一侧</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Seaward Side</div>
+ <div class="old">原题　窗外有海 · <span lang="en">Beyond the Glass</span></div>
+ <p class="note">先看见座椅的白头套，再看见透过车窗的海。</p>
+ </div></article>
+<article id="p30" data-id="30" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，神泉港第 2 幅，堆场" data-open="30"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/c011d7a27f7b6599-960.webp" alt="堆场"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="30"><span class="number">02</span><span class="new">堆场</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">The Yard</div>
+ <div class="old">原题　堆场 · <span lang="en">The Yard</span></div>
+ <p class="note">两辆橙色叉车各停在入口一边。</p>
+ </div></article>
+<article id="p31" data-id="31" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，神泉港第 3 幅，影子合照" data-open="31"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/f19a31b70b39155a-960.webp" alt="影子合照"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="31"><span class="number">03</span><span class="new">影子合照</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Group Portrait in Shadow</div>
+ <div class="old">原题　长影 · <span lang="en">Long Shadows</span></div>
+ <p class="note">路对面停满了车。这边的空地上，两个长长的影子并排站着。</p>
+ </div></article>
+<article id="p32" data-id="32" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，神泉港第 4 幅，船在陆上" data-open="32"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/50c871cf6bb3aa56-960.webp" alt="船在陆上"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="32"><span class="number">04</span><span class="new">船在陆上</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Boat on Dry Land</div>
+ <div class="old">原题　天边的五线谱 · <span lang="en">A Staff across the Sky</span></div>
+ <p class="note">电线下面，盖着蓝布的船停在路灯旁边。</p>
+ </div></article>
+<article id="p33" data-id="33" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，神泉港第 5 幅，棚下" data-open="33"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/65d8eb6cdf721452-960.webp" alt="棚下"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="33"><span class="number">05</span><span class="new">棚下</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Under the Awning</div>
+ <div class="old">原题　棚下 · <span lang="en">Under the Awning</span></div>
+ <p class="note">棚子压得低，几栋窄窄的楼从后面探出来。</p>
+ </div></article>
+<article id="p34" data-id="34" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，神泉港第 6 幅，一盆多少钱" data-open="34"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/eee6d51e8793ebd6-960.webp" alt="一盆多少钱"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="34"><span class="number">06</span><span class="new">一盆多少钱</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">How Much a Bowl?</div>
+ <div class="old">原题　橘色一排 · <span lang="en">A Row of Orange</span></div>
+ <p class="note">虾、鱼、贝分开摆，橘红色的盆顺着黄线排过去。</p>
+ </div></article>
+<article id="p35" data-id="35" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，神泉港第 7 幅，摊后是海" data-open="35"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/699469fa97aef6d3-960.webp" alt="摊后是海"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="35"><span class="number">07</span><span class="new">摊后是海</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">The Sea Behind the Stall</div>
+ <div class="old">原题　岸上人家 · <span lang="en">Life on the Quay</span></div>
+ <p class="note">视线越过水桶、泡沫箱和蹲着的人，就到了停船的地方。</p>
+ </div></article>
+<article id="p36" data-id="36" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，神泉港第 8 幅，船比岸先亮" data-open="36"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/c1f9448c675df198-960.webp" alt="船比岸先亮"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="36"><span class="number">08</span><span class="new">船比岸先亮</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">The Boats Light Up First</div>
+ <div class="old">原题　渔火未起 · <span lang="en">Before the Lamps</span></div>
+ <p class="note">船舱的白灯已经在水里晃了，岸上一排楼还灰着。</p>
+ </div></article></div></section>
+<section data-album="album-a22e3c4b"><h2><em>06</em><span>北回归线-南澳</span><small>7 幅</small></h2><div class="grid"><article id="p37" data-id="37" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，北回归线-南澳第 1 幅，我给你拍" data-open="37"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/9c7f6dd40b58ee4c-960.webp" alt="我给你拍"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="37"><span class="number">01</span><span class="new">我给你拍</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Your Turn to Pose</div>
+ <div class="old">原题　塔下的倒影 · <span lang="en">Reflections at the Tower</span></div>
+ <p class="note">穿粉衣服的小女孩举起手机，大人站在台阶前的空地上，朝她挥手。</p>
+ </div></article>
+<article id="p38" data-id="38" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，北回归线-南澳第 2 幅，卖沙铲的人" data-open="38"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/a15f6adc45e577ef-960.webp" alt="卖沙铲的人"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="38"><span class="number">02</span><span class="new">卖沙铲的人</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Sand Shovels for Sale</div>
+ <div class="old">原题　海边小摊 · <span lang="en">Seaside Toys</span></div>
+ <p class="note">两摊彩色的小铲子像两道矮栅栏，中间留着一条去海边的路。</p>
+ </div></article>
+<article id="p39" data-id="39" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，北回归线-南澳第 3 幅，停车场" data-open="39"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/2892fcdcf65a2d17-960.webp" alt="停车场"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="39"><span class="number">03</span><span class="new">停车场</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Parking Lot</div>
+ <div class="old">原题　泊岸 · <span lang="en">Beached</span></div>
+ <p class="note">摩托艇都长了轮子，整整齐齐停在沙上。</p>
+ </div></article>
+<article id="p40" data-id="40" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，北回归线-南澳第 4 幅，穿着棉衣看海" data-open="40"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/728d519454de10dc-960.webp" alt="穿着棉衣看海"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="40"><span class="number">04</span><span class="new">穿着棉衣看海</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Winter Coats on the Beach</div>
+ <div class="old">原题　逐浪 · <span lang="en">Chasing Waves</span></div>
+ <p class="note">从眼前裹着外套的小孩往远处看，人群顺着海岸拐了个大弯。</p>
+ </div></article>
+<article id="p41" data-id="41" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，北回归线-南澳第 5 幅，候船室" data-open="41"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/803937ae571d1ef6-960.webp" alt="候船室"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="41"><span class="number">05</span><span class="new">候船室</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Waiting Room</div>
+ <div class="old">原题　空椅等潮 · <span lang="en">Waiting for the Tide</span></div>
+ <p class="note">有人坐塑料椅，有人坐拖车架。往前再走几步就是浪。</p>
+ </div></article>
+<article id="p42" data-id="42" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，北回归线-南澳第 6 幅，小红桶" data-open="42"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/562a57d216833b66-960.webp" alt="小红桶"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="42"><span class="number">06</span><span class="new">小红桶</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">The Red Pail</div>
+ <div class="old">原题　两点红 · <span lang="en">Two Reds</span></div>
+ <p class="note">近处翻倒的小桶、岸边的摩托艇和水里的背心，三处红色一处比一处远。</p>
+ </div></article>
+<article id="p43" data-id="43" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，北回归线-南澳第 7 幅，涉水" data-open="43"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/8556ff3c3711346a-960.webp" alt="涉水"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="43"><span class="number">07</span><span class="new">涉水</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Wading</div>
+ <div class="old">原题　涉水 · <span lang="en">Ankle Deep</span></div>
+ <p class="note">上一张里穿红背心的人留在了水里，身边空了下来。</p>
+ </div></article></div></section>
+<section data-album="album-8a16b5dd"><h2><em>07</em><span>格鲁吉亚</span><small>25 幅</small></h2><div class="grid"><article id="p44" data-id="44" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 1 幅，一街树荫" data-open="44"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/6e2a2efc665301e1-960.webp" alt="一街树荫"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="44"><span class="number">01</span><span class="new">一街树荫</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">A Street in Shade</div>
+ <div class="old">原题　一街树荫 · <span lang="en">A Street in Shade</span></div>
+ <p class="note">树影落在一辆蓝车上，铺过马路，一直连到等车的人脚边。</p>
+ </div></article>
+<article id="p45" data-id="45" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 2 幅，借光" data-open="45"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/fa95072596cd3b4e-960.webp" alt="借光"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="45"><span class="number">02</span><span class="new">借光</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">By Candlelight</div>
+ <div class="old">原题　烛芯 · <span lang="en">The Wick</span></div>
+ <p class="note">手里的纸页和低下来的脸，凑在同一支蜡烛跟前。</p>
+ </div></article>
+<article id="p46" data-id="46" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 3 幅，粉红色的倒影" data-open="46"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/53b21722a3079291-960.webp" alt="粉红色的倒影"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="46"><span class="number">03</span><span class="new">粉红色的倒影</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">A Reflection in Pink</div>
+ <div class="old">原题　光的棋盘 · <span lang="en">Squares of Light</span></div>
+ <p class="note">黑白方砖上那一抹粉红，来自远处刚好站在光里的一个人。</p>
+ </div></article>
+<article id="p47" data-id="47" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 4 幅，桥头的骑手" data-open="47"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/6504062fbfbc3fc6-960.webp" alt="桥头的骑手"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="47"><span class="number">04</span><span class="new">桥头的骑手</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">The Horseman by the Bridge</div>
+ <div class="old">原题　过桥的人 · <span lang="en">Crossing the Bridge</span></div>
+ <p class="note">桥边的人停下来说话，对岸的骑手一直举着手。</p>
+ </div></article>
+<article id="p48" data-id="48" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 5 幅，观景台" data-open="48"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/76f3a3198bfc25d6-960.webp" alt="观景台"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="48"><span class="number">05</span><span class="new">观景台</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">The Overlook</div>
+ <div class="old">原题　城在山上 · <span lang="en">The City Unfolds</span></div>
+ <p class="note">城被河湾分成两半。右边的路灯和游人交代了看城的位置。</p>
+ </div></article>
+<article id="p49" data-id="49" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 6 幅，乘凉" data-open="49"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/d6cb1d063db2f608-960.webp" alt="乘凉"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="49"><span class="number">06</span><span class="new">乘凉</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">In the Shade</div>
+ <div class="old">原题　路的那边 · <span lang="en">Across the Road</span></div>
+ <p class="note">路那边两小片树荫，刚好够两辆车并排躲进去。</p>
+ </div></article>
+<article id="p50" data-id="50" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，格鲁吉亚第 7 幅，马力" data-open="50"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/5c08567a6614c9d6-960.webp" alt="马力"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="50"><span class="number">07</span><span class="new">马力</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Horsepower</div>
+ <div class="old">原题　一匹马的午后 · <span lang="en">Grazing</span></div>
+ <p class="note">顺着越野车扬起来的尘土往后找，还有一个骑马的人。</p>
+ </div></article>
+<article id="p51" data-id="51" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，格鲁吉亚第 8 幅，同一阵风" data-open="51"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/152155a83e9c5115-960.webp" alt="同一阵风"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="51"><span class="number">08</span><span class="new">同一阵风</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">The Same Wind</div>
+ <div class="old">原题　失重 · <span lang="en">Weightless</span></div>
+ <p class="note">山脊上那面旗和山谷上空的橘色伞翼，把风的样子画了两遍。</p>
+ </div></article>
+<article id="p52" data-id="52" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 9 幅，圣像旁" data-open="52"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/a30954412848d4db-960.webp" alt="圣像旁"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="52"><span class="number">09</span><span class="new">圣像旁</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Beside the Icon</div>
+ <div class="old">原题　金箔与火 · <span lang="en">Gold Leaf and Flame</span></div>
+ <p class="note">金色占了右半幅。暗处还有一个人弯下身子，手挨着烛火。</p>
+ </div></article>
+<article id="p53" data-id="53" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 10 幅，十字架右边" data-open="53"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/c6b06ecc57b4c403-960.webp" alt="十字架右边"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="53"><span class="number">10</span><span class="new">十字架右边</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">To the Right of the Cross</div>
+ <div class="old">原题　临谷独坐 · <span lang="en">A Seat above the Valley</span></div>
+ <p class="note">顺着地上那截黑栏杆往右看，另一头有个人扶着它。</p>
+ </div></article>
+<article id="p54" data-id="54" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 11 幅，两条路" data-open="54"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/d12d860584cd8740-960.webp" alt="两条路"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="54"><span class="number">11</span><span class="new">两条路</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Two Paths</div>
+ <div class="old">原题　银线 · <span lang="en">A Thread of Silver</span></div>
+ <p class="note">左边一道细亮的溪水，右边一条山径，都往山里去。</p>
+ </div></article>
+<article id="p55" data-id="55" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 12 幅，山景房" data-open="55"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/b2f91ac1d167660b-960.webp" alt="山景房"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="55"><span class="number">12</span><span class="new">山景房</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Room with a View</div>
+ <div class="old">原题　一窗雪 · <span lang="en">A Windowful of Snow</span></div>
+ <p class="note">窗框很黑，从屋顶往上数了几层山，最远那座还顶着雪。</p>
+ </div></article>
+<article id="p56" data-id="56" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 13 幅，单车道" data-open="56"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/ffb3d5ef7c372808-960.webp" alt="单车道"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="56"><span class="number">13</span><span class="new">单车道</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Single Track</div>
+ <div class="old">原题　山路入镜 · <span lang="en">Road through Glass</span></div>
+ <p class="note">车头占了画面的下沿，前面的路看起来也只比它宽一点。</p>
+ </div></article>
+<article id="p57" data-id="57" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 14 幅，接下来步行" data-open="57"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/3f115d6843df8268-960.webp" alt="接下来步行"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="57"><span class="number">14</span><span class="new">接下来步行</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">On Foot from Here</div>
+ <div class="old">原题　草径尽头 · <span lang="en">Where the Path Ends</span></div>
+ <p class="note">上一张还露着引擎盖，这一张，眼前只剩一个背包和两道车辙。</p>
+ </div></article>
+<article id="p58" data-id="58" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 15 幅，站稳了" data-open="58"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/b0ac2a5fced76266-960.webp" alt="站稳了"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="58"><span class="number">15</span><span class="new">站稳了</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Hold Still</div>
+ <div class="old">原题　水声近了 · <span lang="en">Nearer the Falls</span></div>
+ <p class="note">一个人在溪水中间找落脚的地方，另一个人已经举起了手机。</p>
+ </div></article>
+<article id="p59" data-id="59" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 16 幅，前车" data-open="59"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/c4f341621243ecdd-960.webp" alt="前车"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="59"><span class="number">16</span><span class="new">前车</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">The Car Ahead</div>
+ <div class="old">原题　薄暮入谷 · <span lang="en">Dusk in the Pass</span></div>
+ <p class="note">快到转弯的地方有一团尘土，前面那辆车只剩一个小白点。</p>
+ </div></article>
+<article id="p60" data-id="60" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 17 幅，碎花裙" data-open="60"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/94b10ac437d1f4b3-960.webp" alt="碎花裙"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="60"><span class="number">17</span><span class="new">碎花裙</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">The Floral Skirt</div>
+ <div class="old">原题　裙摆与岩壁 · <span lang="en">Hem and Cliff</span></div>
+ <p class="note">整片深绿色里，浅粉色的裙子一直垂到脚边的石头上。</p>
+ </div></article>
+<article id="p61" data-id="61" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，格鲁吉亚第 18 幅，背过身去的那一位" data-open="61"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/07fddd38e5c98ba6-960.webp" alt="背过身去的那一位"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="61"><span class="number">18</span><span class="new">背过身去的那一位</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">The One Facing Away</div>
+ <div class="old">原题　拱门之内 · <span lang="en">Under the Arch</span></div>
+ <p class="note">一排圣像都朝着我们，正中间那个人朝着光。</p>
+ </div></article>
+<article id="p62" data-id="62" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 19 幅，借过" data-open="62"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/deda50cff1722049-960.webp" alt="借过"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="62"><span class="number">19</span><span class="new">借过</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Passing Through</div>
+ <div class="old">原题　借过 · <span lang="en">Passing Through</span></div>
+ <p class="note">两辆车让出的空当里，一个人推着一车白色的袋子过街。</p>
+ </div></article>
+<article id="p63" data-id="63" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 20 幅，右下角的两个人" data-open="63"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/f6f80543bb3a1f58-960.webp" alt="右下角的两个人"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="63"><span class="number">20</span><span class="new">右下角的两个人</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Two in the Lower Right</div>
+ <div class="old">原题　绿顶 · <span lang="en">The Green Roof</span></div>
+ <p class="note">看完草地那头的教堂，再往回看。画面边沿还有两个人紧挨着。</p>
+ </div></article>
+<article id="p64" data-id="64" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 21 幅，红毯" data-open="64"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/7d4827818e58f6cf-960.webp" alt="红毯"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="64"><span class="number">21</span><span class="new">红毯</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">The Red Carpet</div>
+ <div class="old">原题　一柱之隔 · <span lang="en">A Pillar Apart</span></div>
+ <p class="note">红袍子垂下来，地上一条同样的红，一直通到画外。</p>
+ </div></article>
+<article id="p65" data-id="65" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 22 幅，163 号和 164 号" data-open="65"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/9d0c0f9dbff07142-960.webp" alt="163 号和 164 号"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="65"><span class="number">22</span><span class="new">163 号和 164 号</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Stalls 163 and 164</div>
+ <div class="old">原题　市集的骨架 · <span lang="en">Ribs of the Market</span></div>
+ <p class="note">西红柿和茄子摆在一块儿。顺着柜台往下看，才发现分了两个号。</p>
+ </div></article>
+<article id="p66" data-id="66" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 23 幅，奶酪大厅" data-open="66"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/0b4192d2c79201ab-960.webp" alt="奶酪大厅"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="66"><span class="number">23</span><span class="new">奶酪大厅</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">The Cheese Hall</div>
+ <div class="old">原题　长廊向光 · <span lang="en">Aisle of Light</span></div>
+ <p class="note">顶棚拱得像个大车站，底下的玻璃柜上摞满一轮轮奶酪。</p>
+ </div></article>
+<article id="p67" data-id="67" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 24 幅，仰望" data-open="67"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/ac7bad45ad37b49a-960.webp" alt="仰望"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="67"><span class="number">24</span><span class="new">仰望</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Looking Up</div>
+ <div class="old">原题　高窗之下 · <span lang="en">Under High Windows</span></div>
+ <p class="note">近处的人抬起眼睛，身后另一个人正对着圣像。</p>
+ </div></article>
+<article id="p68" data-id="68" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，格鲁吉亚第 25 幅，门外白昼" data-open="68"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/fb8dc3be2940d3c3-960.webp" alt="门外白昼"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="68"><span class="number">25</span><span class="new">门外白昼</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Daylight at the Door</div>
+ <div class="old">原题　门外白昼 · <span lang="en">Daylight at the Door</span></div>
+ <p class="note">门外白得看不见街道。门里还有一件白裙子，一小簇烛光。</p>
+ </div></article></div></section>
+<section data-album="praha"><h2><em>08</em><span>Praha</span><small>29 幅</small></h2><div class="grid"><article id="p69" data-id="69" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 1 幅，查理桥，白围巾" data-open="69"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/6cd9ed127d73a408-960.webp" alt="查理桥，白围巾"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="69"><span class="number">01</span><span class="new">查理桥，白围巾</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Charles Bridge, White Scarf</div>
+ <div class="old">原题　石像之间 · <span lang="en">Between Statues</span></div>
+ <p class="note">迎面走过来的那个人已经有些虚了，脖子上那一圈白倒很清楚。</p>
+ </div></article>
+<article id="p70" data-id="70" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 2 幅，查理桥，白头发" data-open="70"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/e01b824998db15fb-960.webp" alt="查理桥，白头发"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="70"><span class="number">02</span><span class="new">查理桥，白头发</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Charles Bridge, White Hair</div>
+ <div class="old">原题　向城堡去 · <span lang="en">Toward the Castle</span></div>
+ <p class="note">桥面和衣服都暗下来，白发的老人正迎着镜头走来。</p>
+ </div></article>
+<article id="p71" data-id="71" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 3 幅，一格黄昏" data-open="71"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/38a64e50ae5d42fd-960.webp" alt="一格黄昏"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="71"><span class="number">03</span><span class="new">一格黄昏</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">A Frame of Dusk</div>
+ <div class="old">原题　桥外薄暮 · <span lang="en">Dusk beyond the Bridge</span></div>
+ <p class="note">上下两道黑边夹着一截河面，桥上刚好驶过一辆电车。</p>
+ </div></article>
+<article id="p72" data-id="72" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 4 幅，临街的两桌" data-open="72"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/f8c6c0e6a1ee91fc-960.webp" alt="临街的两桌"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="72"><span class="number">04</span><span class="new">临街的两桌</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Two Tables by the Street</div>
+ <div class="old">原题　一线车灯 · <span lang="en">A Ribbon of Headlights</span></div>
+ <p class="note">隔街望过去，两扇窗里各有一桌客人，窗外的人还牵着狗。</p>
+ </div></article>
+<article id="p73" data-id="73" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，Praha第 5 幅，下一班" data-open="73"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/ddc865e2a741b41e-960.webp" alt="下一班"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="73"><span class="number">05</span><span class="new">下一班</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">The Next One</div>
+ <div class="old">原题　触窗 · <span lang="en">Fingertips on Glass</span></div>
+ <p class="note">袖口裹得严严实实，只露出一根手指沿着时刻表找。</p>
+ </div></article>
+<article id="p74" data-id="74" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，Praha第 6 幅，十九点二十五分" data-open="74"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/48e39a74c85a4696-960.webp" alt="十九点二十五分"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="74"><span class="number">06</span><span class="new">十九点二十五分</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">7:25 p.m.</div>
+ <div class="old">原题　入地 · <span lang="en">Below Ground</span></div>
+ <p class="note">上一张在查时间。这一张，地铁口的红字给出了此刻的时分。</p>
+ </div></article>
+<article id="p75" data-id="75" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 7 幅，夜过石塔" data-open="75"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/d45d792a17c6c584-960.webp" alt="夜过石塔"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="75"><span class="number">07</span><span class="new">夜过石塔</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Past the Tower at Night</div>
+ <div class="old">原题　夜过石塔 · <span lang="en">Past the Tower at Night</span></div>
+ <p class="note">塔门下的灯照着石头。斑马线上，车灯照出一个人影。</p>
+ </div></article>
+<article id="p76" data-id="76" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 8 幅，橙色外套" data-open="76"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/c9625a8e61cedb3c-960.webp" alt="橙色外套"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="76"><span class="number">08</span><span class="new">橙色外套</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">The Orange Coat</div>
+ <div class="old">原题　长桥入暮 · <span lang="en">Bridge at Dusk</span></div>
+ <p class="note">从很宽的桥面上找一个人，最先找到的是正中的橙色。</p>
+ </div></article>
+<article id="p77" data-id="77" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 9 幅，隔水人家" data-open="77"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/7e2f9fd4a72ac520-960.webp" alt="隔水人家"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="77"><span class="number">09</span><span class="new">隔水人家</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Across the River</div>
+ <div class="old">原题　隔水人家 · <span lang="en">Across the River</span></div>
+ <p class="note">岸边的两栋房子在水里又长了一截，桥身从它们旁边横过去。</p>
+ </div></article>
+<article id="p78" data-id="78" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 10 幅，二路电车" data-open="78"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/fbcd28967544b721-960.webp" alt="二路电车"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="78"><span class="number">10</span><span class="new">二路电车</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Tram No. 2</div>
+ <div class="old">原题　城堡亮灯时 · <span lang="en">When the Castle Lights Up</span></div>
+ <p class="note">城堡下方有两盏迎面而来的车灯，车头上那个小小的 2 也亮着。</p>
+ </div></article>
+<article id="p79" data-id="79" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，Praha第 11 幅，左一，右二" data-open="79"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/5059714164eb8b8c-960.webp" alt="左一，右二"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="79"><span class="number">11</span><span class="new">左一，右二</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">One on the Left, Two on the Right</div>
+ <div class="old">原题　夜行人 · <span lang="en">Night Walkers</span></div>
+ <p class="note">两侧的石像，左边一位，右边两位。桥上最近的行人也这样走。</p>
+ </div></article>
+<article id="p80" data-id="80" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 12 幅，雨后电车" data-open="80"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/121755b07668f433-960.webp" alt="雨后电车"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="80"><span class="number">12</span><span class="new">雨后电车</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Tram after Rain</div>
+ <div class="old">原题　雨后电车 · <span lang="en">Tram after Rain</span></div>
+ <p class="note">一辆车已经拖出一排虚影，另一辆还清清楚楚。路面反着灯光。</p>
+ </div></article>
+<article id="p81" data-id="81" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 13 幅，覆雪的红瓦" data-open="81"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/72a5a4c5ef5f04a0-960.webp" alt="覆雪的红瓦"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="81"><span class="number">13</span><span class="new">覆雪的红瓦</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Snow on Red Tiles</div>
+ <div class="old">原题　覆雪的红瓦 · <span lang="en">Snow on Red Tiles</span></div>
+ <p class="note">雪只够在瓦沟间描出白线，屋顶的红色还透得出来。</p>
+ </div></article>
+<article id="p82" data-id="82" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 14 幅，塔尖以上" data-open="82"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/da9b42a4cadc9b75-960.webp" alt="塔尖以上"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="82"><span class="number">14</span><span class="new">塔尖以上</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Above the Spires</div>
+ <div class="old">原题　尖塔与桥 · <span lang="en">Spires and Stone</span></div>
+ <p class="note">从桥拱往上看，尖顶上方零零散散地飞着一群鸟。</p>
+ </div></article>
+<article id="p83" data-id="83" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 15 幅，一字排开" data-open="83"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/d29359bb48cda59a-960.webp" alt="一字排开"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="83"><span class="number">15</span><span class="new">一字排开</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">All in a Row</div>
+ <div class="old">原题　水上停顿 · <span lang="en">A Pause on the Water</span></div>
+ <p class="note">水上只有这么窄的一条落脚处。有几只还在扑翅膀。</p>
+ </div></article>
+<article id="p84" data-id="84" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 16 幅，横穿查理桥" data-open="84"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/961202ef58337b57-960.webp" alt="横穿查理桥"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="84"><span class="number">16</span><span class="new">横穿查理桥</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Against the Flow</div>
+ <div class="old">原题　石头的目送 · <span lang="en">A Farewell in Stone</span></div>
+ <p class="note">大部分人都顺着桥走，右边这个人偏偏横着跑了过去。</p>
+ </div></article>
+<article id="p85" data-id="85" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，Praha第 17 幅，雪一化，猫就走了" data-open="85"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/e67dd4a44ec62be1-960.webp" alt="雪一化，猫就走了"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="85"><span class="number">17</span><span class="new">雪一化，猫就走了</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Until the Snow Melts</div>
+ <div class="old">原题　雪上留言 · <span lang="en">A Note in Snow</span></div>
+ <p class="note">车盖上只剩薄薄一层雪，猫的胡子却还一根不少。</p>
+ </div></article>
+<article id="p86" data-id="86" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 18 幅，书井" data-open="86"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/310a5ee60842a3c3-960.webp" alt="书井"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="86"><span class="number">18</span><span class="new">书井</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">A Well of Books</div>
+ <div class="old">原题　书井 · <span lang="en">A Well of Books</span></div>
+ <p class="note">书脊一圈一圈垒到天花板，队伍最前面那个人正探头往里看。</p>
+ </div></article>
+<article id="p87" data-id="87" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 19 幅，换岗" data-open="87"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/87d51694a1eb5411-960.webp" alt="换岗"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="87"><span class="number">19</span><span class="new">换岗</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Changing the Guard</div>
+ <div class="old">原题　蓝调庭院 · <span lang="en">Courtyard at Blue Hour</span></div>
+ <p class="note">门两边的岗亭里各站着一个人，门洞里又走出一队来。</p>
+ </div></article>
+<article id="p88" data-id="88" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 20 幅，教堂前的残雪" data-open="88"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/0a1ceb72811b5b09-960.webp" alt="教堂前的残雪"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="88"><span class="number">20</span><span class="new">教堂前的残雪</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Snow Left in the Square</div>
+ <div class="old">原题　石壁流金 · <span lang="en">Gold on Stone</span></div>
+ <p class="note">金色的墙高得装不下，脚下那堆还没化的雪却小得几乎看不见。</p>
+ </div></article>
+<article id="p89" data-id="89" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 21 幅，另一岸" data-open="89"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/b0753ff9e6cf1585-960.webp" alt="另一岸"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="89"><span class="number">21</span><span class="new">另一岸</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">The Other Bank</div>
+ <div class="old">原题　另一岸 · <span lang="en">The Other Bank</span></div>
+ <p class="note">天和水之间，整座城只占了窄窄一条。</p>
+ </div></article>
+<article id="p90" data-id="90" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 22 幅，卡夫卡和路人" data-open="90"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/10bc7c288c394469-960.webp" alt="卡夫卡和路人"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="90"><span class="number">22</span><span class="new">卡夫卡和路人</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Kafka and a Passer-by</div>
+ <div class="old">原题　蓝色夜灯 · <span lang="en">A Blue Nightlight</span></div>
+ <p class="note">蓝色的巨型头像下，一个裹着围巾的人刚好走到正中。</p>
+ </div></article>
+<article id="p91" data-id="91" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 23 幅，两节车厢之间" data-open="91"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/5ec1dbbf6dd5b596-960.webp" alt="两节车厢之间"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="91"><span class="number">23</span><span class="new">两节车厢之间</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Between Carriages</div>
+ <div class="old">原题　临窗座 · <span lang="en">Window Seat</span></div>
+ <p class="note">上下两片车顶留出一道缝，露出一个后脑勺和一双靴子。</p>
+ </div></article>
+<article id="p92" data-id="92" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 24 幅，上去左转" data-open="92"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/68b9285be8fd20ea-960.webp" alt="上去左转"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="92"><span class="number">24</span><span class="new">上去左转</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Left at the Top</div>
+ <div class="old">原题　向下的河 · <span lang="en">A River Descending</span></div>
+ <p class="note">扶梯快到顶了，指示牌朝左，前面那个人也把脸转了过去。</p>
+ </div></article>
+<article id="p93" data-id="93" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 25 幅，一号站台" data-open="93"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/02a135fe860f53c9-960.webp" alt="一号站台"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="93"><span class="number">25</span><span class="new">一号站台</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Platform One</div>
+ <div class="old">原题　红白列车 · <span lang="en">Red and White</span></div>
+ <p class="note">车窗里有个人正朝外看。站台上的人靠着标了数字的黑柱子。</p>
+ </div></article>
+<article id="p94" data-id="94" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 26 幅，二十二路电车" data-open="94"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/2b0653d13f9fd505-960.webp" alt="二十二路电车"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="94"><span class="number">26</span><span class="new">二十二路电车</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Tram No. 22</div>
+ <div class="old">原题　双塔之间 · <span lang="en">Between the Spires</span></div>
+ <p class="note">前面是二路，这里是二十二路。两座尖塔旁，车顶的菱形也很清楚。</p>
+ </div></article>
+<article id="p95" data-id="95" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 27 幅，过轨" data-open="95"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/85bffe507bfc387b-960.webp" alt="过轨"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="95"><span class="number">27</span><span class="new">过轨</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Crossing the Tracks</div>
+ <div class="old">原题　过轨 · <span lang="en">Crossing the Tracks</span></div>
+ <p class="note">有人在两排广告灯箱中间横穿铁轨，电车的尾灯还看得见。</p>
+ </div></article>
+<article id="p96" data-id="96" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 28 幅，各读各的" data-open="96"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/7eded8d78a6a67d3-960.webp" alt="各读各的"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="96"><span class="number">28</span><span class="new">各读各的</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Each to Their Own</div>
+ <div class="old">原题　隔座 · <span lang="en">Across the Aisle</span></div>
+ <p class="note">左边读书，右边看手机。两个人连跷起的腿都是对称的。</p>
+ </div></article>
+<article id="p97" data-id="97" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Praha第 29 幅，出站" data-open="97"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/1bafdfe2867df3d8-960.webp" alt="出站"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="97"><span class="number">29</span><span class="new">出站</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Leaving the Station</div>
+ <div class="old">原题　夜的岔口 · <span lang="en">Where the Rails Divide</span></div>
+ <p class="note">灯火最密的地方在远处，正中一列车沿着发亮的弯轨开过来。</p>
+ </div></article></div></section>
+<section data-album="paris"><h2><em>09</em><span>Paris</span><small>28 幅</small></h2><div class="grid"><article id="p98" data-id="98" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 1 幅，还没到巴黎" data-open="98"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/1932c85d038c3adf-960.webp" alt="还没到巴黎"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="98"><span class="number">01</span><span class="new">还没到巴黎</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Not Quite Paris</div>
+ <div class="old">原题　方寸 · <span lang="en">A Small Frame</span></div>
+ <p class="note">巴黎这一册，从一片掠过车窗的田野开始。</p>
+ </div></article>
+<article id="p99" data-id="99" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，Paris第 2 幅，二重奏" data-open="99"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/9d61333454e61c9f-960.webp" alt="二重奏"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="99"><span class="number">02</span><span class="new">二重奏</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Duet</div>
+ <div class="old">原题　窗里的乘客 · <span lang="en">Passenger in the Glass</span></div>
+ <p class="note">吹奏的人看向镜头，右边玻璃里的那个人也在吹。</p>
+ </div></article>
+<article id="p100" data-id="100" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，Paris第 3 幅，铁塔有售" data-open="100"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/6aafbc329200776b-960.webp" alt="铁塔有售"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="100"><span class="number">03</span><span class="new">铁塔有售</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Eiffel Towers for Sale</div>
+ <div class="old">原题　夜航灯 · <span lang="en">Night Beacon</span></div>
+ <p class="note">顺着塔顶的光一路往下看，脚边一块布上，还有好几座亮着灯的小铁塔。</p>
+ </div></article>
+<article id="p101" data-id="101" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 4 幅，从塔上看" data-open="101"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/e03c8440c39a4ca3-960.webp" alt="从塔上看"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="101"><span class="number">04</span><span class="new">从塔上看</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">From the Tower</div>
+ <div class="old">原题　掌心的广场 · <span lang="en">A Square in the Palm</span></div>
+ <p class="note">接着上一幅，把视线掉过来。人变小了，广场两翼伸到画面外面去。</p>
+ </div></article>
+<article id="p102" data-id="102" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 5 幅，展厅中央" data-open="102"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/64f4f17050c7e82a-960.webp" alt="展厅中央"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="102"><span class="number">05</span><span class="new">展厅中央</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">In the Middle of the Gallery</div>
+ <div class="old">原题　天光长廊 · <span lang="en">Gallery of Light</span></div>
+ <p class="note">高高的画挂满了四周，人却都聚在正中间的长椅旁。</p>
+ </div></article>
+<article id="p103" data-id="103" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 6 幅，大步小步" data-open="103"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/370a0934ee5e6222-960.webp" alt="大步小步"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="103"><span class="number">06</span><span class="new">大步小步</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Big Steps, Little Steps</div>
+ <div class="old">原题　石上步声 · <span lang="en">Footsteps on Stone</span></div>
+ <p class="note">广场那么大，凑在一块儿的两个人，小的只到大的腰间。</p>
+ </div></article>
+<article id="p104" data-id="104" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 7 幅，画外的客人" data-open="104"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/e84498b29b9351b4-960.webp" alt="画外的客人"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="104"><span class="number">07</span><span class="new">画外的客人</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Guests Outside the Frame</div>
+ <div class="old">原题　仰望 · <span lang="en">Looking Up</span></div>
+ <p class="note">画里的人围桌而坐，画外的人站着看。</p>
+ </div></article>
+<article id="p105" data-id="105" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 8 幅，圣母院旅馆" data-open="105"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/df431b68bdbdf0cc-960.webp" alt="圣母院旅馆"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="105"><span class="number">08</span><span class="new">圣母院旅馆</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Notre Dame Hotel</div>
+ <div class="old">原题　街角亮了 · <span lang="en">Lights at the Corner</span></div>
+ <p class="note">斑马线正对着街角的旅馆，楼上一行蓝字先把下一张的地名说了出来。</p>
+ </div></article>
+<article id="p106" data-id="106" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 9 幅，圣母院" data-open="106"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/901c453cb9f199d5-960.webp" alt="圣母院"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="106"><span class="number">09</span><span class="new">圣母院</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Notre-Dame</div>
+ <div class="old">原题　河岸夜色 · <span lang="en">Night on the Quay</span></div>
+ <p class="note">这次看见了两座钟楼。路边的两个人靠得很近，在看同一部手机。</p>
+ </div></article>
+<article id="p107" data-id="107" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，Paris第 10 幅，蓝色复写纸" data-open="107"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/a15b900cb036c960-960.webp" alt="蓝色复写纸"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="107"><span class="number">10</span><span class="new">蓝色复写纸</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Blue Carbon Paper</div>
+ <div class="old">原题　蓝色的邻座 · <span lang="en">Beside the Blue</span></div>
+ <p class="note">右边两个人面对面，左边那块蓝又把这场谈话抄了一遍。</p>
+ </div></article>
+<article id="p108" data-id="108" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 11 幅，冬眠" data-open="108"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/7dc11fcb6e9d2e26-960.webp" alt="冬眠"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="108"><span class="number">11</span><span class="new">冬眠</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Hibernation</div>
+ <div class="old">原题　枕枝 · <span lang="en">A Pillow of Branches</span></div>
+ <p class="note">那层布连脚尖都裹上了，绳子一绕，里面的卧姿反倒更清楚。</p>
+ </div></article>
+<article id="p109" data-id="109" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 12 幅，旗下的人群" data-open="109"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/e4f832a10a615d0e-960.webp" alt="旗下的人群"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="109"><span class="number">12</span><span class="new">旗下的人群</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">The Crowd Under the Flag</div>
+ <div class="old">原题　旗帜之下 · <span lang="en">Under the Flag</span></div>
+ <p class="note">画里的旗举得很高，画外的人头已经挨到了画框下沿。</p>
+ </div></article>
+<article id="p110" data-id="110" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 13 幅，岸上的人" data-open="110"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/407aac17b7d84514-960.webp" alt="岸上的人"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="110"><span class="number">13</span><span class="new">岸上的人</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Those on Shore</div>
+ <div class="old">原题　隔岸看海 · <span lang="en">An Ocean Away</span></div>
+ <p class="note">木筏上的人伸长了手，画框下面还有一排坐着的观众。</p>
+ </div></article>
+<article id="p111" data-id="111" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 14 幅，她的观众" data-open="111"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/d5e624d2df60c375-960.webp" alt="她的观众"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="111"><span class="number">14</span><span class="new">她的观众</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Her Audience</div>
+ <div class="old">原题　她的观众 · <span lang="en">Her Audience</span></div>
+ <p class="note">她居中坐着，观众大都背对镜头，只有几块手机屏幕亮得扎眼。</p>
+ </div></article>
+<article id="p112" data-id="112" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 15 幅，背后的盛宴" data-open="112"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/fa33729c9fbe1d4d-960.webp" alt="背后的盛宴"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="112"><span class="number">15</span><span class="new">背后的盛宴</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">The Feast Behind Us</div>
+ <div class="old">原题　背后的盛宴 · <span lang="en">The Feast Behind Us</span></div>
+ <p class="note">上一张看见后脑勺，这一张转过来，全是脸。婚宴就在他们身后。</p>
+ </div></article>
+<article id="p113" data-id="113" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 16 幅，逆风" data-open="113"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/03d110dfa325e150-960.webp" alt="逆风"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="113"><span class="number">16</span><span class="new">逆风</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">Into the Wind</div>
+ <div class="old">原题　逆风 · <span lang="en">Into the Wind</span></div>
+ <p class="note">翅膀向后，衣褶贴着身体。看台阶上走动的人，更能看出她站得多稳。</p>
+ </div></article>
+<article id="p114" data-id="114" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 17 幅，桥灯初上" data-open="114"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/3a87abc7cb35502e-960.webp" alt="桥灯初上"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="114"><span class="number">17</span><span class="new">桥灯初上</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">The First Bridge Lights</div>
+ <div class="old">原题　桥灯初上 · <span lang="en">The First Bridge Lights</span></div>
+ <p class="note">天还亮着，桥墩下面已经一处一处泛起了黄光。</p>
+ </div></article>
+<article id="p115" data-id="115" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 18 幅，船过铁塔" data-open="115"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/a513fc97d157b846-960.webp" alt="船过铁塔"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="115"><span class="number">18</span><span class="new">船过铁塔</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Passing the Eiffel Tower</div>
+ <div class="old">原题　碎金 · <span lang="en">Flecks of Gold</span></div>
+ <p class="note">窗里窗外好几部手机同时举了起来，塔刚好落在两道窗框之间。</p>
+ </div></article>
+<article id="p116" data-id="116" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，Paris第 19 幅，有你的一张" data-open="116"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/6c03609da01194bb-960.webp" alt="有你的一张"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="116"><span class="number">19</span><span class="new">有你的一张</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">One with You</div>
+ <div class="old">原题　冬窗 · <span lang="en">Winter Window</span></div>
+ <p class="note">喷泉前面有一排空椅子，你穿一件浅色大衣，刚好站在中间。</p>
+ </div></article>
+<article id="p117" data-id="117" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 20 幅，借火" data-open="117"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/3ff8118585777555-960.webp" alt="借火"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="117"><span class="number">20</span><span class="new">借火</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">A Borrowed Flame</div>
+ <div class="old">原题　借火 · <span lang="en">A Borrowed Flame</span></div>
+ <p class="note">几个人俯下身来，脸被底下这一圈小小的火照得发亮。</p>
+ </div></article>
+<article id="p118" data-id="118" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，Paris第 21 幅，没你的一张" data-open="118"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/326b25c836a6ffe6-960.webp" alt="没你的一张"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="118"><span class="number">21</span><span class="new">没你的一张</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">One Without You</div>
+ <div class="old">原题　花园过客 · <span lang="en">Passing the Garden</span></div>
+ <p class="note">同一个水池，同一排绿椅子。原来站人的地方，露出了一截池沿。</p>
+ </div></article>
+<article id="p119" data-id="119" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 22 幅，落脚" data-open="119"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/bf20caf62538674a-960.webp" alt="落脚"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="119"><span class="number">22</span><span class="new">落脚</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">A Place to Land</div>
+ <div class="old">原题　高处一白 · <span lang="en">A Dash of White</span></div>
+ <p class="note">两盏灯都斜着，白鸟站在更高的那一盏上。</p>
+ </div></article>
+<article id="p120" data-id="120" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 23 幅，圣母院，慢一拍" data-open="120"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/c36c84ed833ebad3-960.webp" alt="圣母院，慢一拍"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="120"><span class="number">23</span><span class="new">圣母院，慢一拍</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Notre-Dame, a Beat Later</div>
+ <div class="old">原题　夜的慢门 · <span lang="en">A Slow Shutter</span></div>
+ <p class="note">又是那两座钟楼和身后的吊车。街上的人这回都成了拖长的影子。</p>
+ </div></article>
+<article id="p121" data-id="121" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 24 幅，巴士底站的独唱" data-open="121"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/549aa0afae446d0e-960.webp" alt="巴士底站的独唱"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="121"><span class="number">24</span><span class="new">巴士底站的独唱</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Solo at Bastille</div>
+ <div class="old">原题　巴士底一站 · <span lang="en">Bastille</span></div>
+ <p class="note">站名下面，一个人对着话筒仰起脸，旁边一排红椅子都空着。</p>
+ </div></article>
+<article id="p122" data-id="122" data-state="same" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 25 幅，池边" data-open="122"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/af3ac7fa18c7cec6-960.webp" alt="池边"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="122"><span class="number">25</span><span class="new">池边</span></button><span class="flag">沿用</span></div>
+ <div class="english" lang="en">By the Pond</div>
+ <div class="old">原题　池边 · <span lang="en">By the Pond</span></div>
+ <p class="note">看《睡莲》的人沿着长椅坐下，恰好就坐到了池边。</p>
+ </div></article>
+<article id="p123" data-id="123" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 26 幅，一网风" data-open="123"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/2a6e66d4a99480d2-960.webp" alt="一网风"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="123"><span class="number">26</span><span class="new">一网风</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">A Netful of Wind</div>
+ <div class="old">原题　短暂的行星 · <span lang="en">Brief Planets</span></div>
+ <p class="note">两根长竿撑开一张网，漏出去的全是泡泡。</p>
+ </div></article>
+<article id="p124" data-id="124" data-state="different" data-feature="1">
+ <button class="picture" aria-label="选题，Paris第 27 幅，返场" data-open="124"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/e8144e9d56b6f76c-960.webp" alt="返场"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="124"><span class="number">27</span><span class="new">返场</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Encore</div>
+ <div class="old">原题　冬日车厢 · <span lang="en">Winter Carriage</span></div>
+ <p class="note">又见到第二幅里的浅色毛线帽。这次粉色口风琴垂下来，手上换成了话筒。</p>
+ </div></article>
+<article id="p125" data-id="125" data-state="different" data-feature="0">
+ <button class="picture" aria-label="选题，Paris第 28 幅，旅馆楼下" data-open="125"><img loading="lazy" decoding="async" src="https://leecdiang.com/assets/photos/2ff9396675036979-960.webp" alt="旅馆楼下"></button>
+ <div class="caption">
+ <div class="cap-top"><button class="cap" data-open="125"><span class="number">28</span><span class="new">旅馆楼下</span></button><span class="flag"></span></div>
+ <div class="english" lang="en">Downstairs at the Hotel</div>
+ <div class="old">原题　街角余温 · <span lang="en">Warmth at the Corner</span></div>
+ <p class="note">回到第八张的街角，蓝色店招几乎退出了画面，楼下的灯还亮着。</p>
+ </div></article></div></section></main>
+<div id="none" hidden>没有符合条件的照片。<button id="clear">查看全部</button></div>
+<footer><span class="signature">Chengzhan Li</span><span>摄影题名　/　2026.12</span><a href="#">回到开头 ↑</a></footer></div>
+<dialog id="viewer" aria-label="查看照片和选择题名">
+<div class="viewer-head"><span id="where"></span><div class="numbers"><button id="prev" aria-label="上一幅">←</button><span id="position"></span><button id="next" aria-label="下一幅">→</button></div><button id="close" aria-label="关闭大图">关闭　×</button></div>
+<div class="spread"><div class="plate"><img id="big" alt=""></div>
+<div class="copy">
+<div class="eyebrow" id="proposal">拟题</div><h3 id="zh"></h3><p id="en" lang="en"></p>
+<div id="was"></div><p id="why"></p>
+<button id="pair"></button>
+<div class="decisions">
+<div class="choices"><button id="use">用拟题</button><button id="original">用原题</button><button id="edit">自己改</button></div>
+<div id="write" hidden><label>中文<input id="custom" maxlength="100"></label><label>英文<input id="translation" maxlength="160"></label><button id="save">保存到选稿</button></div>
+<p id="selection" aria-live="polite"></p>
+</div>
+</div></div></dialog>
+<script type="application/json" id="manifest">[{"id":1,"album":"清名桥街道所见","slug":"album-d92d90ef","n":1,"src":"/images/photography/albums/album-d92d90ef/A78510-16-d5996b95-7158-4bb1-a902-ad8dba50a449.webp","old":"天上盆景","en":"","title":"天上盆景","title_en":"Bonsai Overhead","why":"衣物上下晾了两层，正中间是一排修剪得极仔细的树。","related":null},{"id":2,"album":"清名桥街道所见","slug":"album-d92d90ef","n":2,"src":"/images/photography/albums/album-d92d90ef/A78510-10-5d662c4c-9818-4017-a7e4-43f54aba76c0.webp","old":"桥的两端","en":"Across the Bridge","title":"限高两米","title_en":"Clearance, Two Metres","why":"桥上一个人摆好姿势，另一个人举起手机。限高杆恰好给她们搭了个相框。","related":null},{"id":3,"album":"清名桥街道所见","slug":"album-d92d90ef","n":3,"src":"/images/photography/albums/album-d92d90ef/A78510-27-88bd88f2-ca70-4dbd-8b34-30a33e4c9d68.webp","old":"水乡","en":"","title":"看船","title_en":"Watching the Boats","why":"桥栏几乎和孩子的肩一样高。往下一看，船顶刚刚露出来。","related":null},{"id":4,"album":"清名桥街道所见","slug":"album-d92d90ef","n":4,"src":"/images/photography/albums/album-d92d90ef/A78510-35-527fba2e-71fa-46a6-a7cb-80697982e9cb.webp","old":"明暗交界","en":"At the Edge of Shade","title":"楼下打烊了","title_en":"Closed Downstairs","why":"楼下卷帘门已经落了，几张脸从左下角升上来。","related":null},{"id":5,"album":"清名桥街道所见","slug":"album-d92d90ef","n":5,"src":"/images/photography/albums/album-d92d90ef/A78510-04-c15a9ad1-188c-4ac6-8edd-4d1e97d1eb4e.webp","old":"吊臂划过蓝天","en":"Cranes across the Blue","title":"围挡那边","title_en":"Beyond the Fence","why":"塔吊在半空碰头，下面是一道齐整的绿。","related":6},{"id":6,"album":"清名桥街道所见","slug":"album-d92d90ef","n":6,"src":"/images/photography/albums/album-d92d90ef/A78510-03-d27a9880-d48c-4df3-8233-cd9521f07a28.webp","old":"弯进树荫","en":"A Turn into Shade","title":"沿着围挡走","title_en":"Along the Fence","why":"上一张横在眼前的绿色，到这张拐了个弯。","related":5},{"id":7,"album":"北平 26.10","slug":"26-10","n":1,"src":"/images/photography/albums/26-10/000785080021-06b922b5-7582-4cd7-acf3-1c5ee0322500.webp","old":"雍和宫01","en":"","title":"雍和宫的红","title_en":"Red at the Lama Temple","why":"从柱子到屋檐，再到几个游人的衣服，红色一路连了起来。","related":null},{"id":8,"album":"北平 26.10","slug":"26-10","n":2,"src":"/images/photography/albums/26-10/A78509-05-b756e632-68ff-4c3d-be0b-3e496044824f.webp","old":"颐和园 01","en":"","title":"游园","title_en":"A Day in the Gardens","why":"桥上走着一长队人。近处这几位已经停下来拍照了。","related":null},{"id":9,"album":"北平 26.10","slug":"26-10","n":3,"src":"/images/photography/albums/26-10/A78509-01-b3a156c8-3844-4768-9a8b-92afc9800961.webp","old":"颐和园 02","en":"","title":"昆明湖上","title_en":"On Kunming Lake","why":"左下角只留半条船，越往湖心，船就越小。","related":null},{"id":10,"album":"北平 26.10","slug":"26-10","n":4,"src":"/images/photography/albums/26-10/A78509-07-a2730e9e-3c2a-4d60-b57f-ec4c0439315e.webp","old":"颐和园 03","en":"","title":"树隙","title_en":"Through the Trees","why":"近处枝叶很重，远处的桥淡得只剩一排小孔。","related":null},{"id":11,"album":"北平 26.10","slug":"26-10","n":5,"src":"/images/photography/albums/26-10/A78509-06-e8c601c8-763a-471b-a782-e2a937a08b4f.webp","old":"颐和园 04","en":"","title":"借景","title_en":"Borrowed Scenery","why":"门框借来一整面湖，门口却挤满了看湖的人。","related":null},{"id":12,"album":"北平 26.10","slug":"26-10","n":6,"src":"/images/photography/albums/26-10/000785060039-ee2bf2c8-e842-42c8-8eb5-1bbb5816c8bf.webp","old":"颐和园 05","en":"","title":"簪花和鸭舌帽","title_en":"Flowers and a Baseball Cap","why":"几位游人发髻上别着花，右边闯进来一顶鸭舌帽。","related":null},{"id":13,"album":"北平 26.10","slug":"26-10","n":7,"src":"/images/photography/albums/26-10/000785060033-5cfb8a3c-189a-4465-8fad-cce67c669523.webp","old":"颐和园 06","en":"","title":"桥顶","title_en":"At the Top of the Bridge","why":"那个人再向前走一步，就要开始下坡了。","related":null},{"id":14,"album":"北平 26.10","slug":"26-10","n":8,"src":"/images/photography/albums/26-10/000785080031-bffdee61-58f3-4850-af7d-7252accbfdab.webp","old":"地铁","en":"","title":"往 C、D 口","title_en":"To Exits C and D","why":"柱子和灯带一路排到尽头，指路牌上的箭头也笔直朝前。","related":null},{"id":15,"album":"北平 26.10","slug":"26-10","n":9,"src":"/images/photography/albums/26-10/000785060032-da0e6f90-77e9-4c7a-9579-35f8ffc30b2b.webp","old":"南如意门外","en":"South Ruyi Gate","title":"南如意门外","title_en":"Outside the South Ruyi Gate","why":"围墙外，泳帽、毛巾、穿着外套聊天的人挤在一块儿。留下这个“外”字。","related":null},{"id":16,"album":"淘金沟重装穿越阿尼玛东","slug":"album-ac0b5f7d","n":1,"src":"/images/photography/albums/album-ac0b5f7d/20260516-DSC00421-93c80d83-f233-45ee-98de-335b2718fa9e.webp","old":"雪线小憩","en":"A Rest at the Snow Line","title":"喘口气","title_en":"Catching Our Breath","why":"包还背在身上，身后的防潮垫比头顶还高。","related":null},{"id":17,"album":"淘金沟重装穿越阿尼玛东","slug":"album-ac0b5f7d","n":2,"src":"/images/photography/albums/album-ac0b5f7d/20260515-DSC-9296-aaed78fb-a729-4c85-92ac-4a11052d4a4f.webp","old":"低云","en":"Low Cloud","title":"低云","title_en":"Low Cloud","why":"云沿着坡面落下来，正压在独自行走的人上方。","related":null},{"id":18,"album":"淘金沟重装穿越阿尼玛东","slug":"album-ac0b5f7d","n":3,"src":"/images/photography/albums/album-ac0b5f7d/20260515-DSC-9352-ed9ee758-c820-49a3-85c3-bc1efb625e08.webp","old":"坐在云里","en":"Seated in White","title":"到此一游","title_en":"I Was Here","why":"人坐好了，对着镜头笑。背后本该入镜的风景白茫茫一片。","related":null},{"id":19,"album":"淘金沟重装穿越阿尼玛东","slug":"album-ac0b5f7d","n":4,"src":"/images/photography/albums/album-ac0b5f7d/20260515-DSC-9359-e5ae85f0-0b6e-4614-95c7-2f79c03a2125.webp","old":"雾中两点","en":"Two Specks in Fog","title":"跟着那点绿","title_en":"Follow the Green","why":"前面的人快消失了，还认得出背包上的那点绿。","related":20},{"id":20,"album":"淘金沟重装穿越阿尼玛东","slug":"album-ac0b5f7d","n":5,"src":"/images/photography/albums/album-ac0b5f7d/20260515-DSC-9463-09775a1c-7e08-4154-a69d-40cd1f0d4c62.webp","old":"针脚","en":"Stitches","title":"针脚","title_en":"Stitches","why":"人已经淡到快看不清，脚印一针一针地往前走。","related":19},{"id":21,"album":"淘金沟重装穿越阿尼玛东","slug":"album-ac0b5f7d","n":6,"src":"/images/photography/albums/album-ac0b5f7d/20260516-DSC-9499-016aa0cb-6850-4d28-9e8f-1094def49638.webp","old":"雪山脚下","en":"Below the Summit","title":"营地","title_en":"Camp","why":"帐篷前立着登山杖，杖上还搭着手套。","related":null},{"id":22,"album":"淘金沟重装穿越阿尼玛东","slug":"album-ac0b5f7d","n":7,"src":"/images/photography/albums/album-ac0b5f7d/20260516-DSC-9506-54b44eff-7f7a-4fe5-81e8-d532b2c2036d.webp","old":"草地小灶","en":"A Stove in the Grass","title":"等水开","title_en":"Waiting for the Water to Boil","why":"一人拿着一袋吃的，炉子上那只小锅还在冒热气。","related":null},{"id":23,"album":"淘金沟重装穿越阿尼玛东","slug":"album-ac0b5f7d","n":8,"src":"/images/photography/albums/album-ac0b5f7d/20260516-DSC-9517-47d4d256-8a5b-45e7-856c-783526897540.webp","old":"两人入谷","en":"Two into the Valley","title":"各走一行","title_en":"Separate Tracks","why":"雪坡很宽，两个人各踩出一条路。","related":null},{"id":24,"album":"青甘","slug":"qinggan","n":1,"src":"/2026/06/06/eight-thousand-miles/eight-thousand-miles-20260606.jpg","old":"塔尔寺","en":"Kumbum Monastery","title":"塔尔寺","title_en":"Kumbum Monastery","why":"开花的树和一列白塔之间，留给了走过院子的人。","related":null},{"id":25,"album":"青甘","slug":"qinggan","n":2,"src":"/2026/06/06/eight-thousand-miles/eight-thousand-miles-20260606-11.jpg","old":"柏树山","en":"Baishu Mountain","title":"柏树山","title_en":"Baishu Mountain","why":"眼前有道铁丝网，再往后，山一层淡过一层。","related":null},{"id":26,"album":"青甘","slug":"qinggan","n":3,"src":"/2026/06/06/eight-thousand-miles/eight-thousand-miles-20260606-8.jpg","old":"柏树山垭口上","en":"Rearview mirror","title":"垭口自画像","title_en":"Self-Portrait at the Pass","why":"相机挡住了脸，蓝表带、车窗和弯弯曲曲的山路倒是很清楚。","related":null},{"id":27,"album":"青甘","slug":"qinggan","n":4,"src":"/2026/06/04/polaroid-636-northwest/polaroid-636-northwest-20260604-3.jpg","old":"光棱塔","en":"Solar tower","title":"光棱塔","title_en":"Prism Tower","why":"塔尖在相纸上亮成一个十字。沿用《八千里路》里给它起的外号。","related":null},{"id":28,"album":"青甘","slug":"qinggan","n":5,"src":"/2026/06/06/eight-thousand-miles/eight-thousand-miles-20260607-22.jpg","old":"茶摊","en":"Riverside teahouse","title":"茶摊","title_en":"Riverside Tea Stall","why":"棚子外面是黄河，棚子里是三种看河的姿势。","related":null},{"id":29,"album":"神泉港","slug":"album-dc10bfa9","n":1,"src":"/images/photography/albums/album-dc10bfa9/shenquan-2-0d152891-1276-4fe1-ad73-daa330e9331b.webp","old":"窗外有海","en":"Beyond the Glass","title":"靠海一侧","title_en":"Seaward Side","why":"先看见座椅的白头套，再看见透过车窗的海。","related":null},{"id":30,"album":"神泉港","slug":"album-dc10bfa9","n":2,"src":"/images/photography/albums/album-dc10bfa9/shenquan-3-143576e8-0c5b-436f-b0a8-964ee85c6847.webp","old":"堆场","en":"The Yard","title":"堆场","title_en":"The Yard","why":"两辆橙色叉车各停在入口一边。","related":null},{"id":31,"album":"神泉港","slug":"album-dc10bfa9","n":3,"src":"/images/photography/albums/album-dc10bfa9/shenquan-4-7d53f5c2-50db-4eda-9a5d-68fce61133b7.webp","old":"长影","en":"Long Shadows","title":"影子合照","title_en":"Group Portrait in Shadow","why":"路对面停满了车。这边的空地上，两个长长的影子并排站着。","related":null},{"id":32,"album":"神泉港","slug":"album-dc10bfa9","n":4,"src":"/images/photography/albums/album-dc10bfa9/shenquan-7-f086f77e-270a-4702-9e19-dd8ad0a08701.webp","old":"天边的五线谱","en":"A Staff across the Sky","title":"船在陆上","title_en":"Boat on Dry Land","why":"电线下面，盖着蓝布的船停在路灯旁边。","related":null},{"id":33,"album":"神泉港","slug":"album-dc10bfa9","n":5,"src":"/images/photography/albums/album-dc10bfa9/shenquan-11-71290b44-f966-4154-917d-1d339ca37923.webp","old":"棚下","en":"Under the Awning","title":"棚下","title_en":"Under the Awning","why":"棚子压得低，几栋窄窄的楼从后面探出来。","related":null},{"id":34,"album":"神泉港","slug":"album-dc10bfa9","n":6,"src":"/images/photography/albums/album-dc10bfa9/shenquan-12-cd285953-77df-46d5-8228-5e8c1ec5ce58.webp","old":"橘色一排","en":"A Row of Orange","title":"一盆多少钱","title_en":"How Much a Bowl?","why":"虾、鱼、贝分开摆，橘红色的盆顺着黄线排过去。","related":null},{"id":35,"album":"神泉港","slug":"album-dc10bfa9","n":7,"src":"/images/photography/albums/album-dc10bfa9/shenquan-13-62c93936-2bf2-483c-8b59-16a9cefbcb8e.webp","old":"岸上人家","en":"Life on the Quay","title":"摊后是海","title_en":"The Sea Behind the Stall","why":"视线越过水桶、泡沫箱和蹲着的人，就到了停船的地方。","related":null},{"id":36,"album":"神泉港","slug":"album-dc10bfa9","n":8,"src":"/images/photography/albums/album-dc10bfa9/shenquan-14-cb803747-3831-4278-9609-f7a7043df58a.webp","old":"渔火未起","en":"Before the Lamps","title":"船比岸先亮","title_en":"The Boats Light Up First","why":"船舱的白灯已经在水里晃了，岸上一排楼还灰着。","related":null},{"id":37,"album":"北回归线-南澳","slug":"album-a22e3c4b","n":1,"src":"/images/photography/albums/album-a22e3c4b/diang-2-8cd42b41-54c8-40e3-8991-c73ec9eebaab.webp","old":"塔下的倒影","en":"Reflections at the Tower","title":"我给你拍","title_en":"Your Turn to Pose","why":"穿粉衣服的小女孩举起手机，大人站在台阶前的空地上，朝她挥手。","related":58},{"id":38,"album":"北回归线-南澳","slug":"album-a22e3c4b","n":2,"src":"/images/photography/albums/album-a22e3c4b/diang-3-36fc80c5-ee61-45f9-91a1-fcb49e49cc8c.webp","old":"海边小摊","en":"Seaside Toys","title":"卖沙铲的人","title_en":"Sand Shovels for Sale","why":"两摊彩色的小铲子像两道矮栅栏，中间留着一条去海边的路。","related":null},{"id":39,"album":"北回归线-南澳","slug":"album-a22e3c4b","n":3,"src":"/images/photography/albums/album-a22e3c4b/diang-4-5dd0b86b-073b-42c2-be74-197a44800af2.webp","old":"泊岸","en":"Beached","title":"停车场","title_en":"Parking Lot","why":"摩托艇都长了轮子，整整齐齐停在沙上。","related":null},{"id":40,"album":"北回归线-南澳","slug":"album-a22e3c4b","n":4,"src":"/images/photography/albums/album-a22e3c4b/diang-5-19fe48d2-6306-4fa2-bf90-2b6a0ed01fa4.webp","old":"逐浪","en":"Chasing Waves","title":"穿着棉衣看海","title_en":"Winter Coats on the Beach","why":"从眼前裹着外套的小孩往远处看，人群顺着海岸拐了个大弯。","related":null},{"id":41,"album":"北回归线-南澳","slug":"album-a22e3c4b","n":5,"src":"/images/photography/albums/album-a22e3c4b/diang-6-5b8a9f32-9cc7-4dde-aebf-1f9b61e8cc19.webp","old":"空椅等潮","en":"Waiting for the Tide","title":"候船室","title_en":"Waiting Room","why":"有人坐塑料椅，有人坐拖车架。往前再走几步就是浪。","related":null},{"id":42,"album":"北回归线-南澳","slug":"album-a22e3c4b","n":6,"src":"/images/photography/albums/album-a22e3c4b/diang-7-03ed2deb-dc70-49fa-ab23-7eb6f192cc6b.webp","old":"两点红","en":"Two Reds","title":"小红桶","title_en":"The Red Pail","why":"近处翻倒的小桶、岸边的摩托艇和水里的背心，三处红色一处比一处远。","related":43},{"id":43,"album":"北回归线-南澳","slug":"album-a22e3c4b","n":7,"src":"/images/photography/albums/album-a22e3c4b/diang-8-7a999f1e-072b-4fe6-bb39-dc96f152dbb6.webp","old":"涉水","en":"Ankle Deep","title":"涉水","title_en":"Wading","why":"上一张里穿红背心的人留在了水里，身边空了下来。","related":42},{"id":44,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":1,"src":"/images/photography/albums/album-8a16b5dd/D1-1-6fea6225-32f0-495e-9b26-ef5b38b4041b.webp","old":"一街树荫","en":"A Street in Shade","title":"一街树荫","title_en":"A Street in Shade","why":"树影落在一辆蓝车上，铺过马路，一直连到等车的人脚边。","related":null},{"id":45,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":2,"src":"/images/photography/albums/album-8a16b5dd/D1-3-f5bf5aa6-9769-4356-8546-9893c2ad5298.webp","old":"烛芯","en":"The Wick","title":"借光","title_en":"By Candlelight","why":"手里的纸页和低下来的脸，凑在同一支蜡烛跟前。","related":117},{"id":46,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":3,"src":"/images/photography/albums/album-8a16b5dd/D1-5-bb13f72f-3091-4637-bac0-44d01f7e3da1.webp","old":"光的棋盘","en":"Squares of Light","title":"粉红色的倒影","title_en":"A Reflection in Pink","why":"黑白方砖上那一抹粉红，来自远处刚好站在光里的一个人。","related":null},{"id":47,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":4,"src":"/images/photography/albums/album-8a16b5dd/D1-7-a2fd565b-8631-47bb-a727-25df6d75e38e.webp","old":"过桥的人","en":"Crossing the Bridge","title":"桥头的骑手","title_en":"The Horseman by the Bridge","why":"桥边的人停下来说话，对岸的骑手一直举着手。","related":null},{"id":48,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":5,"src":"/images/photography/albums/album-8a16b5dd/D1-8-5999b275-4863-4f66-adec-de5ec105aaea.webp","old":"城在山上","en":"The City Unfolds","title":"观景台","title_en":"The Overlook","why":"城被河湾分成两半。右边的路灯和游人交代了看城的位置。","related":null},{"id":49,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":6,"src":"/images/photography/albums/album-8a16b5dd/D2-5-f8a79523-a54f-4711-ae3a-0fdf2ffba54c.webp","old":"路的那边","en":"Across the Road","title":"乘凉","title_en":"In the Shade","why":"路那边两小片树荫，刚好够两辆车并排躲进去。","related":50},{"id":50,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":7,"src":"/images/photography/albums/album-8a16b5dd/D3-4-5ae1ccf8-868d-46f8-b722-952e7e58e232.webp","old":"一匹马的午后","en":"Grazing","title":"马力","title_en":"Horsepower","why":"顺着越野车扬起来的尘土往后找，还有一个骑马的人。","related":49},{"id":51,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":8,"src":"/images/photography/albums/album-8a16b5dd/D3-6-9aee6acf-8d45-4d56-a450-18b0fb1d6906.webp","old":"失重","en":"Weightless","title":"同一阵风","title_en":"The Same Wind","why":"山脊上那面旗和山谷上空的橘色伞翼，把风的样子画了两遍。","related":null},{"id":52,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":9,"src":"/images/photography/albums/album-8a16b5dd/D3-7-3fd70a6c-c456-4a9b-871b-751d3c1bc0ae.webp","old":"金箔与火","en":"Gold Leaf and Flame","title":"圣像旁","title_en":"Beside the Icon","why":"金色占了右半幅。暗处还有一个人弯下身子，手挨着烛火。","related":null},{"id":53,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":10,"src":"/images/photography/albums/album-8a16b5dd/D3-10-e9cdd694-e24c-47bf-abe0-df6beae84ddb.webp","old":"临谷独坐","en":"A Seat above the Valley","title":"十字架右边","title_en":"To the Right of the Cross","why":"顺着地上那截黑栏杆往右看，另一头有个人扶着它。","related":null},{"id":54,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":11,"src":"/images/photography/albums/album-8a16b5dd/D4-1-664632dc-1b9f-4fe8-9c94-08e560458cb4.webp","old":"银线","en":"A Thread of Silver","title":"两条路","title_en":"Two Paths","why":"左边一道细亮的溪水，右边一条山径，都往山里去。","related":null},{"id":55,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":12,"src":"/images/photography/albums/album-8a16b5dd/D4-2-45c3379c-3721-47b2-948b-fd6b07d3fac5.webp","old":"一窗雪","en":"A Windowful of Snow","title":"山景房","title_en":"Room with a View","why":"窗框很黑，从屋顶往上数了几层山，最远那座还顶着雪。","related":null},{"id":56,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":13,"src":"/images/photography/albums/album-8a16b5dd/D4-3-94369cb4-fb81-4ec6-be6c-11ecc528fcc0.webp","old":"山路入镜","en":"Road through Glass","title":"单车道","title_en":"Single Track","why":"车头占了画面的下沿，前面的路看起来也只比它宽一点。","related":57},{"id":57,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":14,"src":"/images/photography/albums/album-8a16b5dd/D4-8-0f5be871-fe1c-448e-ae5b-c9242236a465.webp","old":"草径尽头","en":"Where the Path Ends","title":"接下来步行","title_en":"On Foot from Here","why":"上一张还露着引擎盖，这一张，眼前只剩一个背包和两道车辙。","related":56},{"id":58,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":15,"src":"/images/photography/albums/album-8a16b5dd/D4-9-78afbf62-7502-4bfb-b9da-bc13beb6b36d.webp","old":"水声近了","en":"Nearer the Falls","title":"站稳了","title_en":"Hold Still","why":"一个人在溪水中间找落脚的地方，另一个人已经举起了手机。","related":37},{"id":59,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":16,"src":"/images/photography/albums/album-8a16b5dd/D4-12-09c6569d-374a-4823-822f-0a36f610d415.webp","old":"薄暮入谷","en":"Dusk in the Pass","title":"前车","title_en":"The Car Ahead","why":"快到转弯的地方有一团尘土，前面那辆车只剩一个小白点。","related":null},{"id":60,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":17,"src":"/images/photography/albums/album-8a16b5dd/D6-8-a16a1a1c-5013-4f93-9ce5-58fd334a17da.webp","old":"裙摆与岩壁","en":"Hem and Cliff","title":"碎花裙","title_en":"The Floral Skirt","why":"整片深绿色里，浅粉色的裙子一直垂到脚边的石头上。","related":null},{"id":61,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":18,"src":"/images/photography/albums/album-8a16b5dd/D6-9-f8445454-51ee-4aaf-913e-2ab717152319.webp","old":"拱门之内","en":"Under the Arch","title":"背过身去的那一位","title_en":"The One Facing Away","why":"一排圣像都朝着我们，正中间那个人朝着光。","related":null},{"id":62,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":19,"src":"/images/photography/albums/album-8a16b5dd/D6-10-074c45d0-f028-403e-bfe3-2f96c6dc6dda.webp","old":"借过","en":"Passing Through","title":"借过","title_en":"Passing Through","why":"两辆车让出的空当里，一个人推着一车白色的袋子过街。","related":null},{"id":63,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":20,"src":"/images/photography/albums/album-8a16b5dd/D6-12-95f47ba7-ea78-4319-a422-d560d5a827d1.webp","old":"绿顶","en":"The Green Roof","title":"右下角的两个人","title_en":"Two in the Lower Right","why":"看完草地那头的教堂，再往回看。画面边沿还有两个人紧挨着。","related":null},{"id":64,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":21,"src":"/images/photography/albums/album-8a16b5dd/D6-17-f04c07d0-c93d-492f-813c-d1ca8da49fc2.webp","old":"一柱之隔","en":"A Pillar Apart","title":"红毯","title_en":"The Red Carpet","why":"红袍子垂下来，地上一条同样的红，一直通到画外。","related":null},{"id":65,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":22,"src":"/images/photography/albums/album-8a16b5dd/D6-19-c85621df-232c-49d5-83d3-a57fcfd98e1d.webp","old":"市集的骨架","en":"Ribs of the Market","title":"163 号和 164 号","title_en":"Stalls 163 and 164","why":"西红柿和茄子摆在一块儿。顺着柜台往下看，才发现分了两个号。","related":null},{"id":66,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":23,"src":"/images/photography/albums/album-8a16b5dd/D6-20-5c5d16d4-3166-4548-acff-3861fd9a6930.webp","old":"长廊向光","en":"Aisle of Light","title":"奶酪大厅","title_en":"The Cheese Hall","why":"顶棚拱得像个大车站，底下的玻璃柜上摞满一轮轮奶酪。","related":null},{"id":67,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":24,"src":"/images/photography/albums/album-8a16b5dd/D7-b745626f-696d-47f6-8f02-408114523dd2.webp","old":"高窗之下","en":"Under High Windows","title":"仰望","title_en":"Looking Up","why":"近处的人抬起眼睛，身后另一个人正对着圣像。","related":null},{"id":68,"album":"格鲁吉亚","slug":"album-8a16b5dd","n":25,"src":"/images/photography/albums/album-8a16b5dd/D7-7-e58be500-faaa-48a9-a589-5cd140035b48.webp","old":"门外白昼","en":"Daylight at the Door","title":"门外白昼","title_en":"Daylight at the Door","why":"门外白得看不见街道。门里还有一件白裙子，一小簇烛光。","related":null},{"id":69,"album":"Praha","slug":"praha","n":1,"src":"/images/photography/albums/praha/000019-e24498f7-5a49-4f88-b13d-06240c5609d1.webp","old":"石像之间","en":"Between Statues","title":"查理桥，白围巾","title_en":"Charles Bridge, White Scarf","why":"迎面走过来的那个人已经有些虚了，脖子上那一圈白倒很清楚。","related":70},{"id":70,"album":"Praha","slug":"praha","n":2,"src":"/images/photography/albums/praha/000041-b1e56da8-f5e2-431b-ae2e-3d58ed13c6e1.webp","old":"向城堡去","en":"Toward the Castle","title":"查理桥，白头发","title_en":"Charles Bridge, White Hair","why":"桥面和衣服都暗下来，白发的老人正迎着镜头走来。","related":69},{"id":71,"album":"Praha","slug":"praha","n":3,"src":"/images/photography/albums/praha/000042-cee6dba0-d181-4262-b160-95aa9999b08c.webp","old":"桥外薄暮","en":"Dusk beyond the Bridge","title":"一格黄昏","title_en":"A Frame of Dusk","why":"上下两道黑边夹着一截河面，桥上刚好驶过一辆电车。","related":null},{"id":72,"album":"Praha","slug":"praha","n":4,"src":"/images/photography/albums/praha/PRAHA-3-f71165d7-ce2d-4322-b3a9-36b4f16a5b19.webp","old":"一线车灯","en":"A Ribbon of Headlights","title":"临街的两桌","title_en":"Two Tables by the Street","why":"隔街望过去，两扇窗里各有一桌客人，窗外的人还牵着狗。","related":null},{"id":73,"album":"Praha","slug":"praha","n":5,"src":"/images/photography/albums/praha/PRAHA-8-20aeb778-9663-4cf4-a020-57c2143861c8.webp","old":"触窗","en":"Fingertips on Glass","title":"下一班","title_en":"The Next One","why":"袖口裹得严严实实，只露出一根手指沿着时刻表找。","related":74},{"id":74,"album":"Praha","slug":"praha","n":6,"src":"/images/photography/albums/praha/PRAHA-12-b9a095d6-dd29-455d-8cc7-a61251724471.webp","old":"入地","en":"Below Ground","title":"十九点二十五分","title_en":"7:25 p.m.","why":"上一张在查时间。这一张，地铁口的红字给出了此刻的时分。","related":73},{"id":75,"album":"Praha","slug":"praha","n":7,"src":"/images/photography/albums/praha/PRAHA-35-de7568cc-1f12-4a8d-ac3b-9ec8e71b99e0.webp","old":"夜过石塔","en":"Past the Tower at Night","title":"夜过石塔","title_en":"Past the Tower at Night","why":"塔门下的灯照着石头。斑马线上，车灯照出一个人影。","related":null},{"id":76,"album":"Praha","slug":"praha","n":8,"src":"/images/photography/albums/praha/prahaD2-1-2-b85292af-2382-4003-aeda-fa3c0291fc3b.webp","old":"长桥入暮","en":"Bridge at Dusk","title":"橙色外套","title_en":"The Orange Coat","why":"从很宽的桥面上找一个人，最先找到的是正中的橙色。","related":null},{"id":77,"album":"Praha","slug":"praha","n":9,"src":"/images/photography/albums/praha/prahaD2-1-5-efd4a60d-51cf-42c0-9e77-e408380db12a.webp","old":"隔水人家","en":"Across the River","title":"隔水人家","title_en":"Across the River","why":"岸边的两栋房子在水里又长了一截，桥身从它们旁边横过去。","related":null},{"id":78,"album":"Praha","slug":"praha","n":10,"src":"/images/photography/albums/praha/prahaD2-1-7-f068a1bf-3525-4979-91be-2f2e00c10998.webp","old":"城堡亮灯时","en":"When the Castle Lights Up","title":"二路电车","title_en":"Tram No. 2","why":"城堡下方有两盏迎面而来的车灯，车头上那个小小的 2 也亮着。","related":94},{"id":79,"album":"Praha","slug":"praha","n":11,"src":"/images/photography/albums/praha/prahaD2-1-8-58cf39d2-d371-4414-85c1-aa9557417c82.webp","old":"夜行人","en":"Night Walkers","title":"左一，右二","title_en":"One on the Left, Two on the Right","why":"两侧的石像，左边一位，右边两位。桥上最近的行人也这样走。","related":null},{"id":80,"album":"Praha","slug":"praha","n":12,"src":"/images/photography/albums/praha/prahaD2-1-9-78ad7710-785c-48f7-95a4-d3735c3e3b92.webp","old":"雨后电车","en":"Tram after Rain","title":"雨后电车","title_en":"Tram after Rain","why":"一辆车已经拖出一排虚影，另一辆还清清楚楚。路面反着灯光。","related":null},{"id":81,"album":"Praha","slug":"praha","n":13,"src":"/images/photography/albums/praha/prahaD2-1-10-e25a6b2e-515a-4cac-8aec-b1c1a70e56f2.webp","old":"覆雪的红瓦","en":"Snow on Red Tiles","title":"覆雪的红瓦","title_en":"Snow on Red Tiles","why":"雪只够在瓦沟间描出白线，屋顶的红色还透得出来。","related":null},{"id":82,"album":"Praha","slug":"praha","n":14,"src":"/images/photography/albums/praha/prahaD2-1-15-7e5a83e4-03fe-4693-97c1-5145cb05a072.webp","old":"尖塔与桥","en":"Spires and Stone","title":"塔尖以上","title_en":"Above the Spires","why":"从桥拱往上看，尖顶上方零零散散地飞着一群鸟。","related":83},{"id":83,"album":"Praha","slug":"praha","n":15,"src":"/images/photography/albums/praha/prahaD2-1-16-6e3da6f5-3e2e-4108-a3ad-c96ebf78b1c5.webp","old":"水上停顿","en":"A Pause on the Water","title":"一字排开","title_en":"All in a Row","why":"水上只有这么窄的一条落脚处。有几只还在扑翅膀。","related":82},{"id":84,"album":"Praha","slug":"praha","n":16,"src":"/images/photography/albums/praha/prahaD2-1-17-088e7c24-c433-4e24-b1b4-ae0028b64520.webp","old":"石头的目送","en":"A Farewell in Stone","title":"横穿查理桥","title_en":"Against the Flow","why":"大部分人都顺着桥走，右边这个人偏偏横着跑了过去。","related":null},{"id":85,"album":"Praha","slug":"praha","n":17,"src":"/images/photography/albums/praha/prahaD2-1-18-912b714c-1b63-4bc9-adf3-2973e00829b8.webp","old":"雪上留言","en":"A Note in Snow","title":"雪一化，猫就走了","title_en":"Until the Snow Melts","why":"车盖上只剩薄薄一层雪，猫的胡子却还一根不少。","related":null},{"id":86,"album":"Praha","slug":"praha","n":18,"src":"/images/photography/albums/praha/prahaD2-1-20-1b77411f-1d40-4708-af79-f6a8cf34cdd0.webp","old":"书井","en":"A Well of Books","title":"书井","title_en":"A Well of Books","why":"书脊一圈一圈垒到天花板，队伍最前面那个人正探头往里看。","related":null},{"id":87,"album":"Praha","slug":"praha","n":19,"src":"/images/photography/albums/praha/prahaD2-1-23-d98cd75d-9f25-484c-a14a-d74c6f53892b.webp","old":"蓝调庭院","en":"Courtyard at Blue Hour","title":"换岗","title_en":"Changing the Guard","why":"门两边的岗亭里各站着一个人，门洞里又走出一队来。","related":null},{"id":88,"album":"Praha","slug":"praha","n":20,"src":"/images/photography/albums/praha/prahaD2-1-e2472bfd-bf44-48ad-b651-d28f844851a2.webp","old":"石壁流金","en":"Gold on Stone","title":"教堂前的残雪","title_en":"Snow Left in the Square","why":"金色的墙高得装不下，脚下那堆还没化的雪却小得几乎看不见。","related":null},{"id":89,"album":"Praha","slug":"praha","n":21,"src":"/images/photography/albums/praha/PRAHAd2-8-9b06cd78-8a0c-46f2-bf90-2571c332b3df.webp","old":"另一岸","en":"The Other Bank","title":"另一岸","title_en":"The Other Bank","why":"天和水之间，整座城只占了窄窄一条。","related":null},{"id":90,"album":"Praha","slug":"praha","n":22,"src":"/images/photography/albums/praha/prahaD3-31-eac94e8a-db4f-4415-9f6f-ba278d153750.webp","old":"蓝色夜灯","en":"A Blue Nightlight","title":"卡夫卡和路人","title_en":"Kafka and a Passer-by","why":"蓝色的巨型头像下，一个裹着围巾的人刚好走到正中。","related":null},{"id":91,"album":"Praha","slug":"praha","n":23,"src":"/images/photography/albums/praha/prahaD3-40-7a486ada-645b-426e-a8f8-f3974d946691.webp","old":"临窗座","en":"Window Seat","title":"两节车厢之间","title_en":"Between Carriages","why":"上下两片车顶留出一道缝，露出一个后脑勺和一双靴子。","related":null},{"id":92,"album":"Praha","slug":"praha","n":24,"src":"/images/photography/albums/praha/prahaD3-43-0f09c565-3103-4e19-9b0a-8833e073a75e.webp","old":"向下的河","en":"A River Descending","title":"上去左转","title_en":"Left at the Top","why":"扶梯快到顶了，指示牌朝左，前面那个人也把脸转了过去。","related":null},{"id":93,"album":"Praha","slug":"praha","n":25,"src":"/images/photography/albums/praha/prahaD3-44-98a79acf-9b75-4176-bfee-add54a23fd69.webp","old":"红白列车","en":"Red and White","title":"一号站台","title_en":"Platform One","why":"车窗里有个人正朝外看。站台上的人靠着标了数字的黑柱子。","related":null},{"id":94,"album":"Praha","slug":"praha","n":26,"src":"/images/photography/albums/praha/prahaD3-46-e75c2197-8669-4e78-8b2c-f7be13202b45.webp","old":"双塔之间","en":"Between the Spires","title":"二十二路电车","title_en":"Tram No. 22","why":"前面是二路，这里是二十二路。两座尖塔旁，车顶的菱形也很清楚。","related":78},{"id":95,"album":"Praha","slug":"praha","n":27,"src":"/images/photography/albums/praha/prahaD3-49-9c4484cc-6b5d-470f-9e64-9d4067054b1b.webp","old":"过轨","en":"Crossing the Tracks","title":"过轨","title_en":"Crossing the Tracks","why":"有人在两排广告灯箱中间横穿铁轨，电车的尾灯还看得见。","related":null},{"id":96,"album":"Praha","slug":"praha","n":28,"src":"/images/photography/albums/praha/prahaD3-62-49fae23a-4075-48d2-aa05-430c4b4c4f22.webp","old":"隔座","en":"Across the Aisle","title":"各读各的","title_en":"Each to Their Own","why":"左边读书，右边看手机。两个人连跷起的腿都是对称的。","related":null},{"id":97,"album":"Praha","slug":"praha","n":29,"src":"/images/photography/albums/praha/prahaD3-63-56d50db8-69a6-4593-b82e-c7249e71f796.webp","old":"夜的岔口","en":"Where the Rails Divide","title":"出站","title_en":"Leaving the Station","why":"灯火最密的地方在远处，正中一列车沿着发亮的弯轨开过来。","related":98},{"id":98,"album":"Paris","slug":"paris","n":1,"src":"/images/photography/albums/paris/1Paris-2-f468e734-6154-4794-9589-f963376603ca.webp","old":"方寸","en":"A Small Frame","title":"还没到巴黎","title_en":"Not Quite Paris","why":"巴黎这一册，从一片掠过车窗的田野开始。","related":97},{"id":99,"album":"Paris","slug":"paris","n":2,"src":"/images/photography/albums/paris/1Paris-9-12f80b51-83a7-4307-a27b-214cceb33794.webp","old":"窗里的乘客","en":"Passenger in the Glass","title":"二重奏","title_en":"Duet","why":"吹奏的人看向镜头，右边玻璃里的那个人也在吹。","related":124},{"id":100,"album":"Paris","slug":"paris","n":3,"src":"/images/photography/albums/paris/1Paris-13-2ef75e5f-33cd-44fe-bcf8-1af58f740c83.webp","old":"夜航灯","en":"Night Beacon","title":"铁塔有售","title_en":"Eiffel Towers for Sale","why":"顺着塔顶的光一路往下看，脚边一块布上，还有好几座亮着灯的小铁塔。","related":101},{"id":101,"album":"Paris","slug":"paris","n":4,"src":"/images/photography/albums/paris/1Paris-22-f122f116-22b8-4a99-b05e-8fab457cbf69.webp","old":"掌心的广场","en":"A Square in the Palm","title":"从塔上看","title_en":"From the Tower","why":"接着上一幅，把视线掉过来。人变小了，广场两翼伸到画面外面去。","related":100},{"id":102,"album":"Paris","slug":"paris","n":5,"src":"/images/photography/albums/paris/000002-2-9ddf9dab-c1e0-4ea4-955d-f9cecd750231.webp","old":"天光长廊","en":"Gallery of Light","title":"展厅中央","title_en":"In the Middle of the Gallery","why":"高高的画挂满了四周，人却都聚在正中间的长椅旁。","related":null},{"id":103,"album":"Paris","slug":"paris","n":6,"src":"/images/photography/albums/paris/2Paris-2-25c2ac14-fe36-4338-8b83-d9dbb10f5269.webp","old":"石上步声","en":"Footsteps on Stone","title":"大步小步","title_en":"Big Steps, Little Steps","why":"广场那么大，凑在一块儿的两个人，小的只到大的腰间。","related":null},{"id":104,"album":"Paris","slug":"paris","n":7,"src":"/images/photography/albums/paris/2Paris-4-cd166af5-7e7c-4238-94c4-65c871dce056.webp","old":"仰望","en":"Looking Up","title":"画外的客人","title_en":"Guests Outside the Frame","why":"画里的人围桌而坐，画外的人站着看。","related":null},{"id":105,"album":"Paris","slug":"paris","n":8,"src":"/images/photography/albums/paris/2Paris-16-09959ffa-623c-44a1-ab83-7ad43ad474ae.webp","old":"街角亮了","en":"Lights at the Corner","title":"圣母院旅馆","title_en":"Notre Dame Hotel","why":"斑马线正对着街角的旅馆，楼上一行蓝字先把下一张的地名说了出来。","related":125},{"id":106,"album":"Paris","slug":"paris","n":9,"src":"/images/photography/albums/paris/2Paris-19-8ea203b6-eb2d-4d07-ba41-3126e6df9e57.webp","old":"河岸夜色","en":"Night on the Quay","title":"圣母院","title_en":"Notre-Dame","why":"这次看见了两座钟楼。路边的两个人靠得很近，在看同一部手机。","related":120},{"id":107,"album":"Paris","slug":"paris","n":10,"src":"/images/photography/albums/paris/2Paris-25-24801364-50e7-425e-b463-3e0d0c3170c9.webp","old":"蓝色的邻座","en":"Beside the Blue","title":"蓝色复写纸","title_en":"Blue Carbon Paper","why":"右边两个人面对面，左边那块蓝又把这场谈话抄了一遍。","related":null},{"id":108,"album":"Paris","slug":"paris","n":11,"src":"/images/photography/albums/paris/3Paris-2-fc286eaf-d2af-45da-9c86-4b4115351f68.webp","old":"枕枝","en":"A Pillow of Branches","title":"冬眠","title_en":"Hibernation","why":"那层布连脚尖都裹上了，绳子一绕，里面的卧姿反倒更清楚。","related":null},{"id":109,"album":"Paris","slug":"paris","n":12,"src":"/images/photography/albums/paris/3Paris-11-26b40fe2-dbcd-4b69-9ba3-12a06b338206.webp","old":"旗帜之下","en":"Under the Flag","title":"旗下的人群","title_en":"The Crowd Under the Flag","why":"画里的旗举得很高，画外的人头已经挨到了画框下沿。","related":110},{"id":110,"album":"Paris","slug":"paris","n":13,"src":"/images/photography/albums/paris/3Paris-12-2a0695ae-775b-4974-ab5f-b07188c86c26.webp","old":"隔岸看海","en":"An Ocean Away","title":"岸上的人","title_en":"Those on Shore","why":"木筏上的人伸长了手，画框下面还有一排坐着的观众。","related":109},{"id":111,"album":"Paris","slug":"paris","n":14,"src":"/images/photography/albums/paris/3Paris-13-005968de-b17b-4112-8352-bd04847bc4da.webp","old":"她的观众","en":"Her Audience","title":"她的观众","title_en":"Her Audience","why":"她居中坐着，观众大都背对镜头，只有几块手机屏幕亮得扎眼。","related":112},{"id":112,"album":"Paris","slug":"paris","n":15,"src":"/images/photography/albums/paris/3Paris-14-e1b26afa-fd74-4e1a-8e03-9281f40f19fa.webp","old":"背后的盛宴","en":"The Feast Behind Us","title":"背后的盛宴","title_en":"The Feast Behind Us","why":"上一张看见后脑勺，这一张转过来，全是脸。婚宴就在他们身后。","related":111},{"id":113,"album":"Paris","slug":"paris","n":16,"src":"/images/photography/albums/paris/3Paris-19-d51d0eea-39e6-42d5-ad16-438a0b38b89d.webp","old":"逆风","en":"Into the Wind","title":"逆风","title_en":"Into the Wind","why":"翅膀向后，衣褶贴着身体。看台阶上走动的人，更能看出她站得多稳。","related":null},{"id":114,"album":"Paris","slug":"paris","n":17,"src":"/images/photography/albums/paris/3Paris-22-4a97368d-3c87-4215-b584-f2bb6bb38464.webp","old":"桥灯初上","en":"The First Bridge Lights","title":"桥灯初上","title_en":"The First Bridge Lights","why":"天还亮着，桥墩下面已经一处一处泛起了黄光。","related":null},{"id":115,"album":"Paris","slug":"paris","n":18,"src":"/images/photography/albums/paris/3Paris-28-8ad4c694-1fc1-4aff-bb0c-74d837101435.webp","old":"碎金","en":"Flecks of Gold","title":"船过铁塔","title_en":"Passing the Eiffel Tower","why":"窗里窗外好几部手机同时举了起来，塔刚好落在两道窗框之间。","related":null},{"id":116,"album":"Paris","slug":"paris","n":19,"src":"/images/photography/albums/paris/000007-2-a0a334e1-5306-4fbc-bb00-4fdbdf418235.webp","old":"冬窗","en":"Winter Window","title":"有你的一张","title_en":"One with You","why":"喷泉前面有一排空椅子，你穿一件浅色大衣，刚好站在中间。","related":118},{"id":117,"album":"Paris","slug":"paris","n":20,"src":"/images/photography/albums/paris/000007-b4974e51-06d9-42a1-8d85-2e894a5c922a.webp","old":"借火","en":"A Borrowed Flame","title":"借火","title_en":"A Borrowed Flame","why":"几个人俯下身来，脸被底下这一圈小小的火照得发亮。","related":45},{"id":118,"album":"Paris","slug":"paris","n":21,"src":"/images/photography/albums/paris/000009-2-853158cf-2fba-4761-9e3b-2dc98f14f865.webp","old":"花园过客","en":"Passing the Garden","title":"没你的一张","title_en":"One Without You","why":"同一个水池，同一排绿椅子。原来站人的地方，露出了一截池沿。","related":116},{"id":119,"album":"Paris","slug":"paris","n":22,"src":"/images/photography/albums/paris/000009-35b63d02-4489-446d-9af4-625ef56e50c2.webp","old":"高处一白","en":"A Dash of White","title":"落脚","title_en":"A Place to Land","why":"两盏灯都斜着，白鸟站在更高的那一盏上。","related":null},{"id":120,"album":"Paris","slug":"paris","n":23,"src":"/images/photography/albums/paris/000015-2-f81b876b-3ca9-49ac-af58-d9e325496db7.webp","old":"夜的慢门","en":"A Slow Shutter","title":"圣母院，慢一拍","title_en":"Notre-Dame, a Beat Later","why":"又是那两座钟楼和身后的吊车。街上的人这回都成了拖长的影子。","related":106},{"id":121,"album":"Paris","slug":"paris","n":24,"src":"/images/photography/albums/paris/000016-86cc7ceb-ddff-46aa-a2a0-9608b2528bc2.webp","old":"巴士底一站","en":"Bastille","title":"巴士底站的独唱","title_en":"Solo at Bastille","why":"站名下面，一个人对着话筒仰起脸，旁边一排红椅子都空着。","related":null},{"id":122,"album":"Paris","slug":"paris","n":25,"src":"/images/photography/albums/paris/000026-ad4c5362-f7c9-493a-bf6d-ee0130e302b7.webp","old":"池边","en":"By the Pond","title":"池边","title_en":"By the Pond","why":"看《睡莲》的人沿着长椅坐下，恰好就坐到了池边。","related":null},{"id":123,"album":"Paris","slug":"paris","n":26,"src":"/images/photography/albums/paris/000028-016c5df5-98a0-4d31-b6eb-eb050cf8bffa.webp","old":"短暂的行星","en":"Brief Planets","title":"一网风","title_en":"A Netful of Wind","why":"两根长竿撑开一张网，漏出去的全是泡泡。","related":null},{"id":124,"album":"Paris","slug":"paris","n":27,"src":"/images/photography/albums/paris/000035-2-c5046f12-a1a3-41ea-8e44-e4c2fa5a31e3.webp","old":"冬日车厢","en":"Winter Carriage","title":"返场","title_en":"Encore","why":"又见到第二幅里的浅色毛线帽。这次粉色口风琴垂下来，手上换成了话筒。","related":99},{"id":125,"album":"Paris","slug":"paris","n":28,"src":"/images/photography/albums/paris/000039-50dab9d0-9661-4c67-9837-0ea8086e5f8a.webp","old":"街角余温","en":"Warmth at the Corner","title":"旅馆楼下","title_en":"Downstairs at the Hotel","why":"回到第八张的街角，蓝色店招几乎退出了画面，楼下的灯还亮着。","related":105}]</script>
+<script>
+'use strict';
+(()=>{
+ const btn=document.getElementById('off');
+ const imgs=[...document.querySelectorAll('article img')];
+ if(imgs.every(i=>i.src.startsWith('data:'))){btn.hidden=true;return}
+ const raw='https://raw.githubusercontent.com/leecdiang/leecdiang.github.io/8fa98ecc53d3025ea1aad6a999e5f0d97f1c6334';
+ const urls=imgs.map(im=>im.getAttribute('src'));
+ const initial='<!doctype html>'+document.documentElement.outerHTML;
+ for(const [i,im] of imgs.entries()){
+   const url=urls[i];im.addEventListener('error',()=>{im.src=raw+new URL(url).pathname},{once:true});
+ }
+ const cache=new Map();
+ async function fetchPhoto(url){
+   const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(25000)});
+   if(!response.ok)throw Error('missing WebP');
+   const bytes=new Uint8Array(await response.arrayBuffer());
+   if(bytes.length<12||String.fromCharCode(...bytes.slice(0,4))!=='RIFF'||String.fromCharCode(...bytes.slice(8,12))!=='WEBP')throw Error('invalid WebP');
+   let body='';for(let i=0;i<bytes.length;i+=8192)body+=String.fromCharCode(...bytes.subarray(i,i+8192));
+   return 'data:image/webp;base64,'+btoa(body);
+ }
+ btn.onclick=async()=>{
+  btn.disabled=true;
+  const pending=urls.filter(u=>!cache.has(u));
+  async function run(){
+   while(pending.length){
+    const u=pending.shift();
+    try{cache.set(u,await fetchPhoto(u))}catch{try{cache.set(u,await fetchPhoto(raw+new URL(u).pathname))}catch{}}
+    btn.textContent='正在收齐照片　'+cache.size+' / '+urls.length;
+   }
+  }
+  try{
+   await Promise.all(Array.from({length:5},()=>run()));
+   if(cache.size!==urls.length)throw Error('incomplete');
+   const out=initial.replace(/https:\/\/leecdiang\.com\/assets\/photos\/[a-f0-9]+-\d+\.webp/g,u=>cache.get(u)||u);
+   if((out.match(/src="data:image\/webp;base64,/g)||[]).length!==urls.length)throw Error('incomplete');
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/html;charset=utf-8'}));a.download='Photo-Titles-Off-line.html';
+   a.textContent='保存离线版 ↓';a.id='saveOffline';btn.replaceWith(a);a.click();
+   cache.clear()
+  }catch{
+   btn.disabled=false;btn.textContent='已收齐 '+cache.size+' 幅，点此重试';
+   document.getElementById('hint').textContent='部分照片暂时无法读取。请联网重试，选稿仍可单独导出。'
+  }
+ };
+})();
+'use strict';
+(()=>{
+ const $=id=>document.getElementById(id);
+ const data=JSON.parse($('manifest').textContent),get=id=>data[Number(id)-1],v=$('viewer');
+ const arts=Array.from(document.querySelectorAll('article')),sections=Array.from(document.querySelectorAll('section'));
+ const edits=new Map(),same=(s,r)=>s.title===r.title&&s.title_en===r.title_en;
+ let visible=[],queue=[],current=null;
+ const contents=(id,str)=>{$(id).textContent=str};
+ const fmt=n=>String(n).padStart(2,'0');
+ const old=r=>({title:r.old,title_en:r.en}),choice=r=>edits.get(r.id)||r;
+ const type=r=>!edits.has(r.id)?'use':same(choice(r),old(r))?'original':'edit';
+ function card(r){
+   const art=$('p'+r.id),s=choice(r);
+   art.querySelector('.new').textContent=s.title;
+   art.querySelector('.english').textContent=s.title_en||'';
+   art.querySelector('.flag').textContent=type(r)==='original'?'已选原题':type(r)==='edit'?'已改写':r.old===r.title?'沿用':'';
+ }
+ function redraw(jump=false){
+  const q=$('query').value.trim().toLowerCase(),a=$('albums').value,m=$('mode').value;
+  visible=[];
+  for(const el of arts){
+   const r=get(el.dataset.id),s=choice(r);
+   const match=!q||[r.old,r.en,r.title,r.title_en,r.why,r.album,s.title,s.title_en].join(' ').toLowerCase().includes(q);
+   const pick=!m||m===el.dataset.state||(m==='picks'&&el.dataset.feature==='1')||(m==='mine'&&edits.has(r.id));
+   el.hidden=!(match&&pick&&(!a||a===r.slug));
+   if(!el.hidden)visible.push(r.id);
+  }
+  for(const section of sections){
+   const k=section.querySelectorAll('article:not([hidden])').length;
+   section.hidden=!k;section.querySelector('h2 small').textContent=k+' 幅';
+  }
+  $('none').hidden=visible.length>0;
+  contents('result',visible.length+' 幅');
+  contents('export',edits.size?'导出选稿 · '+edits.size:'导出选稿');
+  if(jump && $('hint').getBoundingClientRect().top<0)window.scrollTo(0,document.querySelector('header').offsetHeight);
+ }
+ function status(openEditor=false){
+   const r=current,t=type(r),s=choice(r);
+   for (const option of ['use','original','edit'])$(option).setAttribute('aria-pressed',String(option===(openEditor?'edit':t)));
+   $('write').hidden=!openEditor;
+   $('original').hidden=(r.title===r.old&&r.title_en===r.en);
+   contents('use',r.title===r.old&&r.title_en===r.en?'保留原题':'用拟题');
+   contents('selection','当前选稿　'+s.title+(s.title_en?' · '+s.title_en:' · 暂无英文'));
+ }
+ function assign(s){
+   const r=current;
+   if(same(s,r))edits.delete(r.id);else edits.set(r.id,s);
+   card(r);status();redraw();
+ }
+ function show(id){
+  const r=current=get(id);
+  if(!queue.includes(id))queue=data.map(x=>x.id);
+  const i=queue.indexOf(id);
+  contents('position',(i+1)+' / '+queue.length);
+  $('prev').disabled=$('next').disabled=queue.length<2;
+  contents('where',r.album+'　/　'+fmt(r.n));
+  $('big').src=$('p'+id).querySelector('img').getAttribute('src');
+  $('big').alt=r.title;
+  contents('proposal',r.old!==r.title?'拟题':r.en===r.title_en?'沿用原题':'沿用中文原题');
+  contents('zh',r.title);contents('en',r.title_en);
+  contents('was','原题　'+r.old+' · '+(r.en||'暂无英文'));
+  contents('why',r.why);$('pair').hidden=!r.related;
+  if(r.related)contents('pair','对看《'+get(r.related).title+'》 ↗');
+  status();
+  if(!v.open)v.showModal();
+  v.scrollTop=0;
+  $('close').focus({preventScroll:true});
+ }
+ function step(by){show(queue[(queue.indexOf(current.id)+by+queue.length)%queue.length])}
+ document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>{queue=[...visible];show(Number(el.dataset.open))});
+ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('close').onclick=()=>v.close();
+ $('pair').onclick=()=>show(current.related);
+ $('use').onclick=()=>assign({title:current.title,title_en:current.title_en});
+ $('original').onclick=()=>assign(old(current));
+ $('edit').onclick=()=>{
+   const s=choice(current);
+   $('custom').value=s.title;$('translation').value=s.title_en;
+   status(true);$('custom').focus();$('custom').select();
+ };
+ $('save').onclick=()=>{
+   const title=$('custom').value.trim(),title_en=$('translation').value.trim();
+   if(!title){contents('selection','请先写下中文题名。');$('custom').focus();return}
+   assign({title,title_en})
+ };
+ v.addEventListener('keydown',e=>{
+   if(e.target.tagName==='INPUT'){
+    if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('save').click()}return
+   }
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+ });
+ for(const id of ['albums','mode'])$(id).onchange=()=>redraw(true);
+ $('query').oninput=()=>redraw(true);
+ $('clear').onclick=()=>{for(const id of ['albums','mode','query'])$(id).value='';redraw(true)};
+ $('export').onclick=()=>{
+   const works=data.map(r=>{
+    const s=choice(r);return {album:r.album,number:r.n,src:r.src,original:old(r),proposal:{title:r.title,title_en:r.title_en},chosen:{title:s.title,title_en:s.title_en}}
+   });
+   const payload=JSON.stringify({gallery:'8fa98ecc53d3025ea1aad6a999e5f0d97f1c6334',total:works.length,overrides:edits.size,works},null,2);
+   const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(payload);a.download='Photo-Selections.json';
+   document.body.appendChild(a);a.click();a.remove();
+   contents('hint','已请求导出全部 125 幅选稿，其中有 '+edits.size+' 处手动选择。请确认浏览器已保存 Photo-Selections.json。');
+ };
+ document.body.classList.add('active');redraw();
+})();
+</script>
+</body></html>
